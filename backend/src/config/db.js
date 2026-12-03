@@ -1,8 +1,22 @@
-require('dotenv').config()
-const { Pool } = require('pg');
+import dotenv from 'dotenv';
+import pg from 'pg';
 
-const pool = new Pool({
-    connectionString: process.env.DATABASE_URL
-});
+dotenv.config();
+const { Pool } = pg;
 
-module.exports = pool;
+const isProduction = process.env.NODE_ENV === 'production';
+
+const pool = process.env.DATABASE_URL
+  ? new Pool({
+      connectionString: process.env.DATABASE_URL,
+      ssl: isProduction ? { rejectUnauthorized: false } : false,
+    })
+  : new Pool({
+      host: process.env.PGHOST,
+      port: Number(process.env.PGPORT) || 5432,
+      database: process.env.PGDATABASE,
+      user: process.env.PGUSER,
+      password: process.env.PGPASSWORD,
+    });
+
+export default pool;

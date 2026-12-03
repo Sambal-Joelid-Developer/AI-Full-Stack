@@ -17,6 +17,8 @@ import { storyTimeline } from "../data/aboutData";
 import { faqs } from "../data/faqData";
 import { menuCategories, menuItems } from "../data/menuData";
 
+import {useNavigate} from "react-router-dom";
+
 // Format harga ke Rupiah. Isi angka price di data/menuData.js setelah harga resmi tersedia.
 function formatMenuPrice(price) {
   if (price == null) return "Harga segera diperbarui";
@@ -39,6 +41,8 @@ function LandingPage() {
   const [toast, setToast] = useState("");
   const [locationMessage, setLocationMessage] = useState("");
   const toastTimerRef = useRef(null);
+
+  const navigate = useNavigate();
 
   useEffect(() => () => window.clearTimeout(toastTimerRef.current), []);
 
@@ -128,7 +132,7 @@ function LandingPage() {
             <button
               className="button button--nav"
               type="button"
-              onClick={() => showNotice("Fitur login pelanggan akan dihubungkan setelah API autentikasi tersedia.")}
+              onClick={() => navigate("/login")}
             >
               Login
             </button>
