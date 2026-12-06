@@ -1,3 +1,5 @@
+-- run this in neon postgresql editor to create the stores and users tables
+
 CREATE EXTENSION IF NOT EXISTS "pgcrypto";
 
 CREATE TABLE IF NOT EXISTS stores (
