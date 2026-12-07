@@ -1,7 +1,4 @@
-// ======================================================
-// KONFIGURASI MASTER DATA
-// TODO: Ambil master produk dari database melalui REST API.
-// ======================================================
+// Produk yang dipakai form manual dan perhitungan stok.
 
 export const PRODUCTS = [
   { key: "lele", label: "Lele" },
@@ -19,11 +16,7 @@ export const ORDER_TYPES = [
   "Diantar cabang",
 ];
 
-// ======================================================
-// MOCK DATA PESANAN
-// TODO: Ganti dengan data pesanan dari backend.
-// Data berikut hanya digunakan untuk testing frontend.
-// ======================================================
+// Data pesanan contoh untuk mode mock.
 
 export const INITIAL_ORDERS = [
   {
@@ -100,11 +93,7 @@ export const INITIAL_ORDERS = [
   },
 ];
 
-// ======================================================
-// MOCK DATA STOK
-// TODO: Stok awal berasal dari laporan Buka Toko.
-// TODO: Stok masuk berasal dari laporan Kiriman.
-// ======================================================
+// Pada mode API, stok awal berasal dari Buka Toko dan stok masuk dari Kiriman.
 
 export const INITIAL_STOCKS = [
   {
@@ -145,10 +134,7 @@ export const INITIAL_STOCKS = [
   },
 ];
 
-// ======================================================
-// MOCK DATA APLIKASI OJEK ONLINE
-// TODO: Persentase potongan berasal dari pengaturan Admin.
-// ======================================================
+// Nilai fee null menandakan potongan belum diatur oleh Admin.
 
 export const INITIAL_DELIVERIES = [
   {
@@ -194,10 +180,7 @@ export const EMPTY_ORDER = {
   amount: "",
 };
 
-// ======================================================
-// INISIALISASI DATA CLOSING
-// Digunakan oleh closingService.js pada mock mode.
-// ======================================================
+// Setiap draft memakai salinan agar data contoh dapat digunakan kembali.
 
 export function createInitialClosing() {
   return {
@@ -207,100 +190,5 @@ export function createInitialClosing() {
       ...delivery,
     })),
     expenses: [],
-  };
-}
-
-// ======================================================
-// UTILITY FUNCTIONS
-// Fungsi reusable untuk konversi dan format angka.
-// ======================================================
-
-// Mengubah nilai input menjadi angka yang valid.
-export function toNumber(value) {
-  const result = Number(value);
-
-  return Number.isFinite(result) ? result : 0;
-}
-
-// Format nominal ke mata uang Rupiah.
-export function formatRupiah(value) {
-  return new Intl.NumberFormat("id-ID", {
-    style: "currency",
-    currency: "IDR",
-    maximumFractionDigits: 0,
-  }).format(toNumber(value));
-}
-
-// Format angka menggunakan standar Indonesia.
-export function formatNumber(value) {
-  return new Intl.NumberFormat("id-ID", {
-    maximumFractionDigits: 3,
-  }).format(value);
-}
-
-// ======================================================
-// BUSINESS LOGIC
-// Perhitungan dipisahkan dari komponen tampilan.
-// TODO: Backend wajib memvalidasi ulang perhitungan final.
-// ======================================================
-
-// Menghitung total jumlah produk dari seluruh pesanan.
-export function calculateOrderTotals(orders) {
-  return Object.fromEntries(
-    PRODUCTS.map(({ key }) => [
-      key,
-      orders.reduce((total, order) => total + toNumber(order[key]), 0),
-    ]),
-  );
-}
-
-// Menghitung pemasukan berdasarkan metode pembayaran.
-export function calculateIncome(orders, paymentMethod) {
-  const filteredOrders = orders.filter(
-    (order) => order.payment === paymentMethod,
-  );
-
-  // Jangan menampilkan total yang belum lengkap sebagai
-  // pemasukan final.
-  if (
-    filteredOrders.some(
-      (order) =>
-        order.amount === "" ||
-        order.amount === null ||
-        order.amount === undefined,
-    )
-  ) {
-    return null;
-  }
-
-  return filteredOrders.reduce(
-    (total, order) => total + toNumber(order.amount),
-    0,
-  );
-}
-
-// Menghitung pemakaian, perkiraan sisa, dan selisih stok.
-export function calculateStock(stock, orderTotals) {
-  // TODO: Tentukan aturan konversi porsi nasi ke kg beras.
-  // Untuk sementara pemakaian beras belum dihitung.
-  const used = stock.id === "beras" ? null : (orderTotals[stock.id] ?? 0);
-
-  const expected =
-    used === null
-      ? null
-      : toNumber(stock.initial) + toNumber(stock.incoming) - used;
-
-  const difference =
-    expected === null ||
-    stock.actual === "" ||
-    stock.actual === null ||
-    stock.actual === undefined
-      ? null
-      : toNumber(stock.actual) - expected;
-
-  return {
-    used,
-    expected,
-    difference,
   };
 }

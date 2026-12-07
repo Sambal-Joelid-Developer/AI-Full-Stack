@@ -1,169 +1,29 @@
 import { useState } from "react";
-import {
-  Save,
-  CheckCircle2,
-  Info,
-  AlertCircle,
-} from "lucide-react";
-
+import { AlertCircle, Save } from "lucide-react";
+import ClosingBanner from "../components/ClosingBanner";
 import PicLayout from "../components/PicLayout";
-
-import {
-  OrdersSection,
-  StockSection,
-  IncomeSection,
-  ExpenseSection,
-} from "../components/ClosingSections";
-
+import { ExpenseSection, IncomeSection, OrdersSection, StockSection } from "../components/ClosingSections";
 import useClosingReport from "../hooks/useClosingReport";
 import { USE_MOCK } from "../services/closingService";
-
+import { getClosingContext } from "../utils/closingContext";
 import "./ClosingPage.css";
 
-const SECTION_LINKS = [
-  { letter: "A", label: "Pesanan pelanggan", id: "pesanan" },
-  { letter: "B", label: "Stok akhir", id: "stok" },
-  { letter: "C", label: "Pemasukan", id: "pemasukan" },
-  { letter: "D", label: "Pengeluaran", id: "pengeluaran" },
-];
-
-// Mengambil identitas pengguna dari sesi login.
-function getCurrentUser() {
-  try {
-    return JSON.parse(
-      localStorage.getItem("sj_user") || "null",
-    );
-  } catch {
-    return null;
-  }
-}
-
-// Menyediakan tanggal tampilan dan tanggal untuk API.
-function getReportDates() {
-  const now = new Date();
-
-  return {
-    label: new Intl.DateTimeFormat("id-ID", {
-      timeZone: "Asia/Jakarta",
-      weekday: "long",
-      day: "numeric",
-      month: "short",
-      year: "numeric",
-    }).format(now),
-
-    // Format YYYY-MM-DD untuk kebutuhan database dan API.
-    value: new Intl.DateTimeFormat("sv-SE", {
-      timeZone: "Asia/Jakarta",
-      year: "numeric",
-      month: "2-digit",
-      day: "2-digit",
-    }).format(now),
-  };
-}
-
-// Key khusus draft lokal selama pengembangan.
-// TODO: Gunakan id_report dan id_user setelah
-// integrasi autentikasi serta laporan selesai.
-function getDraftKey(user, reportDate) {
-  return [
-    "sj_closing_draft",
-    user?.id_user || user?.nama_lengkap || "unknown",
-    user?.id_store || "unknown",
-    reportDate,
-  ].join(":");
-}
-
-// ======================================================
-// HALAMAN UTAMA PIC - CLOSING
-// ======================================================
-
 export default function ClosingPage() {
-  const [user] = useState(getCurrentUser);
-  const [reportDates] = useState(getReportDates);
-
-  const draftKey = getDraftKey(
-    user,
-    reportDates.value,
-  );
-
-  // Seluruh pengelolaan data dipindahkan ke custom hook.
+  const [{ user, reportDate, dateLabel, draftKey }] = useState(getClosingContext);
   const {
-    draft,
-    loading,
-    saving,
-    loadError,
-    saveError,
-    saveStatus,
-    isDirty,
-    updateSection,
-    saveDraft,
-  } = useClosingReport({
-    reportDate: reportDates.value,
-    draftKey,
-  });
+    draft, loading, loadError, retryLoad,
+    saving, saveError, saveStatus, isDirty, updateSection, saveDraft,
+  } = useClosingReport({ reportDate, draftKey });
 
   return (
-    <PicLayout
-      activeStep={3}
-      user={user}
-      reportDate={reportDates.label}
-    >
-      {/* Banner halaman Closing */}
-      <header className="pic-closing-banner">
-        <div className="pic-banner-content">
-          <span className="pic-banner-eyebrow">
-            Langkah 3 dari 4
-          </span>
+    <PicLayout activeStep={3} user={user} reportDate={dateLabel}>
+      <ClosingBanner
+        showMock={USE_MOCK}
+        showDetails={Boolean(draft)}
+        saveStatus={saveStatus}
+        hasUnsavedChanges={Boolean(saveError || isDirty || saving)}
+      />
 
-          <h1>Closing</h1>
-
-          <p>
-            Isi saat toko tutup. Pemakaian stok dihitung
-            otomatis dari pesanan.
-          </p>
-        </div>
-
-        <div className="pic-banner-info">
-          {/* Label dummy otomatis hilang dalam API mode. */}
-          {USE_MOCK && (
-            <span className="pic-demo-label">
-              <Info size={16} />
-              Angka di halaman ini contoh
-            </span>
-          )}
-
-          {!loading && !loadError && (
-            <span className="pic-save-status" role="status">
-              {saveError || isDirty || saving ? (
-                <Info size={16} />
-              ) : (
-                <CheckCircle2 size={16} />
-              )}
-
-              {saveStatus}
-            </span>
-          )}
-        </div>
-
-        {!loading && !loadError && (
-          <nav
-            className="pic-section-navigation"
-            aria-label="Bagian Closing"
-          >
-            {SECTION_LINKS.map((section) => (
-              <a
-                href={`#${section.id}`}
-                key={section.id}
-              >
-                <span>{section.letter}</span>
-                {section.label}
-              </a>
-            ))}
-          </nav>
-        )}
-      </header>
-
-      {/* Loading state ketika mengambil data. */}
       {loading && (
         <section className="pic-card" role="status">
           <h2 className="pic-section-title">
@@ -176,7 +36,6 @@ export default function ClosingPage() {
         </section>
       )}
 
-      {/* Error state ketika data gagal dimuat. */}
       {loadError && (
         <section className="pic-card" role="alert">
           <AlertCircle size={24} color="#dc2626" />
@@ -192,15 +51,14 @@ export default function ClosingPage() {
           <button
             type="button"
             className="pic-button pic-button-outline"
-            onClick={() => window.location.reload()}
+            onClick={retryLoad}
           >
             Coba lagi
           </button>
         </section>
       )}
 
-      {/* Data hanya ditampilkan setelah berhasil dimuat. */}
-      {!loading && !loadError && draft && (
+      {draft && (
         <>
           <div className="pic-sections">
             <OrdersSection
@@ -247,9 +105,7 @@ export default function ClosingPage() {
                 ? "Menyimpan..."
                 : "Simpan Draft"}
             </button>
-
-            {/* TODO: Hubungkan ke halaman Kirim Laporan
-                setelah route dan validasi tersedia. */}
+            {/* Aktifkan setelah route Kirim Laporan dan validasi tersedia. */}
             <button
               type="button"
               className="pic-button pic-button-green"

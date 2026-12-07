@@ -6,7 +6,8 @@
 // ada harga resmi. Jangan menebak harga sebelum dikonfirmasi.
 // ============================================================
 
-export const menuCategories = ["Semua", "Lauk", "Nasi", "Sayur", "Minuman"];
+export const ALL_MENU_CATEGORY = "Semua";
+export const menuCategories = [ALL_MENU_CATEGORY, "Lauk", "Nasi", "Sayur", "Minuman"];
 
 export const menuItems = [
   {
