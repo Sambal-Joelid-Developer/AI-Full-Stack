@@ -1,4 +1,3 @@
-
 import { useEffect, useState } from "react";
 
 import {
@@ -9,10 +8,7 @@ import {
 
 // Custom hook untuk mengelola data dan penyimpanan Closing.
 // Komponen UI tidak perlu mengetahui sumber datanya.
-export default function useClosingReport({
-  reportDate,
-  draftKey,
-}) {
+export default function useClosingReport({ reportDate, draftKey }) {
   const [report, setReport] = useState(null);
   const [savedDraft, setSavedDraft] = useState(null);
 
@@ -144,7 +140,7 @@ export default function useClosingReport({
   }
 
   // Status penyimpanan untuk ditampilkan pada halaman.
-  let saveStatus = "Draft siap";
+  let saveStatus;
 
   if (saveError) {
     saveStatus = "Gagal menyimpan";
