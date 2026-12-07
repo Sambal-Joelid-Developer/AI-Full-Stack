@@ -1,0 +1,826 @@
+
+/* ======================================================
+   01. DESIGN TOKENS & LAYOUT
+   Seluruh variabel warna khusus halaman PIC.
+   Prefix pic- digunakan agar tidak bentrok dengan
+   styling landing page dan halaman lainnya.
+   ====================================================== */
+
+.pic-layout {
+  --pic-green: #087437;
+  --pic-dark-green: #07532b;
+  --pic-yellow: #ffd51b;
+  --pic-cream: #fffdf4;
+  --pic-text: #17301f;
+  --pic-border: #e5e2d6;
+  --pic-muted: #68736b;
+  --pic-white: #ffffff;
+
+  display: grid;
+  grid-template-columns: 260px minmax(0, 1fr);
+  min-height: 100vh;
+  background: var(--pic-cream);
+  color: var(--pic-text);
+  font-family: "Inter", sans-serif;
+  text-align: left;
+}
+
+.pic-layout *,
+.pic-layout *::before,
+.pic-layout *::after {
+  box-sizing: border-box;
+}
+
+.pic-layout h1,
+.pic-layout h2,
+.pic-layout h3 {
+  font-family: "Plus Jakarta Sans", sans-serif;
+}
+
+.pic-layout button,
+.pic-layout input,
+.pic-layout textarea,
+.pic-layout select {
+  font-family: inherit;
+}
+
+.pic-main {
+  width: 100%;
+  min-width: 0;
+  padding: 28px clamp(18px, 3vw, 44px) 60px;
+}
+
+/* ======================================================
+   02. SIDEBAR PIC
+   Komponen navigasi tahapan laporan harian.
+   ====================================================== */
+
+.pic-sidebar {
+  position: sticky;
+  top: 0;
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+  padding: 24px 18px;
+  background: var(--pic-dark-green);
+  color: var(--pic-white);
+  border-right: 5px solid var(--pic-yellow);
+  overflow-y: auto;
+  overflow-x: hidden;
+}
+
+.pic-brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 24px;
+}
+
+.pic-brand img {
+  width: 44px;
+  height: 44px;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: 50%;
+  border: 2px solid var(--pic-yellow);
+}
+
+.pic-brand h2 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.pic-brand p {
+  margin: 3px 0 0;
+  font-size: 12px;
+  color: #d5e5d9;
+}
+
+/* Informasi identitas cabang dan pengguna PIC. */
+
+.pic-branch-info {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.pic-branch-info span,
+.pic-branch-info small {
+  font-size: 12px;
+  color: #d5e5d9;
+}
+
+.pic-branch-info strong {
+  font-size: 18px;
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.pic-sidebar-date {
+  margin: 24px 0 12px;
+  color: #e1eadf;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+}
+
+/* Navigasi Buka Toko, Kiriman, Closing, dan Kirim Laporan. */
+
+.pic-step-list {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.pic-step {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-height: 52px;
+  padding: 10px 12px;
+  border-radius: 10px;
+  color: #e5ede7;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+a.pic-step:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.pic-step strong,
+.pic-step small {
+  display: block;
+}
+
+.pic-step strong {
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.pic-step small {
+  margin-top: 3px;
+  font-size: 12px;
+}
+
+.pic-step-number {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.12);
+  font-size: 14px;
+  font-weight: 700;
+}
+
+/* Menandai halaman yang sedang aktif. */
+
+.pic-step-active {
+  background: var(--pic-yellow);
+  color: var(--pic-text);
+  box-shadow: 0 4px 0 #c9a600;
+}
+
+.pic-step-active .pic-step-number {
+  background: var(--pic-dark-green);
+  color: var(--pic-white);
+}
+
+/* Navigasi bagian bawah sidebar. */
+
+.pic-sidebar-footer {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin-top: auto;
+  padding-top: 20px;
+  border-top: 1px solid rgba(255, 255, 255, 0.2);
+}
+
+.pic-sidebar-footer button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px;
+  border: 0;
+  border-radius: 8px;
+  background: transparent;
+  color: var(--pic-white);
+  font-size: 13px;
+  text-align: left;
+  cursor: pointer;
+}
+
+.pic-sidebar-footer button:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+/* ======================================================
+   03. BANNER HALAMAN CLOSING
+   ====================================================== */
+
+.pic-closing-banner {
+  position: relative;
+  overflow: hidden;
+  padding: 32px;
+  margin-bottom: 28px;
+  border: 1px solid #076333;
+  border-radius: 20px;
+  background: var(--pic-green);
+  color: var(--pic-white);
+  box-shadow: 0 7px 0 var(--pic-dark-green);
+}
+
+.pic-banner-content,
+.pic-banner-info,
+.pic-section-navigation {
+  position: relative;
+  z-index: 1;
+}
+
+/* Ornamen lingkaran pada banner. */
+
+.pic-closing-banner::before,
+.pic-closing-banner::after {
+  content: "";
+  position: absolute;
+  border-radius: 50%;
+  border: 35px solid rgba(255, 255, 255, 0.06);
+  pointer-events: none;
+}
+
+.pic-closing-banner::before {
+  width: 290px;
+  height: 290px;
+  top: -150px;
+  right: 15%;
+}
+
+.pic-closing-banner::after {
+  width: 200px;
+  height: 200px;
+  right: -70px;
+  bottom: -120px;
+}
+
+.pic-banner-eyebrow {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--pic-yellow);
+}
+
+.pic-closing-banner h1 {
+  margin: 5px 0;
+  font-size: clamp(30px, 4vw, 42px);
+  font-weight: 800;
+  line-height: 1.3;
+}
+
+.pic-closing-banner p {
+  margin: 8px 0;
+  font-size: 14px;
+  line-height: 1.6;
+  color: #edf7ef;
+}
+
+/* Label mock data dan status autosave. */
+
+.pic-banner-info {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 16px;
+}
+
+.pic-demo-label,
+.pic-save-status {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 7px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.pic-demo-label {
+  background: var(--pic-yellow);
+  color: var(--pic-text);
+}
+
+.pic-save-status {
+  background: rgba(255, 255, 255, 0.12);
+}
+
+/* ======================================================
+   04. NAVIGASI SECTION A, B, C, D
+   ====================================================== */
+
+.pic-section-navigation {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 10px;
+  margin-top: 24px;
+}
+
+.pic-section-navigation a {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
+  color: var(--pic-white);
+  font-size: 13px;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 0.2s ease;
+}
+
+.pic-section-navigation a:hover {
+  background: rgba(255, 255, 255, 0.16);
+}
+
+.pic-section-navigation a span {
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: var(--pic-yellow);
+  color: var(--pic-text);
+}
+
+/* ======================================================
+   05. REUSABLE SECTION CARD
+   Digunakan pada pesanan, stok, pemasukan,
+   dan pengeluaran cabang.
+   ====================================================== */
+
+.pic-sections {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.pic-card {
+  min-width: 0;
+  padding: 23px;
+  border: 1px solid var(--pic-border);
+  border-radius: 16px;
+  background: var(--pic-white);
+  box-shadow: 0 4px 0 #ece7d6;
+  scroll-margin-top: 20px;
+}
+
+.pic-section-title {
+  margin: 0 0 8px;
+  font-size: 21px;
+  font-weight: 800;
+  line-height: 1.4;
+}
+
+.pic-section-title span {
+  color: var(--pic-green);
+}
+
+.pic-description {
+  margin: 8px 0 16px;
+  color: var(--pic-muted);
+  font-size: 13px;
+  line-height: 1.6;
+}
+
+.pic-subtitle {
+  margin: 24px 0 6px;
+  font-size: 16px;
+  font-weight: 700;
+}
+
+/* ======================================================
+   06. TABLE COMPONENT
+   Horizontal scroll mencegah tabel merusak layout mobile.
+   ====================================================== */
+
+.pic-table-wrapper {
+  width: 100%;
+  overflow-x: auto;
+  margin: 14px 0 18px;
+}
+
+.pic-table {
+  width: 100%;
+  min-width: 660px;
+  border-collapse: collapse;
+  font-size: 13px;
+  text-align: left;
+}
+
+.pic-table th {
+  padding: 13px 10px;
+  background: #f0f4e9;
+  color: var(--pic-dark-green);
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pic-table td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #eeeee7;
+  vertical-align: middle;
+}
+
+.pic-table tbody tr:hover {
+  background: #fcfcf6;
+}
+
+.pic-table tfoot {
+  background: #e8f3e9;
+  color: var(--pic-dark-green);
+  font-weight: 700;
+}
+
+.pic-text-center {
+  text-align: center;
+}
+
+.pic-muted {
+  color: #818780;
+}
+
+/* Penanda pesanan yang berasal dari website. */
+
+.pic-web-label {
+  display: inline-block;
+  padding: 3px 7px;
+  margin-right: 5px;
+  border-radius: 5px;
+  background: #e2f2e4;
+  color: var(--pic-green);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+/* ======================================================
+   07. INPUT DAN FORM
+   ====================================================== */
+
+.pic-input {
+  display: block;
+  width: 100%;
+  min-width: 0;
+  padding: 10px 12px;
+  border: 1px solid #dadfd6;
+  border-radius: 8px;
+  background: var(--pic-white);
+  color: var(--pic-text);
+  font-size: 13px;
+  outline: none;
+  transition: border-color 0.2s ease;
+}
+
+.pic-input:focus {
+  border-color: var(--pic-green);
+  box-shadow: 0 0 0 3px rgba(8, 116, 55, 0.12);
+}
+
+.pic-input::placeholder {
+  color: #9ca39d;
+}
+
+textarea.pic-input {
+  resize: vertical;
+  min-height: 70px;
+}
+
+.pic-number-input {
+  min-width: 65px;
+}
+
+/* Input stok fisik diberi warna kuning sesuai konsep desain. */
+
+.pic-stock-input {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.pic-stock-input .pic-input {
+  background: #fff6cb;
+  border-color: #e8d16a;
+}
+
+.pic-stock-input span {
+  font-size: 12px;
+  white-space: nowrap;
+}
+
+/* Form tambah dan edit pesanan pelanggan. */
+
+.pic-editor {
+  padding: 20px;
+  margin-top: 20px;
+  border: 1px solid var(--pic-border);
+  border-radius: 12px;
+  background: #fafbf5;
+}
+
+.pic-editor-heading {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 18px;
+}
+
+.pic-editor-heading h3 {
+  margin: 0;
+  font-size: 17px;
+  font-weight: 800;
+}
+
+.pic-form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 16px;
+  margin-bottom: 18px;
+}
+
+.pic-form-grid label,
+.pic-stock-warning label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  font-size: 13px;
+  font-weight: 600;
+}
+
+/* ======================================================
+   08. STATUS DAN SELISIH STOK
+   ====================================================== */
+
+.pic-status-good,
+.pic-status-warning {
+  display: inline-block;
+  padding: 5px 10px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.pic-status-good {
+  background: #e2f2e4;
+  color: #087437;
+}
+
+.pic-status-warning {
+  background: #ffe5db;
+  color: #ae3020;
+}
+
+/* Ditampilkan ketika stok fisik berbeda dari perhitungan. */
+
+.pic-stock-warning {
+  padding: 16px;
+  margin-top: 12px;
+  border: 1px solid #efd29a;
+  border-radius: 10px;
+  background: #fff7e2;
+  color: #805212;
+}
+
+/* ======================================================
+   09. KARTU PEMASUKAN
+   Tunai, QRIS, dan Transfer.
+   ====================================================== */
+
+.pic-income-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 15px;
+  margin-top: 20px;
+}
+
+.pic-income-card {
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  padding: 20px;
+  border: 1px solid #d9e6d6;
+  border-radius: 12px;
+  background: #f1f7ec;
+}
+
+.pic-income-card span {
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.pic-income-card strong {
+  color: var(--pic-green);
+  font-size: clamp(15px, 2vw, 23px);
+  font-weight: 800;
+  overflow-wrap: anywhere;
+}
+
+.pic-income-card small {
+  color: var(--pic-muted);
+  font-size: 12px;
+}
+
+/* ======================================================
+   10. BUTTON COMPONENTS
+   ====================================================== */
+
+.pic-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  gap: 8px;
+  padding: 11px 16px;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: background 0.2s ease;
+}
+
+.pic-button-green {
+  background: var(--pic-green);
+  color: var(--pic-white);
+  box-shadow: 0 3px 0 var(--pic-dark-green);
+}
+
+.pic-button-green:hover:not(:disabled) {
+  background: var(--pic-dark-green);
+}
+
+.pic-button-outline {
+  background: var(--pic-white);
+  border-color: #cbd5c8;
+  color: var(--pic-dark-green);
+}
+
+.pic-button-outline:hover:not(:disabled) {
+  background: #eef5ed;
+}
+
+.pic-icon-button {
+  display: inline-flex;
+  justify-content: center;
+  align-items: center;
+  padding: 8px;
+  border: 0;
+  border-radius: 6px;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+}
+
+.pic-icon-button:hover {
+  background: #efefea;
+}
+
+.pic-danger {
+  color: #d91f1f;
+}
+
+/* Status disabled digunakan untuk fitur yang belum
+   terintegrasi dengan backend atau halaman lainnya. */
+
+.pic-layout button:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+
+/* Aksesibilitas untuk navigasi menggunakan keyboard. */
+
+.pic-layout button:focus-visible,
+.pic-layout a:focus-visible {
+  outline: 3px solid #e7b900;
+  outline-offset: 3px;
+}
+
+/* ======================================================
+   11. FOOTER CLOSING
+   Tombol simpan draft dan lanjut ke laporan.
+   ====================================================== */
+
+.pic-closing-footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px;
+  margin-top: 28px;
+  padding: 20px;
+  border: 1px solid var(--pic-border);
+  border-radius: 12px;
+  background: var(--pic-white);
+}
+
+.pic-closing-footer p {
+  flex-basis: 100%;
+  margin: 2px 0 0;
+}
+
+/* ======================================================
+   12. RESPONSIVE TABLET
+   ====================================================== */
+
+@media (max-width: 1050px) {
+  .pic-layout {
+    grid-template-columns: 220px minmax(0, 1fr);
+  }
+
+  .pic-section-navigation {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pic-income-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* ======================================================
+   13. RESPONSIVE MOBILE
+   Sidebar dipindahkan ke atas halaman.
+   ====================================================== */
+
+@media (max-width: 768px) {
+  .pic-layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .pic-sidebar {
+    position: static;
+    height: auto;
+    padding: 18px;
+    border-right: 0;
+    border-bottom: 5px solid var(--pic-yellow);
+  }
+
+  .pic-step-list {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .pic-sidebar-footer {
+    flex-direction: row;
+    flex-wrap: wrap;
+    margin-top: 18px;
+  }
+
+  .pic-main {
+    padding: 20px 14px 40px;
+  }
+
+  .pic-closing-banner {
+    padding: 22px 18px;
+  }
+
+  .pic-card {
+    padding: 17px 14px;
+  }
+
+  .pic-form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .pic-section-title {
+    font-size: 19px;
+  }
+}
+
+@media (max-width: 400px) {
+  .pic-section-navigation {
+    grid-template-columns: 1fr;
+  }
+
+  .pic-closing-footer .pic-button {
+    width: 100%;
+  }
+}
+
+/* Mengurangi animasi jika pengguna mengaktifkan
+   pengaturan reduced motion pada perangkat. */
+
+@media (prefers-reduced-motion: reduce) {
+  .pic-layout *,
+  .pic-layout *::before,
+  .pic-layout *::after {
+    transition: none;
+    animation: none;
+  }
+}
