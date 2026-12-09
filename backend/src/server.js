@@ -1,15 +1,17 @@
-require('dotenv').config();
-const app = require('./app');
-const pool = require('./config/db');
+import dotenv from 'dotenv';
+import app from './app.js';
+import pool from './config/db.js';
 
-const PORT = process.env.PORT || 3000;
+dotenv.config();
+
+const PORT = process.env.PORT || 5000;
 
 const startServer = async () => {
   try {
     const result = await pool.query('SELECT NOW()');
-    console.log('Database Connected:', result.rows[0].now);
+    console.log('Neon PostgreSQL Connected:', result.rows[0].now);
   } catch (err) {
-    console.error('Failed to Connect Database:', err);
+    console.error('Failed to Connect Neon PostgreSQL:', err);
     process.exit(1);
   }
 

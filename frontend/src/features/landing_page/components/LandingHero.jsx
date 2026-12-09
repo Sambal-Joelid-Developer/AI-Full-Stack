@@ -1,0 +1,83 @@
+import { useState } from "react";
+import { Link } from "react-router-dom";
+import { ArrowRightIcon, BrandMark, ChiliIllustration, PinIcon } from "./index";
+
+const NAV_LINKS = [
+  { href: "#menu", label: "Menu" },
+  { href: "#riwayat", label: "Riwayat" },
+  { href: "#cabang", label: "Cabang" },
+  { href: "#tentang", label: "Tentang" },
+  { href: "#faq", label: "FAQ" },
+];
+
+export default function LandingHero() {
+  const [mobileNavOpen, setMobileNavOpen] = useState(false);
+
+  return (
+    <header className="hero-section">
+      <div className="hero-grid" aria-hidden="true" />
+      <div className="hero-container">
+        <nav className="site-nav" aria-label="Navigasi utama">
+          <BrandMark />
+          <button
+            className="mobile-nav-toggle"
+            type="button"
+            aria-expanded={mobileNavOpen}
+            aria-controls="landing-nav-links"
+            aria-label={mobileNavOpen ? "Tutup navigasi" : "Buka navigasi"}
+            onClick={() => setMobileNavOpen((open) => !open)}
+          >
+            <span />
+            <span />
+            <span />
+          </button>
+          <div id="landing-nav-links" className={`nav-links${mobileNavOpen ? " nav-links--open" : ""}`}>
+            {NAV_LINKS.map(({ href, label }) => (
+              <a key={href} href={href} onClick={() => setMobileNavOpen(false)}>{label}</a>
+            ))}
+          </div>
+          <Link className="button button--nav" to="/login">Login</Link>
+        </nav>
+
+        <div className="hero-content">
+          <div className="hero-copy">
+            <p className="hero-kicker"><span /> PECEL LELE DAN SAMBAL KHAS JOELID</p>
+            <h1>
+              Pesan makanan favoritmu, tanpa bingung, tanpa <em>antre lama.</em>
+            </h1>
+            <p className="hero-description">
+              Makan di tempat, ambil sendiri, atau diantar dari cabang terdekat. Pilih caranya,
+              pilih menunya, lalu pantau pesananmu sampai siap.
+            </p>
+            <div className="hero-actions">
+              <a className="button button--yellow" href="#menu">
+                Mulai Pesan <ArrowRightIcon />
+              </a>
+              <a className="button button--outline" href="#cabang">
+                Cari Cabang Terdekat <PinIcon size={15} />
+              </a>
+            </div>
+            <div className="hero-highlights">
+              <span>6 cabang</span>
+              <i />
+              <span>Ambil sendiri</span>
+              <i />
+              <span>Antar dari cabang</span>
+            </div>
+          </div>
+
+          <div className="hero-art-wrap">
+            <div className="hero-art-circle">
+              <ChiliIllustration />
+              <div className="hero-art-caption">
+                <strong>Pedasnya bikin balik lagi.</strong>
+                <span>Sambal khas, teman makan favorit.</span>
+              </div>
+            </div>
+            <div className="hero-art-note"><PinIcon size={14} /> 6 cabang · pilih yang terdekat</div>
+          </div>
+        </div>
+      </div>
+    </header>
+  );
+}

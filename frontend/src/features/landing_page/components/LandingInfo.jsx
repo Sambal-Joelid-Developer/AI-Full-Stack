@@ -1,0 +1,103 @@
+import { ArrowRightIcon, HistoryIcon, SectionHeading } from "./index";
+import { storyTimeline } from "../data/aboutData";
+
+export function HistorySection({ showNotice }) {
+  return (
+    <section className="history-section section-shell" id="riwayat">
+      <div className="content-container history-layout">
+        <div className="history-copy">
+          <SectionHeading
+            eyebrow="RIWAYAT PELANGGAN"
+            title={<>Pesanan kemarin,<br />gampang dicari lagi.</>}
+            description="Lihat kembali menu, cabang, dan detail pesananmu dalam satu tempat. Tidak perlu mengingat-ingat pesanan favoritmu."
+          />
+          <button
+            className="button button--green"
+            type="button"
+            onClick={() => showNotice("Riwayat pesanan akan aktif setelah fitur akun pelanggan terhubung.")}
+          >
+            Lihat Riwayat <ArrowRightIcon />
+          </button>
+        </div>
+
+        <div className="history-preview">
+          <div className="history-preview-top">
+            <h3>Riwayat pesanan</h3>
+            <span>0 pesanan</span>
+          </div>
+          <div className="history-empty-icon"><HistoryIcon size={30} /></div>
+          <strong>Belum ada pesanan</strong>
+          <p>Riwayat pesananmu akan muncul di sini setelah kamu memesan.</p>
+          <a className="button button--green button--small" href="#menu">
+            Mulai Pesan <ArrowRightIcon size={14} />
+          </a>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function AboutSection() {
+  return (
+    <section className="about-section section-shell" id="tentang">
+      <div className="content-container about-layout">
+        <div className="about-copy">
+          <SectionHeading
+            eyebrow="TENTANG KAMI"
+            title="Cerita di balik sambalnya"
+            description="Kenali perjalanan Sambal Joelid, menu favorit, dan cerita di balik sambal khas yang menemani setiap hidangan."
+          />
+          <ol className="story-timeline">
+            {storyTimeline.map((item) => (
+              <li key={item.date}>
+                <span className="timeline-dot" />
+                <div>
+                  <strong>{item.date}</strong>
+                  <p>{item.title}</p>
+                </div>
+              </li>
+            ))}
+          </ol>
+        </div>
+
+        <div className="about-visual">
+          <div className="about-photo-placeholder">
+            <img src="/logo_main.png" alt="Logo Sambal Joelid" />
+            <span>Foto warung pertama atau pemilik</span>
+          </div>
+          <div className="about-stats">
+            <div className="about-stat about-stat--yellow">
+              <strong>6</strong>
+              <span>Cabang</span>
+            </div>
+            <div className="about-stat about-stat--green">
+              <strong>Joelid</strong>
+              <span>Pedasnya bikin balik lagi</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  );
+}
+
+export function HelpSection({ showNotice }) {
+  return (
+    <section className="help-section section-shell" id="bantuan">
+      <div className="content-container help-panel">
+        <div>
+          <h2>Ada pertanyaan atau keluhan?</h2>
+          <p>Tim Sambal Joelid siap membantu pertanyaan seputar menu, cabang, dan pesananmu.</p>
+        </div>
+        <button
+          className="button button--white"
+          type="button"
+          onClick={() => showNotice("Nomor WhatsApp resmi Sambal Joelid belum dimasukkan ke website.")}
+        >
+          Chat via WhatsApp <ArrowRightIcon diagonal />
+        </button>
+        <span className="help-caption">Nomor kontak akan diperbarui</span>
+      </div>
+    </section>
+  );
+}
