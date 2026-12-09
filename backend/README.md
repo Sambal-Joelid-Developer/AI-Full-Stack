@@ -10,6 +10,7 @@ Layanan *backend* untuk sistem manajemen operasional 6 cabang dan pemesanan pela
 - **Database:** Neon PostgreSQL (`pg` connection pool dengan SSL)
 - **Autentikasi & Keamanan:** JSON Web Token (`jsonwebtoken`), `bcryptjs`, CORS
 - **Validasi Input:** `Joi`
+- **Dokumentasi API:** OpenAPI 3.0 + `swagger-ui-express`
 
 ---
 
@@ -25,6 +26,11 @@ backend/
 │   ├── controllers/
 │   │   ├── authController.js       # Handler HTTP untuk registrasi, login, dan profil user
 │   │   └── storeController.js      # Handler HTTP untuk data daftar cabang
+│   ├── docs/
+│   │   ├── paths/
+│   │   │   ├── authDocs.js         # Dokumentasi endpoint /auth/*
+│   │   │   └── storeDocs.js        # Dokumentasi endpoint /stores
+│   │   └── swagger.js              # Dokumen OpenAPI utama (info, schema, security)
 │   ├── middlewares/
 │   │   └── authMiddleware.js       # Verifikasi token JWT (verifyToken) & RBAC (authorizeRoles)
 │   ├── models/
@@ -52,7 +58,7 @@ Contoh isi `backend/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
-DATABASE_URL=postgresql://<user>:<password>@<endpoint-neon>.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL=postgresql://<user>:<password>@<endpoint-neon>.aws.neon.tech/neondb?sslmode=verify-full
 JWT_SECRET=rahasia_sambal_joelid_2026
 FRONTEND_URL=http://localhost:5173
 
@@ -67,6 +73,17 @@ Server running on port 5000
 ```
 ---
 
+## Dokumentasi API (Swagger)
+
+Setelah server berjalan, dokumentasi endpoint bisa dibuka di:
+
+- Swagger UI: `http://localhost:5000/api-docs`
+- OpenAPI JSON: `http://localhost:5000/api-docs.json` (bisa di-import ke Postman)
+
+Endpoint yang butuh login (misalnya `GET /auth/me`) dicoba lewat tombol **Authorize**: login dulu di `POST /auth/login`, salin nilai `data.access_token`, lalu tempel di kolom Bearer token.
+
+---
+
 ## Penambahan Fitur Baru
 Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard Admin, atau Pemesanan Customer), ikuti alur layer berikut:
 
@@ -75,3 +92,4 @@ Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard
 3. Validator (src/utils/): Definisikan aturan validasi payload menggunakan Joi.
 4. Controller (src/controllers/): Tangani request/response HTTP dan kode status error.
 5. Route (src/routes/): Daftarkan endpoint baru dan sambungkan ke src/routes/index.js.
+6. Docs (src/docs/paths/): Tulis dokumentasi endpoint baru, lalu gabungkan ke `paths` di src/docs/swagger.js.
