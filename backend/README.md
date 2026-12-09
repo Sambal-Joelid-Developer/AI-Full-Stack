@@ -58,7 +58,7 @@ Contoh isi `backend/.env`:
 ```env
 PORT=5000
 NODE_ENV=development
-DATABASE_URL=postgresql://<user>:<password>@<endpoint-neon>.aws.neon.tech/neondb?sslmode=require
+DATABASE_URL=postgresql://<user>:<password>@<endpoint-neon>.aws.neon.tech/neondb?sslmode=verify-full
 JWT_SECRET=rahasia_sambal_joelid_2026
 FRONTEND_URL=http://localhost:5173
 
