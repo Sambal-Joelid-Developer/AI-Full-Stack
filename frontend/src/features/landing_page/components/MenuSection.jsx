@@ -1,6 +1,7 @@
-import { ArrowRightIcon, MenuDishIcon, PlusIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, BuddySpot, MenuDishIcon, PlusIcon, SectionHeading } from "./index";
 import { menuCategories } from "../data/menuData";
 import useMenu from "../hooks/useMenu";
+import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -18,6 +19,7 @@ export default function MenuSection({ showNotice }) {
   function handleAddItem(item) {
     addMenuItem(item.id);
     showNotice(`${item.name} ditambahkan ke daftar pilihan.`);
+    emitBuddy("cheer");
   }
 
   return (
@@ -31,6 +33,7 @@ export default function MenuSection({ showNotice }) {
               Lihat semua menu <ArrowRightIcon size={14} />
             </a>
           </div>
+          <BuddySpot name="menu" />
         </div>
 
         <div className="category-tabs" role="group" aria-label="Filter kategori menu">

@@ -1,4 +1,5 @@
 import { useNavigate } from "react-router-dom";
+import SidebarMascot from "../../../components/mascot/SidebarMascot";
 
 const NAV_ITEMS = [
   { label: "Dashboard" },
@@ -49,7 +50,8 @@ export default function AdminLayout({ children, adminName, showMock }) {
           </ul>
         </nav>
 
-        <footer className="mt-auto flex items-center justify-between gap-2 border-t border-white/15 px-1 pt-3">
+        <footer className="relative mt-auto flex items-center justify-between gap-2 border-t border-white/15 px-1 pt-3">
+          <SidebarMascot />
           <div className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true" className="grid size-6.5 shrink-0 place-items-center rounded-full bg-yellow-joelid font-bold text-arang">
               {adminName.charAt(0).toLocaleUpperCase("id-ID")}

@@ -70,6 +70,11 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .hero-art-wrap { @apply relative grid place-items-center min-h-[440px]; }
 :where(.joelid-site) .hero-art-circle { @apply relative grid place-items-center aspect-square rounded-[50%]; width: min(390px, 100%); border: 8px solid rgba(255,255,255,.25); background: #f5f0dc; box-shadow: 0 30px 70px rgba(0, 36, 16, .18); }
 :where(.joelid-site) .chili-illustration { @apply h-auto; width: 66%; transform: rotate(8deg); }
+:where(.joelid-site) .hero-chili-3d { @apply absolute inset-0 rounded-[50%]; cursor: pointer; touch-action: pan-y; opacity: 0; transition: opacity .8s ease; }
+:where(.joelid-site) .hero-chili-3d--ready { opacity: 1; }
+:where(.joelid-site) .hero-chili-3d[role="img"] { cursor: grab; }
+:where(.joelid-site) .hero-chili-3d:focus-visible { outline: 3px solid rgba(255, 213, 27, .8); outline-offset: 6px; }
+:where(.joelid-site) .hero-chili-3d canvas { @apply block w-full h-full; }
 :where(.joelid-site) .hero-art-caption { @apply absolute flex flex-col items-center gap-1 text-center; right: 16%; bottom: 14%; left: 16%; color: var(--joelid-green-dark); }
 :where(.joelid-site) .hero-art-caption strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[12px] font-extrabold; }
 :where(.joelid-site) .hero-art-caption span { @apply text-[9px]; color: #657365; }
@@ -338,4 +343,41 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.joelid-site) *, :where(.joelid-site) *::before, :where(.joelid-site) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+}
+
+/* 10. MASKOT CABAI YANG IKUT SCROLL (components/ScrollBuddy.jsx) */
+:where(.joelid-site) .buddy-spot { display: none; }
+:where(.joelid-site) .buddy-station {
+  @apply fixed top-0 left-0 z-15 pointer-events-none;
+  width: clamp(150px, 12vw, 176px); aspect-ratio: .96; transform: translate3d(-200vw, 0, 0); will-change: transform;
+}
+:where(.joelid-site) .buddy-station .chili-mascot, :where(.joelid-site) .buddy-dock .chili-mascot { @apply w-full h-full; }
+/* Versi HP: mengintip dari tepi bawah layar, garis tepinya pas di bawah layar */
+:where(.joelid-site) .buddy-dock {
+  @apply fixed right-3.5 bottom-0 z-15 w-23 pointer-events-none;
+  aspect-ratio: 1.2; transform: translateY(115%); transition: transform .5s cubic-bezier(.34, 1.4, .64, 1);
+}
+:where(.joelid-site) .buddy-dock--shown { transform: translateY(6.7%); }
+:where(.joelid-site) .buddy-dock .chili-mascot { transform: translateY(calc(var(--dip, 0) * 100%)); }
+:where(.joelid-site):has(.site-toast) .buddy-dock { transform: translateY(115%); }
+
+@media (min-width: 1024px) {
+  :where(.joelid-site) .buddy-spot { @apply absolute block w-0 h-0 pointer-events-none; }
+  :where(.joelid-site) .menu-section-top, :where(.joelid-site) .history-preview, :where(.joelid-site) .about-copy,
+  :where(.joelid-site) .branch-intro, :where(.joelid-site) .faq-list, :where(.joelid-site) .site-footer { @apply relative; }
+  /* berdiri di samping judul menu */
+  :where(.joelid-site) .buddy-spot--menu { right: 34%; bottom: 0; }
+  /* duduk di tepi atas kartu riwayat yang masih kosong */
+  :where(.joelid-site) .buddy-spot--riwayat { top: 0; left: 50%; }
+  /* berdiri di ujung kolom cerita, menunjuk ke foto */
+  :where(.joelid-site) .buddy-spot--tentang { right: 30px; bottom: 0; }
+  /* berdiri di bawah kolom pencarian sambil mengangkat pin peta */
+  :where(.joelid-site) .branch-intro { padding-bottom: 190px; }
+  :where(.joelid-site) .buddy-spot--cabang { left: 32%; bottom: 22px; }
+  /* duduk di tepi atas daftar FAQ */
+  :where(.joelid-site) .buddy-spot--faq { top: 0; right: 84px; }
+  /* berdiri di dalam panel bantuan: disediakan ruang di antara teks dan tombol */
+  :where(.joelid-site) .buddy-spot--bantuan { @apply static self-stretch h-auto; flex: 0 0 150px; margin: -34px 0 -18px; }
+  /* melambai di tepi atas footer saat halaman habis */
+  :where(.joelid-site) .buddy-spot--footer { top: 0; left: 62%; }
 }

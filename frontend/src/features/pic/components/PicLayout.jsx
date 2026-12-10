@@ -1,6 +1,7 @@
 
 import { Link, useNavigate } from "react-router-dom";
 import { History, LogOut } from "lucide-react";
+import SidebarMascot from "../../../components/mascot/SidebarMascot";
 
 // Konfigurasi tahapan laporan harian PIC.
 // TODO: Sesuaikan route dengan halaman anggota tim lainnya.
@@ -113,7 +114,9 @@ export default function PicLayout({
           })}
         </nav>
 
-        <div className="pic-sidebar-footer">
+        <div className="pic-sidebar-footer relative">
+          <SidebarMascot />
+
           {/* TODO: Integrasikan halaman riwayat laporan. */}
           <button type="button" disabled>
             <History size={17} />

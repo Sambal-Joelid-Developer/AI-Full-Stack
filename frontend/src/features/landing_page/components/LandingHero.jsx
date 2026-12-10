@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, BrandMark, ChiliIllustration, PinIcon } from "./index";
+import { ArrowRightIcon, BrandMark, PinIcon } from "./index";
+import HeroChili3D from "./HeroChili3D";
 
 const NAV_LINKS = [
   { href: "#menu", label: "Menu" },
@@ -68,7 +69,7 @@ export default function LandingHero() {
 
           <div className="hero-art-wrap">
             <div className="hero-art-circle">
-              <ChiliIllustration />
+              <HeroChili3D />
               <div className="hero-art-caption">
                 <strong>Pedasnya bikin balik lagi.</strong>
                 <span>Sambal khas, teman makan favorit.</span>

@@ -4,6 +4,12 @@ import LoginPage from "../features/login_and_register/pages/LoginPage";
 import RegisterPage from "../features/login_and_register/pages/RegisterPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 
+//PIC Pages
+import ClosingPage from "../features/pic/pages/ClosingPage";
+
+//Admin Pages
+import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
+
 const router = createBrowserRouter([
   {
     path: "/",
@@ -26,12 +32,20 @@ const router = createBrowserRouter([
     ),
   },
   {
+    path: "/pic/closing",
+    element: <ClosingPage />,
+  },
+  {
     path: "/admin/dashboard",
     element: (
       <ProtectedRoute allowedRoles={["admin_pusat"]}>
         <div>Dashboard Rekapitulasi 6 Cabang & AI Insight</div>
       </ProtectedRoute>
     ),
+  },
+  {
+    path: "/admin/reports",
+    element: <AdminReportsPage />,
   },
   {
     path: "/menu",

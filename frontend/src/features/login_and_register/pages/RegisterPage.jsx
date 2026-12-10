@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { fetchStores, registerUser } from '../../../services/api.service.js';
+import AuthMascot from '../../../components/mascot/AuthMascot';
 
 const DEFAULT_STORES = [
   { id_store: 'cabang-tebet', nama_cabang: 'Cabang Tebet (PSPT)' },
@@ -134,243 +135,251 @@ export default function RegisterPage() {
       </div>
 
       {/* Panel Kanan: Form Daftar Akun */}
-      <div className="flex items-center justify-center p-6 lg:p-10">
-        <div className="w-full max-w-lg bg-green-joelid text-white rounded-2xl p-7 lg:p-8 shadow-xl border-b-4 border-yellow-joelid">
-          <h1 className="font-heading text-2xl font-bold text-white">Daftar Akun</h1>
-          <p className="text-xs text-white/85 mt-1">
-            Pilih peran akun Anda untuk mengakses dashboard operasional atau pemesanan.
-          </p>
+      <div className="flex items-center justify-center px-6 pb-6 pt-28 lg:p-10">
+        <div className="relative w-full max-w-lg">
+          <AuthMascot
+            error={serverError || (Object.keys(fieldErrors).length > 0 ? fieldErrors : null)}
+            busy={loading}
+            success={Boolean(successMsg)}
+            spice={strength / 4}
+          />
+          <div className="w-full bg-green-joelid text-white rounded-2xl p-7 lg:p-8 shadow-xl border-b-4 border-yellow-joelid">
+            <h1 className="font-heading text-2xl font-bold text-white">Daftar Akun</h1>
+            <p className="text-xs text-white/85 mt-1">
+              Pilih peran akun Anda untuk mengakses dashboard operasional atau pemesanan.
+            </p>
 
-          {serverError && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-red-50 border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-cabai">
-              <AlertCircle className="w-4 h-4 shrink-0" />
-              <span>{serverError}</span>
-            </div>
-          )}
-
-          {successMsg && (
-            <div className="mt-4 flex items-center gap-2 rounded-lg bg-yellow-joelid text-arang px-3.5 py-2.5 text-xs font-semibold">
-              <CheckCircle2 className="w-4 h-4 shrink-0" />
-              <span>{successMsg}</span>
-            </div>
-          )}
-
-          <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-            {/* Pilihan Role */}
-            <div>
-              <span className="block text-xs font-semibold text-white mb-2">Kamu daftar sebagai</span>
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                {[
-                  { id: 'customer', title: 'Customer', desc: 'Pesan menu & transaksi' },
-                  { id: 'pic_cabang', title: 'PIC Cabang', desc: 'Isi laporan harian cabang' },
-                  { id: 'admin_pusat', title: 'Admin Pusat', desc: 'Memantau semua cabang' },
-                ].map((item) => {
-                  const active = form.role === item.id;
-                  return (
-                    <button
-                      key={item.id}
-                      type="button"
-                      onClick={() => setForm({ ...form, role: item.id, id_store: '' })}
-                      className={`text-left rounded-lg p-3 border-2 transition cursor-pointer ${
-                        active
-                          ? 'bg-white text-arang border-yellow-joelid shadow'
-                          : 'bg-white/90 text-arang/80 border-transparent hover:bg-white'
-                      }`}
-                    >
-                      <div className="flex items-center gap-2">
-                        <span
-                          className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                            active ? 'border-green-joelid' : 'border-gray-400'
-                          }`}
-                        >
-                          {active && <span className="w-2 h-2 rounded-full bg-green-joelid" />}
-                        </span>
-                        <span className="font-heading font-bold text-xs">{item.title}</span>
-                      </div>
-                      <p className="text-[11px] text-gray-600 mt-1 leading-snug">{item.desc}</p>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-
-            {/* Nama Lengkap */}
-            <div>
-              <label className="block text-xs font-semibold text-white mb-1">Nama lengkap</label>
-              <input
-                type="text"
-                placeholder="Masukkan nama lengkap"
-                value={form.nama_lengkap}
-                onChange={(e) => setForm({ ...form, nama_lengkap: e.target.value })}
-                className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-              />
-              {fieldErrors.nama_lengkap && (
-                <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.nama_lengkap}</p>
-              )}
-            </div>
-
-            {/* Email & Nomor WhatsApp */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold text-white mb-1">Email</label>
-                <input
-                  type="email"
-                  placeholder="nama@email.com"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                />
-                {fieldErrors.email && (
-                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.email}</p>
-                )}
-              </div>
-
-              <div>
-                <label className="block text-xs font-semibold text-white mb-1">Nomor WhatsApp</label>
-                <input
-                  type="tel"
-                  placeholder="08xxxxxxxxxx"
-                  value={form.no_whatsapp}
-                  onChange={(e) => setForm({ ...form, no_whatsapp: e.target.value })}
-                  className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                />
-                {fieldErrors.no_whatsapp && (
-                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.no_whatsapp}</p>
-                )}
-              </div>
-            </div>
-
-            {/* Dropdown Cabang (Hanya muncul jika role === pic_cabang) */}
-            {form.role === 'pic_cabang' && (
-              <div>
-                <label className="block text-xs font-semibold text-white mb-1">
-                  Cabang yang kamu pegang
-                </label>
-                <select
-                  value={form.id_store}
-                  onChange={(e) => setForm({ ...form, id_store: e.target.value })}
-                  className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                >
-                  <option value="">Pilih cabang</option>
-                  {stores.map((s) => (
-                    <option key={s.id_store} value={s.id_store}>
-                      {s.nama_cabang}
-                    </option>
-                  ))}
-                </select>
-                <p className="text-[11px] text-white/80 mt-1">
-                  Kamu hanya bisa melihat dan mengisi laporan cabang ini.
-                </p>
-                {fieldErrors.id_store && (
-                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.id_store}</p>
-                )}
+            {serverError && (
+              <div className="mt-4 flex items-center gap-2 rounded-lg bg-red-50 border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-cabai">
+                <AlertCircle className="w-4 h-4 shrink-0" />
+                <span>{serverError}</span>
               </div>
             )}
 
-            {/* Kata Sandi & Ulangi Kata Sandi */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {successMsg && (
+              <div className="mt-4 flex items-center gap-2 rounded-lg bg-yellow-joelid text-arang px-3.5 py-2.5 text-xs font-semibold">
+                <CheckCircle2 className="w-4 h-4 shrink-0" />
+                <span>{successMsg}</span>
+              </div>
+            )}
+
+            <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
+              {/* Pilihan Role */}
               <div>
-                <label className="block text-xs font-semibold text-white mb-1">Kata sandi</label>
-                <div className="relative">
-                  <input
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Minimal 8 karakter"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full rounded-lg bg-white text-arang pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword((prev) => !prev)}
-                    aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-arang cursor-pointer"
-                  >
-                    {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
+                <span className="block text-xs font-semibold text-white mb-2">Kamu daftar sebagai</span>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  {[
+                    { id: 'customer', title: 'Customer', desc: 'Pesan menu & transaksi' },
+                    { id: 'pic_cabang', title: 'PIC Cabang', desc: 'Isi laporan harian cabang' },
+                    { id: 'admin_pusat', title: 'Admin Pusat', desc: 'Memantau semua cabang' },
+                  ].map((item) => {
+                    const active = form.role === item.id;
+                    return (
+                      <button
+                        key={item.id}
+                        type="button"
+                        onClick={() => setForm({ ...form, role: item.id, id_store: '' })}
+                        className={`text-left rounded-lg p-3 border-2 transition cursor-pointer ${
+                          active
+                            ? 'bg-white text-arang border-yellow-joelid shadow'
+                            : 'bg-white/90 text-arang/80 border-transparent hover:bg-white'
+                        }`}
+                      >
+                        <div className="flex items-center gap-2">
+                          <span
+                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
+                              active ? 'border-green-joelid' : 'border-gray-400'
+                            }`}
+                          >
+                            {active && <span className="w-2 h-2 rounded-full bg-green-joelid" />}
+                          </span>
+                          <span className="font-heading font-bold text-xs">{item.title}</span>
+                        </div>
+                        <p className="text-[11px] text-gray-600 mt-1 leading-snug">{item.desc}</p>
+                      </button>
+                    );
+                  })}
                 </div>
-                {fieldErrors.password && (
-                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.password}</p>
+              </div>
+
+              {/* Nama Lengkap */}
+              <div>
+                <label className="block text-xs font-semibold text-white mb-1">Nama lengkap</label>
+                <input
+                  type="text"
+                  placeholder="Masukkan nama lengkap"
+                  value={form.nama_lengkap}
+                  onChange={(e) => setForm({ ...form, nama_lengkap: e.target.value })}
+                  className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                />
+                {fieldErrors.nama_lengkap && (
+                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.nama_lengkap}</p>
                 )}
               </div>
 
-              <div>
-                <label className="block text-xs font-semibold text-white mb-1">Ulangi kata sandi</label>
-                <div className="relative">
+              {/* Email & Nomor WhatsApp */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-white mb-1">Email</label>
                   <input
-                    type={showConfirmPassword ? 'text' : 'password'}
-                    placeholder="Ulangi kata sandi"
-                    value={form.confirm_password}
-                    onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
-                    className={`w-full rounded-lg bg-white text-arang pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 ${
-                      fieldErrors.confirm_password ? 'ring-2 ring-red-cabai' : 'focus:ring-yellow-joelid'
+                    type="email"
+                    placeholder="nama@email.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                  />
+                  {fieldErrors.email && (
+                    <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.email}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-white mb-1">Nomor WhatsApp</label>
+                  <input
+                    type="tel"
+                    placeholder="08xxxxxxxxxx"
+                    value={form.no_whatsapp}
+                    onChange={(e) => setForm({ ...form, no_whatsapp: e.target.value })}
+                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                  />
+                  {fieldErrors.no_whatsapp && (
+                    <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.no_whatsapp}</p>
+                  )}
+                </div>
+              </div>
+
+              {/* Dropdown Cabang (Hanya muncul jika role === pic_cabang) */}
+              {form.role === 'pic_cabang' && (
+                <div>
+                  <label className="block text-xs font-semibold text-white mb-1">
+                    Cabang yang kamu pegang
+                  </label>
+                  <select
+                    value={form.id_store}
+                    onChange={(e) => setForm({ ...form, id_store: e.target.value })}
+                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                  >
+                    <option value="">Pilih cabang</option>
+                    {stores.map((s) => (
+                      <option key={s.id_store} value={s.id_store}>
+                        {s.nama_cabang}
+                      </option>
+                    ))}
+                  </select>
+                  <p className="text-[11px] text-white/80 mt-1">
+                    Kamu hanya bisa melihat dan mengisi laporan cabang ini.
+                  </p>
+                  {fieldErrors.id_store && (
+                    <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.id_store}</p>
+                  )}
+                </div>
+              )}
+
+              {/* Kata Sandi & Ulangi Kata Sandi */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block text-xs font-semibold text-white mb-1">Kata sandi</label>
+                  <div className="relative" data-secret-field>
+                    <input
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Minimal 8 karakter"
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      className="w-full rounded-lg bg-white text-arang pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword((prev) => !prev)}
+                      aria-label={showPassword ? 'Sembunyikan kata sandi' : 'Lihat kata sandi'}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-arang cursor-pointer"
+                    >
+                      {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {fieldErrors.password && (
+                    <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.password}</p>
+                  )}
+                </div>
+
+                <div>
+                  <label className="block text-xs font-semibold text-white mb-1">Ulangi kata sandi</label>
+                  <div className="relative" data-secret-field>
+                    <input
+                      type={showConfirmPassword ? 'text' : 'password'}
+                      placeholder="Ulangi kata sandi"
+                      value={form.confirm_password}
+                      onChange={(e) => setForm({ ...form, confirm_password: e.target.value })}
+                      className={`w-full rounded-lg bg-white text-arang pl-3.5 pr-10 py-2 text-sm focus:outline-none focus:ring-2 ${
+                        fieldErrors.confirm_password ? 'ring-2 ring-red-cabai' : 'focus:ring-yellow-joelid'
+                      }`}
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowConfirmPassword((prev) => !prev)}
+                      aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
+                      className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-arang cursor-pointer"
+                    >
+                      {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
+                    </button>
+                  </div>
+                  {fieldErrors.confirm_password && (
+                    <p className="mt-1 text-[11px] font-semibold bg-red-50 text-red-cabai px-2 py-0.5 rounded">
+                      {fieldErrors.confirm_password}
+                    </p>
+                  )}
+                </div>
+              </div>
+
+              {/* Indikator Kekuatan Password */}
+              <div className="grid grid-cols-4 gap-1.5 pt-1">
+                {[1, 2, 3, 4].map((level) => (
+                  <div
+                    key={level}
+                    className={`h-1.5 rounded-full transition-colors ${
+                      strength >= level
+                        ? strength <= 2
+                          ? 'bg-red-cabai'
+                          : 'bg-yellow-joelid'
+                        : 'bg-white/25'
                     }`}
                   />
-                  <button
-                    type="button"
-                    onClick={() => setShowConfirmPassword((prev) => !prev)}
-                    aria-label={showConfirmPassword ? 'Sembunyikan konfirmasi kata sandi' : 'Lihat konfirmasi kata sandi'}
-                    className="absolute inset-y-0 right-0 flex items-center pr-3 text-gray-500 hover:text-arang cursor-pointer"
-                  >
-                    {showConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
-                  </button>
-                </div>
-                {fieldErrors.confirm_password && (
-                  <p className="mt-1 text-[11px] font-semibold bg-red-50 text-red-cabai px-2 py-0.5 rounded">
-                    {fieldErrors.confirm_password}
-                  </p>
+                ))}
+              </div>
+
+              {/* Checkbox Persetujuan */}
+              <div>
+                <label className="flex items-start gap-2.5 text-xs text-white/95 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={agreed}
+                    onChange={(e) => setAgreed(e.target.checked)}
+                    className="w-4 h-4 mt-0.5 accent-yellow-joelid rounded"
+                  />
+                  <span>
+                    Saya paham data yang saya isi dipakai untuk sistem operasional dan transaksi Sambal Joelid.
+                  </span>
+                </label>
+                {fieldErrors.agreed && (
+                  <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.agreed}</p>
                 )}
               </div>
-            </div>
 
-            {/* Indikator Kekuatan Password */}
-            <div className="grid grid-cols-4 gap-1.5 pt-1">
-              {[1, 2, 3, 4].map((level) => (
-                <div
-                  key={level}
-                  className={`h-1.5 rounded-full transition-colors ${
-                    strength >= level
-                      ? strength <= 2
-                        ? 'bg-red-cabai'
-                        : 'bg-yellow-joelid'
-                      : 'bg-white/25'
-                  }`}
-                />
-              ))}
-            </div>
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full rounded-lg bg-red-cabai hover:bg-red-700 disabled:opacity-60 text-white font-heading font-bold text-sm py-3 shadow-md transition cursor-pointer"
+              >
+                {loading ? 'Mendaftarkan...' : 'Daftar'}
+              </button>
+            </form>
 
-            {/* Checkbox Persetujuan */}
-            <div>
-              <label className="flex items-start gap-2.5 text-xs text-white/95 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={agreed}
-                  onChange={(e) => setAgreed(e.target.checked)}
-                  className="w-4 h-4 mt-0.5 accent-yellow-joelid rounded"
-                />
-                <span>
-                  Saya paham data yang saya isi dipakai untuk sistem operasional dan transaksi Sambal Joelid.
-                </span>
-              </label>
-              {fieldErrors.agreed && (
-                <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.agreed}</p>
-              )}
-            </div>
-
-            <button
-              type="submit"
-              disabled={loading}
-              className="w-full rounded-lg bg-red-cabai hover:bg-red-700 disabled:opacity-60 text-white font-heading font-bold text-sm py-3 shadow-md transition cursor-pointer"
-            >
-              {loading ? 'Mendaftarkan...' : 'Daftar'}
-            </button>
-          </form>
-
-          <p className="mt-5 text-center text-xs text-white/90">
-            Sudah punya akun?{' '}
-            <Link to="/login" className="text-yellow-joelid font-bold underline hover:text-white">
-              Masuk di sini
-            </Link>
-          </p>
+            <p className="mt-5 text-center text-xs text-white/90">
+              Sudah punya akun?{' '}
+              <Link to="/login" className="text-yellow-joelid font-bold underline hover:text-white">
+                Masuk di sini
+              </Link>
+            </p>
+          </div>
         </div>
       </div>
     </div>

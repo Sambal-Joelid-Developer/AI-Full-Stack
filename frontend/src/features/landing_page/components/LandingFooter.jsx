@@ -1,9 +1,10 @@
 import { Link } from "react-router-dom";
-import { BrandMark } from "./index";
+import { BrandMark, BuddySpot } from "./index";
 
 export default function LandingFooter() {
   return (
     <footer className="site-footer">
+      <BuddySpot name="footer" />
       <div className="content-container">
         <div className="footer-main">
           <div className="footer-brand-column">
