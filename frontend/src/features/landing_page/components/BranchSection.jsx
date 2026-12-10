@@ -1,12 +1,20 @@
-import { ArrowRightIcon, PinIcon, SearchIcon, SectionHeading } from "./index";
+import { useEffect } from "react";
+import { ArrowRightIcon, BuddySpot, PinIcon, SearchIcon, SectionHeading } from "./index";
 import { branches } from "../data/branchData";
 import useBranches from "../hooks/useBranches";
+import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export default function BranchSection({ showNotice }) {
   const {
     branchQuery, setBranchQuery, filteredBranches, isSearching,
     showAllBranches, toggleAllBranches, locationMessage, requestLocation,
   } = useBranches();
+  const noResults = isSearching && filteredBranches.length === 0;
+
+  // Maskot geleng-geleng saat pencarian cabang tidak menemukan hasil
+  useEffect(() => {
+    if (noResults) emitBuddy("shake");
+  }, [noResults]);
 
   return (
     <section className="branch-section section-shell" id="cabang">
@@ -33,6 +41,7 @@ export default function BranchSection({ showNotice }) {
               <PinIcon size={14} /> Pakai lokasi saya sekarang
             </button>
             {locationMessage && <p className="location-message" role="status">{locationMessage}</p>}
+            <BuddySpot name="cabang" />
           </div>
 
           <div className="branch-results" aria-live="polite">

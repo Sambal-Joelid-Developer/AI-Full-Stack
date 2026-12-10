@@ -1,5 +1,6 @@
-import { ArrowRightIcon, HistoryIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, BuddySpot, HistoryIcon, SectionHeading } from "./index";
 import { storyTimeline } from "../data/aboutData";
+import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export function HistorySection({ showNotice }) {
   return (
@@ -21,6 +22,7 @@ export function HistorySection({ showNotice }) {
         </div>
 
         <div className="history-preview">
+          <BuddySpot name="riwayat" />
           <div className="history-preview-top">
             <h3>Riwayat pesanan</h3>
             <span>0 pesanan</span>
@@ -58,6 +60,7 @@ export function AboutSection() {
               </li>
             ))}
           </ol>
+          <BuddySpot name="tentang" />
         </div>
 
         <div className="about-visual">
@@ -89,10 +92,14 @@ export function HelpSection({ showNotice }) {
           <h2>Ada pertanyaan atau keluhan?</h2>
           <p>Tim Sambal Joelid siap membantu pertanyaan seputar menu, cabang, dan pesananmu.</p>
         </div>
+        <BuddySpot name="bantuan" />
         <button
           className="button button--white"
           type="button"
-          onClick={() => showNotice("Nomor WhatsApp resmi Sambal Joelid belum dimasukkan ke website.")}
+          onClick={() => {
+            showNotice("Nomor WhatsApp resmi Sambal Joelid belum dimasukkan ke website.");
+            emitBuddy("wave");
+          }}
         >
           Chat via WhatsApp <ArrowRightIcon diagonal />
         </button>

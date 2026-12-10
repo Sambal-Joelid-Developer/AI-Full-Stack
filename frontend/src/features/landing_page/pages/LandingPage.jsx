@@ -5,6 +5,7 @@ import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
 import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
 import { Toast } from "../components";
+import ScrollBuddy from "../components/ScrollBuddy";
 import useLandingNotice from "../hooks/useLandingNotice";
 import "./LandingPage.css";
 
@@ -25,6 +26,7 @@ export default function LandingPage() {
       </main>
 
       <LandingFooter />
+      <ScrollBuddy />
       <Toast message={notice} onClose={dismissNotice} />
     </div>
   );

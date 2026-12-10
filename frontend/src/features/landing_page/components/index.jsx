@@ -147,6 +147,11 @@ export function SectionHeading({ eyebrow, title, description, className = "" }) 
   );
 }
 
+// Titik pijakan maskot cabai di sebuah section (dibaca oleh ScrollBuddy, hanya aktif di desktop).
+export function BuddySpot({ name }) {
+  return <span className={`buddy-spot buddy-spot--${name}`} data-buddy-spot={name} aria-hidden="true" />;
+}
+
 // Notifikasi sementara untuk aksi yang belum terhubung ke API.
 export function Toast({ message, onClose }) {
   if (!message) return null;
