@@ -6,6 +6,7 @@ import ProtectedRoute from "../components/ProtectedRoute";
 
 //PIC Pages
 import ClosingPage from "../features/pic/pages/ClosingPage";
+import ReportPage from "../features/pic/pages/ReportPage";
 
 //Admin Pages
 import AdminReportsPage from "../features/admin/pages/AdminReportsPage";
@@ -34,6 +35,10 @@ const router = createBrowserRouter([
   {
     path: "/pic/closing",
     element: <ClosingPage />,
+  },
+  {
+    path: "/pic/report",
+    element: <ReportPage />,
   },
   {
     path: "/admin/dashboard",
