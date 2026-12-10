@@ -70,9 +70,10 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .hero-art-wrap { @apply relative grid place-items-center min-h-[440px]; }
 :where(.joelid-site) .hero-art-circle { @apply relative grid place-items-center aspect-square rounded-[50%]; width: min(390px, 100%); border: 8px solid rgba(255,255,255,.25); background: #f5f0dc; box-shadow: 0 30px 70px rgba(0, 36, 16, .18); }
 :where(.joelid-site) .chili-illustration { @apply h-auto; width: 66%; transform: rotate(8deg); }
-:where(.joelid-site) .hero-chili-3d { @apply absolute inset-0; cursor: grab; touch-action: pan-y; opacity: 0; transition: opacity .8s ease; }
+:where(.joelid-site) .hero-chili-3d { @apply absolute inset-0 rounded-[50%]; cursor: pointer; touch-action: pan-y; opacity: 0; transition: opacity .8s ease; }
 :where(.joelid-site) .hero-chili-3d--ready { opacity: 1; }
-:where(.joelid-site) .hero-chili-3d:active { cursor: grabbing; }
+:where(.joelid-site) .hero-chili-3d[role="img"] { cursor: grab; }
+:where(.joelid-site) .hero-chili-3d:focus-visible { outline: 3px solid rgba(255, 213, 27, .8); outline-offset: 6px; }
 :where(.joelid-site) .hero-chili-3d canvas { @apply block w-full h-full; }
 :where(.joelid-site) .hero-art-caption { @apply absolute flex flex-col items-center gap-1 text-center; right: 16%; bottom: 14%; left: 16%; color: var(--joelid-green-dark); }
 :where(.joelid-site) .hero-art-caption strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[12px] font-extrabold; }
