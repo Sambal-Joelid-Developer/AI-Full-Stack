@@ -3,7 +3,7 @@ import { createInitialClosing } from "../data/closingData";
 // Mode mock aktif secara default dan memakai draft milik sesi browser.
 export const USE_MOCK = import.meta.env.VITE_CLOSING_USE_MOCK !== "false";
 
-const API_BASE_URL = (import.meta.env.VITE_API_URL || "http://localhost:5000/api/v1")
+const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api/v1")
   .replace(/\/+$/, "");
 const SECTIONS = ["orders", "stocks", "deliveries", "expenses"];
 
