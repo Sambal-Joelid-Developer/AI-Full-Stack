@@ -60,7 +60,8 @@ function createContactShadow() {
   return mesh;
 }
 
-export function createChiliScene(container, { reducedMotion = false } = {}) {
+// held: cabai menunggu di dalam sambal sampai release() dipanggil (dipakai selama animasi pembuka)
+export function createChiliScene(container, { reducedMotion = false, held = false } = {}) {
   const motion = !reducedMotion;
   const random = seededRandom(41);
 
@@ -181,7 +182,7 @@ export function createChiliScene(container, { reducedMotion = false } = {}) {
   const heroState = {
     mode: motion ? "submerged" : "hover",
     modeTime: 0,
-    wait: 0.45,
+    wait: held ? Infinity : 0.45,
     y: { value: motion ? submergedY : HOVER_Y, velocity: 0 },
     tilt: { value: motion ? DIVE_TILT : HOVER_TILT, velocity: 0 },
     stretch: { value: 0, velocity: 0 },
@@ -512,6 +513,9 @@ export function createChiliScene(container, { reducedMotion = false } = {}) {
 
   return {
     ulek,
+    release() {
+      if (heroState.mode === "submerged" && heroState.wait === Infinity) heroState.wait = heroState.modeTime + 0.2;
+    },
     dispose() {
       stop();
       resizeObserver.disconnect();

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ChiliIllustration } from "./index";
+import { isIntroDone, onIntroDone } from "../../../components/mascot/introState";
 
 // Cabai 3D di atas cobek dalam lingkaran hero. three.js dimuat terpisah (lazy) supaya bundle awal tetap ringan.
 // Klik / Enter / Spasi untuk mengulek. Kalau WebGL tidak tersedia, kembali ke ilustrasi cabai SVG.
@@ -11,11 +12,15 @@ export default function HeroChili3D() {
 
   useEffect(() => {
     let cancelled = false;
+    let stopWaiting = () => {};
 
     import("../three/chiliScene")
       .then(({ createChiliScene }) => {
         if (cancelled || !stageRef.current) return;
-        sceneRef.current = createChiliScene(stageRef.current, { reducedMotion });
+        // selama animasi pembuka masih jalan, cabai ditahan di dalam sambal dulu
+        const scene = createChiliScene(stageRef.current, { reducedMotion, held: !isIntroDone() });
+        sceneRef.current = scene;
+        stopWaiting = onIntroDone(() => scene.release());
         setStatus("ready");
       })
       .catch(() => {
@@ -24,6 +29,7 @@ export default function HeroChili3D() {
 
     return () => {
       cancelled = true;
+      stopWaiting();
       sceneRef.current?.dispose();
       sceneRef.current = null;
     };
