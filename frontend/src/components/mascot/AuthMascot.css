@@ -1,0 +1,23 @@
+/* Kanvas maskot berdiri di atas kartu; garis tepi peek (--edge dari bawah kanvas) tepat di tepi atas kartu,
+   jadi tangannya kelihatan memegang tepi kartu dan badannya tersembunyi di belakang kartu. */
+.auth-mascot {
+  position: absolute;
+  right: 28px;
+  bottom: 100%;
+  z-index: 1;
+  width: 150px;
+  aspect-ratio: 1.2;
+  transform: translateY(calc(var(--edge) * 100%));
+  pointer-events: none;
+}
+.auth-mascot .chili-mascot {
+  width: 100%;
+  height: 100%;
+}
+
+@media (max-width: 640px) {
+  .auth-mascot {
+    right: 18px;
+    width: 124px;
+  }
+}
