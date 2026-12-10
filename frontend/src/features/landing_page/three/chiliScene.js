@@ -1,8 +1,8 @@
 import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
-import { CHILI_PRESETS, createChili } from "./chiliModel";
+import { CHILI_PRESETS, createChili } from "../../../three/chiliModel";
 import { createCobek, createSambal, createSplash, createStoneMaterials, createUlekan, SAMBAL_LEVEL } from "./cobekModel";
-import { clamp, easeInOutCubic, seededRandom, stepSpring } from "./utils";
+import { clamp, easeInOutCubic, seededRandom, stepSpring } from "../../../three/utils";
 
 // Scene hero: cabai besar melayang di atas cobek berisi sambal.
 // - Saat pertama terlihat, cabai meloncat keluar dari sambal ("balik lagi") lalu melayang.

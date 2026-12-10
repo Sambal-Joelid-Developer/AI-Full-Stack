@@ -2,8 +2,8 @@ import * as THREE from "three";
 import { mergeVertices } from "three/addons/utils/BufferGeometryUtils.js";
 import { clamp, createNoise, smoothstep } from "./utils";
 
-// Generator cabai 3D. Dipakai untuk cabai besar di hero dan cabai rawit di samping cobek;
-// bedanya cuma jalur badan, ketebalan, warna, dan ukuran kelopak.
+// Generator cabai 3D. Dipakai untuk cabai besar di hero, cabai rawit di samping cobek,
+// dan badan maskot; bedanya cuma jalur badan, ketebalan, warna, dan ukuran kelopak.
 // Semua dibuat dari geometri three.js (tanpa file .glb).
 
 export const CHILI_PRESETS = {
@@ -47,7 +47,10 @@ function bodyProfile(t) {
   return Math.max(0.02, 0.88 * (1 - ((t - 0.45) / 0.55) ** 1.5));
 }
 
-function createBodyGeometry(path, preset, noise) {
+// preset.profile dan preset.lobes opsional, dipakai maskot yang badannya lebih bulat
+export function createBodyGeometry(path, preset, noise) {
+  const profile = preset.profile ?? bodyProfile;
+  const lobes = preset.lobes ?? 0.05;
   const tubularSegments = 160;
   const radialSegments = 36;
   let geometry = new THREE.TubeGeometry(path, tubularSegments, preset.radius, radialSegments, false);
@@ -69,10 +72,10 @@ function createBodyGeometry(path, preset, noise) {
       const sa = Math.sin(angle);
 
       // 3 lekukan halus di pundak, kerutan dekat tangkai, dan permukaan yang tidak rata sempurna
-      const lobe = 0.05 * Math.cos(angle * 3) * (1 - t);
+      const lobe = lobes * Math.cos(angle * 3) * (1 - t);
       const wrinkle = noise.noise3d(t * 14, ca * 1.5, sa * 1.5) * 0.035 * (1 - smoothstep(0.05, 0.3, t));
       const uneven = noise.noise3d(t * 4 + 10, ca, sa) * 0.02;
-      const scale = bodyProfile(t) * (1 + lobe + wrinkle + uneven);
+      const scale = profile(t) * (1 + lobe + wrinkle + uneven);
 
       const index = i * (radialSegments + 1) + j;
       vertex.fromBufferAttribute(position, index).sub(center).multiplyScalar(scale).add(center);
@@ -98,7 +101,7 @@ function createBodyGeometry(path, preset, noise) {
   return geometry;
 }
 
-function createCalyxGeometry(radius) {
+export function createCalyxGeometry(radius) {
   const capAngle = Math.PI * 0.42;
   const geometry = new THREE.SphereGeometry(radius, 48, 16, 0, Math.PI * 2, 0, capAngle);
 
@@ -118,24 +121,13 @@ function createCalyxGeometry(radius) {
   return geometry;
 }
 
-function createStem(preset, materials, base, backward) {
+// Tangkai dari kurva bebas: tabung yang sedikit mengecil ke ujung, plus bekas potongan di ujungnya
+export function createStemMesh(curve, radius, materials) {
   const group = new THREE.Group();
-  const size = (preset.calyxRadius / 0.34) * preset.stemLength;
-  const up = new THREE.Vector3(0, 1, 0);
-  const right = new THREE.Vector3(1, 0, 0);
-
-  const curve = new THREE.CatmullRomCurve3([
-    base.clone(),
-    base.clone().addScaledVector(backward, 0.2 * size).addScaledVector(up, 0.04 * size),
-    base.clone().addScaledVector(backward, 0.32 * size).addScaledVector(up, 0.2 * size).addScaledVector(right, 0.1 * size),
-    base.clone().addScaledVector(backward, 0.3 * size).addScaledVector(up, 0.34 * size).addScaledVector(right, 0.3 * size),
-  ]);
-
   const tubularSegments = 32;
   const radialSegments = 14;
-  const geometry = new THREE.TubeGeometry(curve, tubularSegments, preset.stemRadius, radialSegments, false);
+  const geometry = new THREE.TubeGeometry(curve, tubularSegments, radius, radialSegments, false);
 
-  // Tangkai sedikit mengecil ke ujung
   const position = geometry.attributes.position;
   const center = new THREE.Vector3();
   const vertex = new THREE.Vector3();
@@ -151,8 +143,7 @@ function createStem(preset, materials, base, backward) {
   geometry.computeVertexNormals();
   group.add(new THREE.Mesh(geometry, materials.stem));
 
-  // Bekas potongan di ujung tangkai
-  const cut = new THREE.Mesh(new THREE.CircleGeometry(preset.stemRadius * 0.7, 16), materials.stemCut);
+  const cut = new THREE.Mesh(new THREE.CircleGeometry(radius * 0.7, 16), materials.stemCut);
   cut.position.copy(curve.getPointAt(1));
   cut.quaternion.setFromUnitVectors(new THREE.Vector3(0, 0, 1), curve.getTangentAt(1));
   group.add(cut);
@@ -160,9 +151,23 @@ function createStem(preset, materials, base, backward) {
   return group;
 }
 
-export function createChili(preset) {
-  const noise = createNoise(preset.seed);
-  const materials = {
+function createStem(preset, materials, base, backward) {
+  const size = (preset.calyxRadius / 0.34) * preset.stemLength;
+  const up = new THREE.Vector3(0, 1, 0);
+  const right = new THREE.Vector3(1, 0, 0);
+
+  const curve = new THREE.CatmullRomCurve3([
+    base.clone(),
+    base.clone().addScaledVector(backward, 0.2 * size).addScaledVector(up, 0.04 * size),
+    base.clone().addScaledVector(backward, 0.32 * size).addScaledVector(up, 0.2 * size).addScaledVector(right, 0.1 * size),
+    base.clone().addScaledVector(backward, 0.3 * size).addScaledVector(up, 0.34 * size).addScaledVector(right, 0.3 * size),
+  ]);
+  return createStemMesh(curve, preset.stemRadius, materials);
+}
+
+// Material cabai: badan mengilap (warna dari vertex color), kelopak, tangkai, dan bekas potongan tangkai
+export function createChiliMaterials() {
+  return {
     body: new THREE.MeshPhysicalMaterial({
       vertexColors: true,
       roughness: 0.24,
@@ -173,6 +178,11 @@ export function createChili(preset) {
     stem: new THREE.MeshStandardMaterial({ color: "#3f8a35", roughness: 0.55 }),
     stemCut: new THREE.MeshStandardMaterial({ color: "#c4d99a", roughness: 0.85 }),
   };
+}
+
+export function createChili(preset) {
+  const noise = createNoise(preset.seed);
+  const materials = createChiliMaterials();
 
   const chili = new THREE.Group();
   const path = new THREE.CatmullRomCurve3(preset.points.map(([x, y, z]) => new THREE.Vector3(x, y, z)));
