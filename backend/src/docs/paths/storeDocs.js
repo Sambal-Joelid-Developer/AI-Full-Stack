@@ -2,9 +2,9 @@ const storeDocs = {
   '/stores': {
     get: {
       tags: ['Stores'],
-      summary: 'Daftar semua cabang',
+      summary: 'Daftar cabang yang ditampilkan',
       operationId: 'listStores',
-      description: 'Tanpa login. Data diurutkan berdasarkan nama_cabang. Dipakai juga untuk pilihan cabang di form daftar PIC.',
+      description: 'Tanpa login. Dipakai di landing page dan form daftar PIC. Cabang diurutkan berdasarkan urutan tampilan.',
       responses: {
         200: {
           description: 'Daftar cabang.',

@@ -1,9 +1,34 @@
-import { useState } from "react";
-import { ALL_MENU_CATEGORY, menuItems } from "../data/menuData";
+import { useEffect, useState } from "react";
+import { fetchMenu } from "../../../services/api.service";
+
+const ALL_MENU_CATEGORY = "Semua";
 
 export default function useMenu() {
   const [activeCategory, setActiveCategory] = useState(ALL_MENU_CATEGORY);
   const [quantities, setQuantities] = useState({});
+  const [menuItems, setMenuItems] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
+  const menuCategories = [ALL_MENU_CATEGORY, ...new Set(menuItems.map((item) => item.category))];
+
+  useEffect(() => {
+    const controller = new AbortController();
+    fetchMenu({ signal: controller.signal })
+      .then((items) => {
+        if (controller.signal.aborted) return;
+        setMenuItems(items);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
+      });
+    return () => controller.abort();
+  }, [attempt]);
+
+  function retry() {
+    setStatus("loading");
+    setAttempt((previous) => previous + 1);
+  }
 
   const filteredMenu = activeCategory === ALL_MENU_CATEGORY
     ? menuItems
@@ -15,5 +40,5 @@ export default function useMenu() {
     setQuantities((previous) => ({ ...previous, [id]: (previous[id] ?? 0) + 1 }));
   }
 
-  return { activeCategory, setActiveCategory, filteredMenu, selectedCount, addMenuItem };
+  return { activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry };
 }

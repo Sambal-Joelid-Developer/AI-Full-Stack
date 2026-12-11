@@ -39,7 +39,7 @@ export function HistorySection({ showNotice }) {
   );
 }
 
-export function AboutSection() {
+export function AboutSection({ branchCount }) {
   return (
     <section className="about-section section-shell" id="tentang">
       <div className="content-container about-layout">
@@ -69,10 +69,12 @@ export function AboutSection() {
             <span>Foto warung pertama atau pemilik</span>
           </div>
           <div className="about-stats">
-            <div className="about-stat about-stat--yellow">
-              <strong>6</strong>
-              <span>Cabang</span>
-            </div>
+            {branchCount > 0 && (
+              <div className="about-stat about-stat--yellow">
+                <strong>{branchCount}</strong>
+                <span>Cabang</span>
+              </div>
+            )}
             <div className="about-stat about-stat--green">
               <strong>Joelid</strong>
               <span>Pedasnya bikin balik lagi</span>

@@ -4,18 +4,10 @@ import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { fetchStores, registerUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
 
-const DEFAULT_STORES = [
-  { id_store: 'cabang-tebet', nama_cabang: 'Cabang Tebet (PSPT)' },
-  { id_store: 'cabang-2', nama_cabang: 'Cabang 2' },
-  { id_store: 'cabang-3', nama_cabang: 'Cabang 3' },
-  { id_store: 'cabang-4', nama_cabang: 'Cabang 4' },
-  { id_store: 'cabang-5', nama_cabang: 'Cabang 5' },
-  { id_store: 'cabang-6', nama_cabang: 'Cabang 6' },
-];
-
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [stores, setStores] = useState(DEFAULT_STORES);
+  const [stores, setStores] = useState([]);
+  const [storeStatus, setStoreStatus] = useState('loading');
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -35,9 +27,17 @@ export default function RegisterPage() {
   });
 
   useEffect(() => {
-    fetchStores().then((data) => {
-      if (data.length > 0) setStores(data);
-    });
+    const controller = new AbortController();
+    fetchStores({ signal: controller.signal })
+      .then((data) => {
+        if (controller.signal.aborted) return;
+        setStores(data);
+        setStoreStatus('ready');
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStoreStatus('error');
+      });
+    return () => controller.abort();
   }, []);
 
   // Hitung kekuatan kata sandi (4 bar seperti mockup)
@@ -118,7 +118,7 @@ export default function RegisterPage() {
           {[
             'Customer, PIC Cabang, atau Admin Pusat terdaftar sesuai hak akses.',
             'Data stok, keuangan, dan pesanan setiap cabang tersimpan aman.',
-            'PIC mengisi laporan cabang, Admin memantau seluruh 6 cabang.',
+            'PIC mengisi laporan cabang, Admin memantau seluruh cabang.',
           ].map((text, idx) => (
             <div key={idx} className="flex items-center gap-4">
               <span className="w-8 h-8 rounded-full bg-yellow-joelid text-arang font-heading font-bold text-xs flex items-center justify-center shrink-0">
@@ -256,10 +256,15 @@ export default function RegisterPage() {
                   </label>
                   <select
                     value={form.id_store}
+                    disabled={stores.length === 0}
                     onChange={(e) => setForm({ ...form, id_store: e.target.value })}
                     className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
                   >
-                    <option value="">Pilih cabang</option>
+                    <option value="">
+                      {storeStatus === 'loading' && 'Memuat daftar cabang…'}
+                      {storeStatus === 'error' && 'Daftar cabang gagal dimuat'}
+                      {storeStatus === 'ready' && (stores.length ? 'Pilih cabang' : 'Belum ada cabang tersedia')}
+                    </option>
                     {stores.map((s) => (
                       <option key={s.id_store} value={s.id_store}>
                         {s.nama_cabang}

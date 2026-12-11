@@ -146,7 +146,7 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .about-stat strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[28px] font-extrabold; line-height: 1; }
 :where(.joelid-site) .about-stat span { @apply mt-[7px] text-[10px] font-semibold; }
 
-/* 06. BRANCH LIST & LOCATION MAP */
+/* 06. BRANCH LIST */
 :where(.joelid-site) .branch-section { @apply bg-[var(--color-grey-nasi,#f4f0df)]; padding: 92px 0 88px; }
 :where(.joelid-site) .branch-layout { @apply grid gap-12; grid-template-columns: .78fr 1.22fr; align-items: start; }
 :where(.joelid-site) .branch-intro .section-heading h2 { font-size: clamp(28px, 3vw, 38px); }
@@ -154,48 +154,26 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .branch-search { @apply flex items-center gap-2.5 h-11.5 py-0 px-3.5 rounded-xl text-[var(--color-green-joelid,#087437)]; border: 1px solid var(--joelid-green); background: #fffef8; }
 :where(.joelid-site) .branch-search input { @apply w-full min-w-0 border-0 bg-transparent text-[11px]; outline: 0; color: var(--joelid-ink); }
 :where(.joelid-site) .branch-search input::placeholder { color: #a1a99f; }
-:where(.joelid-site) .location-button { @apply inline-flex items-center gap-[7px] mt-[13px] p-0 border-0 text-[var(--color-green-joelid,#087437)] bg-transparent text-[10px] font-bold; }
-:where(.joelid-site) .location-button:hover { color: var(--joelid-green-deep); }
-:where(.joelid-site) .location-message { @apply max-w-[330px] text-[10px]; margin: 10px 0 0; color: #68786b; line-height: 1.6; }
 :where(.joelid-site) .branch-results { @apply grid grid-cols-2 gap-[13px]; }
 :where(.joelid-site) .branch-card { @apply min-w-0 p-[17px] rounded-[17px]; border: 1px solid #e7e1d0; background: #fffef8; box-shadow: 0 5px 16px rgba(43, 58, 37, .03); }
-:where(.joelid-site) .branch-card-heading { @apply flex items-center justify-between gap-2; }
-:where(.joelid-site) .branch-card h3 { @apply overflow-hidden m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[12px] font-extrabold whitespace-nowrap; color: #263b2d; text-overflow: ellipsis; }
-:where(.joelid-site) .branch-status { @apply py-1 px-[7px] rounded-full text-[var(--color-green-joelid,#087437)] text-[8px] font-extrabold; flex: 0 0 auto; background: #e7f2e9; }
-:where(.joelid-site) .branch-area { @apply text-[9px] font-bold; margin: 8px 0 4px; color: #69776b; }
-:where(.joelid-site) .branch-address { @apply flex items-start gap-1 min-h-[27px] m-0 text-[9px]; color: #798579; line-height: 1.5; }
+:where(.joelid-site) .branch-card h3 { @apply m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[14px] font-extrabold; color: #263b2d; }
+:where(.joelid-site) .branch-address { @apply flex items-start gap-1 mt-2 mb-0 text-[10px]; color: #798579; line-height: 1.5; }
 :where(.joelid-site) .branch-address svg { @apply mt-[1px]; flex: 0 0 auto; }
-:where(.joelid-site) .branch-hours { @apply text-[8px]; margin: 7px 0 12px; color: #899389; }
-:where(.joelid-site) .branch-card-actions { @apply flex flex-wrap gap-[7px]; }
+:where(.joelid-site) .branch-card-actions { @apply flex flex-wrap gap-[7px] mt-3; }
 :where(.joelid-site) .branch-order-link, :where(.joelid-site) .branch-directions-link { @apply inline-flex items-center justify-center gap-[5px] min-h-[29px] py-0 px-2.5 rounded-full text-[8px] font-extrabold; }
 :where(.joelid-site) .branch-order-link { @apply text-white bg-[var(--color-red-cabai,#d91f1f)]; border: 1px solid var(--joelid-red); }
 :where(.joelid-site) .branch-directions-link { @apply text-[var(--color-green-joelid,#087437)] bg-transparent; border: 1px solid #8dbb95; }
 :where(.joelid-site) .branch-order-link:hover { background: #b81515; }
 :where(.joelid-site) .branch-directions-link:hover { background: #eef6ec; }
-:where(.joelid-site) .branch-more-card { @apply flex items-center justify-center gap-2.5 min-h-[155px] rounded-[17px] text-[var(--color-green-joelid,#087437)] text-[10px] font-extrabold; border: 1px dashed #d4b51d; background: rgba(255,253,244,.55); }
-:where(.joelid-site) .branch-more-card:hover { background: #fffdf4; }
 :where(.joelid-site) .branch-no-results { @apply flex flex-col items-center justify-center min-h-[180px] gap-2.5 rounded-[18px] text-center; grid-column: 1 / -1; border: 1px dashed #cfc9b8; color: #738074; }
 :where(.joelid-site) .branch-no-results strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[13px]; color: var(--joelid-ink); }
 :where(.joelid-site) .branch-no-results span { @apply text-[10px]; }
-:where(.joelid-site) .branch-map-heading { @apply flex items-center justify-between gap-5; margin: 36px 0 13px; }
-:where(.joelid-site) .branch-map-heading h3 { @apply m-0 text-[var(--color-green-joelid,#087437)] [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[15px] font-extrabold; }
-:where(.joelid-site) .branch-map-heading span { @apply text-[9px]; color: #889286; }
-:where(.joelid-site) .branch-map {
-  @apply relative min-h-[310px] overflow-hidden rounded-[18px];
-  border: 1px solid var(--joelid-green);
-  background-color: #f2efdf;
-  background-image: linear-gradient(rgba(8,116,55,.08) 1px, transparent 1px), linear-gradient(90deg, rgba(8,116,55,.08) 1px, transparent 1px);
-  background-size: 42px 42px;
-}
-:where(.joelid-site) .map-road { @apply absolute z-0; background: rgba(255,255,255,.9); box-shadow: 0 0 0 1px rgba(255,255,255,.45); }
-:where(.joelid-site) .map-road--diagonal { @apply h-[17px]; top: 45%; left: -8%; width: 120%; transform: rotate(-7deg); }
-:where(.joelid-site) .map-road--vertical { @apply w-[15px]; top: -25%; left: 39%; height: 150%; transform: rotate(8deg); }
-:where(.joelid-site) .map-road--horizontal { @apply h-[9px]; top: 78%; left: -5%; width: 110%; transform: rotate(2deg); }
-:where(.joelid-site) .map-marker { @apply absolute z-1 flex flex-col items-center gap-1; transform: translate(-50%, -50%); }
-:where(.joelid-site) .map-marker span { @apply py-1 px-2 rounded-full text-white bg-[var(--color-green-joelid,#087437)] text-[8px] font-extrabold whitespace-nowrap; box-shadow: 0 3px 8px rgba(0,0,0,.12); }
-:where(.joelid-site) .map-marker i { @apply grid w-[21px] h-[21px] place-items-center text-white bg-[var(--color-red-cabai,#d91f1f)]; border-radius: 50% 50% 50% 0; transform: rotate(-45deg); box-shadow: 0 3px 8px rgba(0,0,0,.13); }
-:where(.joelid-site) .map-marker i svg { transform: rotate(45deg); }
-:where(.joelid-site) .map-note { @apply absolute right-3.5 bottom-3 py-[7px] px-2.5 rounded-lg text-[8px]; color: #627063; background: rgba(255,253,244,.9); }
+:where(.joelid-site) .branch-map-panel { @apply mt-9; }
+:where(.joelid-site) .branch-map-header { @apply mb-3 flex flex-wrap items-center justify-between gap-3; }
+:where(.joelid-site) .branch-map-header h3 { @apply m-0 text-base font-extrabold; color: var(--joelid-green-deep); }
+:where(.joelid-site) .branch-map-picker { @apply flex flex-wrap items-center gap-2 text-xs font-bold; }
+:where(.joelid-site) .branch-map-picker select { @apply max-w-full rounded-lg border bg-white px-3 py-2; border-color: #8dbb95; }
+:where(.joelid-site) .branch-map-frame { @apply block w-full rounded-[18px] border; height: clamp(260px, 48vw, 420px); border-color: #8dbb95; background: #fffef8; }
 
 /* 07. FAQ & CUSTOMER SUPPORT */
 :where(.joelid-site) .faq-section { padding: 98px 0 80px; background: var(--joelid-cream); }
@@ -303,9 +281,6 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
   :where(.joelid-site) .branch-card h3 { @apply text-[10px]; }
   :where(.joelid-site) .branch-card-actions { @apply gap-[5px]; }
   :where(.joelid-site) .branch-order-link, :where(.joelid-site) .branch-directions-link { @apply px-2 text-[7px]; }
-  :where(.joelid-site) .branch-more-card { @apply min-h-[145px] p-2.5 text-[9px]; }
-  :where(.joelid-site) .branch-map { @apply min-h-[250px]; }
-  :where(.joelid-site) .branch-map-heading { @apply items-start flex-col gap-1.5 mt-7.5; }
   :where(.joelid-site) .faq-layout { @apply gap-7; }
   :where(.joelid-site) .faq-help { @apply mt-5.5; }
   :where(.joelid-site) .faq-question { @apply min-h-13.5 px-3.5; }
@@ -337,8 +312,6 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
   :where(.joelid-site) .menu-card { @apply p-[11px]; }
   :where(.joelid-site) .menu-add-button { @apply top-2.5 right-2.5; }
   :where(.joelid-site) .branch-results { grid-template-columns: 1fr; }
-  :where(.joelid-site) .branch-more-card { @apply min-h-17.5; }
-  :where(.joelid-site) .branch-map { @apply min-h-[220px]; }
 }
 
 @media (prefers-reduced-motion: reduce) {

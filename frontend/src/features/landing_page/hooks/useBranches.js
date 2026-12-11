@@ -1,43 +1,31 @@
-import { useState } from "react";
-import { branches } from "../data/branchData";
-
-const INITIAL_BRANCH_COUNT = 4;
+import { useEffect, useState } from "react";
+import { fetchStores } from "../../../services/api.service";
 
 export default function useBranches() {
-  const [branchQuery, setBranchQuery] = useState("");
-  const [showAllBranches, setShowAllBranches] = useState(false);
-  const [locationMessage, setLocationMessage] = useState("");
+  const [branches, setBranches] = useState([]);
+  const [status, setStatus] = useState("loading");
+  const [attempt, setAttempt] = useState(0);
 
-  const query = branchQuery.trim().toLocaleLowerCase("id-ID");
-  const isSearching = query.length > 0;
-  const matchingBranches = branches.filter(({ name, area, address }) => (
-    `${name} ${area} ${address}`.toLocaleLowerCase("id-ID").includes(query)
-  ));
-  const filteredBranches = showAllBranches || isSearching
-    ? matchingBranches
-    : matchingBranches.slice(0, INITIAL_BRANCH_COUNT);
+  useEffect(() => {
+    const controller = new AbortController();
 
-  function toggleAllBranches() {
-    setShowAllBranches((current) => !current);
+    fetchStores({ signal: controller.signal })
+      .then((stores) => {
+        if (controller.signal.aborted) return;
+        setBranches(stores);
+        setStatus("ready");
+      })
+      .catch(() => {
+        if (!controller.signal.aborted) setStatus("error");
+      });
+
+    return () => controller.abort();
+  }, [attempt]);
+
+  function retry() {
+    setStatus("loading");
+    setAttempt((previous) => previous + 1);
   }
 
-  function requestLocation() {
-    if (!navigator.geolocation) {
-      setLocationMessage("Browser ini belum mendukung akses lokasi.");
-      return;
-    }
-
-    // Peta masih ilustrasi. Koordinat pengguna belum digunakan untuk mengurutkan cabang.
-    setLocationMessage("Meminta izin lokasi dari perangkat...");
-    navigator.geolocation.getCurrentPosition(
-      () => setLocationMessage("Lokasi berhasil dibaca. Data jarak cabang akan tersedia setelah koordinat cabang ditambahkan."),
-      () => setLocationMessage("Lokasi belum dapat diakses. Kamu tetap bisa mencari cabang melalui kolom pencarian."),
-      { enableHighAccuracy: false, timeout: 8000, maximumAge: 60000 },
-    );
-  }
-
-  return {
-    branchQuery, setBranchQuery, filteredBranches, isSearching,
-    showAllBranches, toggleAllBranches, locationMessage, requestLocation,
-  };
+  return { branches, status, retry };
 }

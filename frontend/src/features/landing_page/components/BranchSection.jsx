@@ -1,17 +1,20 @@
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import { ArrowRightIcon, BuddySpot, PinIcon, SearchIcon, SectionHeading } from "./index";
-import { branches } from "../data/branchData";
-import useBranches from "../hooks/useBranches";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
-export default function BranchSection({ showNotice }) {
-  const {
-    branchQuery, setBranchQuery, filteredBranches, isSearching,
-    showAllBranches, toggleAllBranches, locationMessage, requestLocation,
-  } = useBranches();
-  const noResults = isSearching && filteredBranches.length === 0;
+export default function BranchSection({ branches, status, retry, showNotice }) {
+  const [branchQuery, setBranchQuery] = useState("");
+  const [mapBranchId, setMapBranchId] = useState("");
+  const query = branchQuery.trim().toLocaleLowerCase("id-ID");
+  const filteredBranches = branches.filter(({ nama_cabang, alamat }) =>
+    `${nama_cabang} ${alamat ?? ""}`.toLocaleLowerCase("id-ID").includes(query)
+  );
+  const noResults = status === "ready" && query !== "" && filteredBranches.length === 0;
+  const mapBranches = branches.filter((branch) =>
+    branch.maps_embed_url?.startsWith("https://www.google.com/maps/embed?")
+  );
+  const mapBranch = mapBranches.find((branch) => branch.id_store === mapBranchId) ?? mapBranches[0];
 
-  // Maskot geleng-geleng saat pencarian cabang tidak menemukan hasil
   useEffect(() => {
     if (noResults) emitBuddy("shake");
   }, [noResults]);
@@ -23,10 +26,10 @@ export default function BranchSection({ showNotice }) {
           <div className="branch-intro">
             <SectionHeading
               eyebrow="CABANG"
-              title={<>6 cabang, cari yang<br />paling dekat</>}
-              description="Jam buka, alamat, dan jangkauan antar setiap cabang bisa dicek di sini sebelum memesan."
+              title={branches.length ? `${branches.length} cabang Sambal Joelid` : "Temukan cabang kami"}
+              description="Pilih cabang untuk melihat lokasi dan petunjuk arah di Google Maps."
             />
-            <label className="branch-search-label" htmlFor="branch-search">Cari cabang atau daerah</label>
+            <label className="branch-search-label" htmlFor="branch-search">Cari cabang</label>
             <div className="branch-search">
               <SearchIcon size={17} />
               <input
@@ -34,90 +37,85 @@ export default function BranchSection({ showNotice }) {
                 type="search"
                 value={branchQuery}
                 onChange={(event) => setBranchQuery(event.target.value)}
-                placeholder="Contoh: Tebet"
+                placeholder="Contoh: Cervino"
+                disabled={status !== "ready" || branches.length === 0}
               />
             </div>
-            <button className="location-button" type="button" onClick={requestLocation}>
-              <PinIcon size={14} /> Pakai lokasi saya sekarang
-            </button>
-            {locationMessage && <p className="location-message" role="status">{locationMessage}</p>}
             <BuddySpot name="cabang" />
           </div>
 
-          <div className="branch-results" aria-live="polite">
-            {filteredBranches.length > 0 ? (
-              filteredBranches.map((branch) => (
-                <article className="branch-card" key={branch.id}>
-                  <div className="branch-card-heading">
-                    <h3>{branch.name}</h3>
-                    <span className="branch-status">Cabang</span>
-                  </div>
-                  <p className="branch-area">{branch.area}</p>
-                  <p className="branch-address"><PinIcon size={13} /> {branch.address}</p>
-                  <p className="branch-hours">{branch.openingHours}</p>
-                  <div className="branch-card-actions">
-                    {/* TODO(ORDER API): Teruskan cabang terpilih ke alur pemesanan. */}
-                    <button
-                      className="branch-order-link"
-                      type="button"
-                      onClick={() => showNotice(`Pilihan cabang ${branch.name} akan tersedia saat pemesanan online aktif.`)}
-                    >
-                      Pesan di sini
-                    </button>
-                    {/* TODO(MAPS): Ganti notifikasi dengan URL Google Maps cabang yang terverifikasi. */}
-                    <button
-                      className="branch-directions-link"
-                      type="button"
-                      onClick={() => showNotice("Petunjuk arah akan ditampilkan setelah alamat dan koordinat cabang tersedia.")}
-                    >
-                      Petunjuk arah <ArrowRightIcon diagonal size={12} />
-                    </button>
-                  </div>
-                </article>
-              ))
-            ) : (
+          <div className="branch-results" aria-live="polite" aria-busy={status === "loading"}>
+            {status === "loading" && (
+              <div className="branch-no-results"><strong>Memuat daftar cabang…</strong></div>
+            )}
+            {status === "error" && (
               <div className="branch-no-results">
-                <SearchIcon size={22} />
-                <strong>Cabang tidak ditemukan</strong>
-                <span>Coba kata kunci nama atau area lainnya.</span>
+                <strong>Daftar cabang gagal dimuat</strong>
+                <button className="branch-directions-link" type="button" onClick={retry}>Coba lagi</button>
               </div>
             )}
-            {!isSearching && (
-              <button
-                className="branch-more-card"
-                type="button"
-                onClick={toggleAllBranches}
-              >
-                {showAllBranches ? "Tampilkan lebih sedikit" : `Lihat semua ${branches.length} cabang`}
-                <ArrowRightIcon />
-              </button>
+            {status === "ready" && filteredBranches.length === 0 && (
+              <div className="branch-no-results">
+                <SearchIcon size={22} />
+                <strong>{noResults ? "Cabang tidak ditemukan" : "Belum ada cabang yang ditampilkan"}</strong>
+                {noResults && <span>Coba nama cabang atau alamat lain.</span>}
+              </div>
             )}
+            {filteredBranches.map((branch) => (
+              <article className="branch-card" key={branch.id_store}>
+                <h3>{branch.nama_cabang}</h3>
+                {branch.alamat && <p className="branch-address"><PinIcon size={13} /> {branch.alamat}</p>}
+                <div className="branch-card-actions">
+                  <button
+                    className="branch-order-link"
+                    type="button"
+                    onClick={() => showNotice(`Pilihan cabang ${branch.nama_cabang} akan tersedia saat pemesanan online aktif.`)}
+                  >
+                    Pesan di sini
+                  </button>
+                  {branch.maps_url && (
+                    <a
+                      className="branch-directions-link"
+                      href={branch.maps_url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`Buka Google Maps untuk ${branch.nama_cabang}`}
+                    >
+                      Buka Google Maps <ArrowRightIcon diagonal size={12} />
+                    </a>
+                  )}
+                </div>
+              </article>
+            ))}
           </div>
         </div>
-
-        <div className="branch-map-heading">
-          <h3>Peta lokasi cabang</h3>
-          <span>Ilustrasi lokasi · menunggu koordinat cabang</span>
-        </div>
-        <div className="branch-map" role="img" aria-label="Ilustrasi peta untuk enam cabang Sambal Joelid">
-          <div className="map-road map-road--diagonal" />
-          <div className="map-road map-road--vertical" />
-          <div className="map-road map-road--horizontal" />
-          {branches.map((branch) => (
-            <div
-              className="map-marker"
-              key={branch.id}
-              style={{
-                left: branch.mapPosition.x,
-                top: branch.mapPosition.y,
-              }}
-            >
-              <span>{branch.name}</span>
-              <i><PinIcon size={14} /></i>
+        {mapBranch && (
+          <section className="branch-map-panel" aria-labelledby="branch-map-title">
+            <div className="branch-map-header">
+              <h3 id="branch-map-title">Peta lokasi cabang</h3>
+              <div className="branch-map-picker">
+                <label htmlFor="branch-map-store">Cabang di peta</label>
+                <select
+                  id="branch-map-store"
+                  value={mapBranch.id_store}
+                  onChange={(event) => setMapBranchId(event.target.value)}
+                >
+                  {mapBranches.map((branch) => (
+                    <option key={branch.id_store} value={branch.id_store}>{branch.nama_cabang}</option>
+                  ))}
+                </select>
+              </div>
             </div>
-          ))}
-          <span className="map-note">Peta interaktif akan dipasang setelah data lokasi tersedia</span>
-        </div>
+            <iframe
+              className="branch-map-frame"
+              src={mapBranch.maps_embed_url}
+              title={`Peta cabang ${mapBranch.nama_cabang}`}
+              loading="lazy"
+              referrerPolicy="strict-origin-when-cross-origin"
+              allowFullScreen
+            />
+          </section>
+        )}
       </div>
     </section>
   );
