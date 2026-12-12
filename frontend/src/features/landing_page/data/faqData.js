@@ -23,7 +23,7 @@ export const faqs = [
   {
     question: "Bagaimana mencari cabang terdekat?",
     answer:
-      "Gunakan kolom pencarian pada bagian Cabang untuk mencari nama atau area cabang. Informasi alamat lengkap akan ditampilkan setelah data cabang tersedia.",
+      "Cari nama cabang di bagian Cabang, lalu pilih Buka Google Maps untuk melihat lokasi dan petunjuk arah.",
   },
   {
     question: "Bagaimana jika ada kendala pada pesanan?",

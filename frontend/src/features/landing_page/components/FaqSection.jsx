@@ -1,6 +1,7 @@
 import { useState } from "react";
-import { ArrowRightIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, BuddySpot, SectionHeading } from "./index";
 import { faqs } from "../data/faqData";
+import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export default function FaqSection() {
   const [activeFaq, setActiveFaq] = useState(0);
@@ -21,6 +22,7 @@ export default function FaqSection() {
         </div>
 
         <div className="faq-list">
+          <BuddySpot name="faq" />
           {faqs.map((faq, index) => {
             const isOpen = activeFaq === index;
             return (
@@ -29,7 +31,10 @@ export default function FaqSection() {
                   type="button"
                   className="faq-question"
                   aria-expanded={isOpen}
-                  onClick={() => setActiveFaq((current) => current === index ? null : index)}
+                  onClick={() => {
+                    if (!isOpen) emitBuddy("nod");
+                    setActiveFaq((current) => current === index ? null : index);
+                  }}
                 >
                   <span>{faq.question}</span>
                   <i aria-hidden="true">{isOpen ? "−" : "+"}</i>

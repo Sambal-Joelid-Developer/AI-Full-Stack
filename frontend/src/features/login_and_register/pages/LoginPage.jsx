@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ClipboardList, BarChart3, Sparkles, AlertCircle } from 'lucide-react';
 import { loginUser } from '../../../services/api.service.js';
+import AuthMascot from '../../../components/mascot/AuthMascot';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -96,93 +97,96 @@ export default function LoginPage() {
       </div>
 
       {/* Panel Kanan: Kartu Form Login */}
-      <div className="flex items-center justify-center p-6 lg:p-12">
-        <div className="w-full max-w-md bg-green-joelid text-white rounded-2xl p-8 shadow-xl border-b-4 border-yellow-joelid relative overflow-hidden">
-          <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full border-[18px] border-white/5" />
+      <div className="flex items-center justify-center px-6 pb-6 pt-28 lg:p-12">
+        <div className="relative w-full max-w-md">
+          <AuthMascot error={errorMsg || null} busy={loading} />
+          <div className="w-full bg-green-joelid text-white rounded-2xl p-8 shadow-xl border-b-4 border-yellow-joelid relative overflow-hidden">
+            <div className="pointer-events-none absolute -top-12 -right-12 w-40 h-40 rounded-full border-[18px] border-white/5" />
 
-          <div className="relative z-10">
-            <h1 className="font-heading text-2xl font-bold text-white">Masuk ke Akun</h1>
-            <p className="text-xs text-white/85 mt-1">
-              Halaman Customer, PIC Cabang, atau Admin Pusat otomatis diarahkan sesuai peran akun.
-            </p>
-
-            {/* Alert Error jika data kosong / salah */}
-            {errorMsg && (
-              <div
-                role="alert"
-                className="mt-4 flex items-center gap-2.5 rounded-lg bg-red-50 border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-cabai"
-              >
-                <AlertCircle className="w-4 h-4 shrink-0" />
-                <span>{errorMsg}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
-              <div>
-                <label htmlFor="email" className="block text-xs font-semibold text-white mb-1.5">
-                  Email
-                </label>
-                <input
-                  id="email"
-                  type="email"
-                  placeholder="nama@email.com"
-                  value={form.email}
-                  onChange={(e) => setForm({ ...form, email: e.target.value })}
-                  className="w-full rounded-lg bg-white text-arang px-3.5 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                />
-              </div>
-
-              <div>
-                <label htmlFor="password" className="block text-xs font-semibold text-white mb-1.5">
-                  Kata sandi
-                </label>
-                <div className="relative">
-                  <input
-                    id="password"
-                    type={showPassword ? 'text' : 'password'}
-                    placeholder="Minimal 8 karakter"
-                    value={form.password}
-                    onChange={(e) => setForm({ ...form, password: e.target.value })}
-                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2.5 pr-16 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowPassword(!showPassword)}
-                    className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-green-joelid hover:underline flex items-center gap-1"
-                  >
-                    {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
-                    {showPassword ? 'Tutup' : 'Lihat'}
-                  </button>
-                </div>
-              </div>
-
-              <label className="flex items-center gap-2.5 text-xs text-white/95 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={form.remember_me}
-                  onChange={(e) => setForm({ ...form, remember_me: e.target.checked })}
-                  className="w-4 h-4 accent-yellow-joelid rounded"
-                />
-                Ingat saya di perangkat ini
-              </label>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full rounded-lg bg-red-cabai hover:bg-red-700 disabled:opacity-60 text-white font-heading font-bold text-sm py-3 shadow-md transition cursor-pointer"
-              >
-                {loading ? 'Memverifikasi...' : 'Masuk'}
-              </button>
-            </form>
-
-            <div className="mt-6 pt-4 border-t border-white/15 text-center space-y-1.5 text-xs">
-              <p className="text-white/90">
-                Belum punya akun?{' '}
-                <Link to="/register" className="text-yellow-joelid font-bold underline hover:text-white">
-                  Daftar sekarang
-                </Link>
+            <div className="relative z-10">
+              <h1 className="font-heading text-2xl font-bold text-white">Masuk ke Akun</h1>
+              <p className="text-xs text-white/85 mt-1">
+                Halaman Customer, PIC Cabang, atau Admin Pusat otomatis diarahkan sesuai peran akun.
               </p>
-              <p className="text-white/75">Kesulitan masuk? Hubungi Admin Pusat.</p>
+
+              {/* Alert Error jika data kosong / salah */}
+              {errorMsg && (
+                <div
+                  role="alert"
+                  className="mt-4 flex items-center gap-2.5 rounded-lg bg-red-50 border border-red-300 px-3.5 py-2.5 text-xs font-medium text-red-cabai"
+                >
+                  <AlertCircle className="w-4 h-4 shrink-0" />
+                  <span>{errorMsg}</span>
+                </div>
+              )}
+
+              <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+                <div>
+                  <label htmlFor="email" className="block text-xs font-semibold text-white mb-1.5">
+                    Email
+                  </label>
+                  <input
+                    id="email"
+                    type="email"
+                    placeholder="nama@email.com"
+                    value={form.email}
+                    onChange={(e) => setForm({ ...form, email: e.target.value })}
+                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2.5 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                  />
+                </div>
+
+                <div>
+                  <label htmlFor="password" className="block text-xs font-semibold text-white mb-1.5">
+                    Kata sandi
+                  </label>
+                  <div className="relative" data-secret-field>
+                    <input
+                      id="password"
+                      type={showPassword ? 'text' : 'password'}
+                      placeholder="Minimal 8 karakter"
+                      value={form.password}
+                      onChange={(e) => setForm({ ...form, password: e.target.value })}
+                      className="w-full rounded-lg bg-white text-arang px-3.5 py-2.5 pr-16 text-sm placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
+                    />
+                    <button
+                      type="button"
+                      onClick={() => setShowPassword(!showPassword)}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-xs font-semibold text-green-joelid hover:underline flex items-center gap-1"
+                    >
+                      {showPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
+                      {showPassword ? 'Tutup' : 'Lihat'}
+                    </button>
+                  </div>
+                </div>
+
+                <label className="flex items-center gap-2.5 text-xs text-white/95 cursor-pointer select-none">
+                  <input
+                    type="checkbox"
+                    checked={form.remember_me}
+                    onChange={(e) => setForm({ ...form, remember_me: e.target.checked })}
+                    className="w-4 h-4 accent-yellow-joelid rounded"
+                  />
+                  Ingat saya di perangkat ini
+                </label>
+
+                <button
+                  type="submit"
+                  disabled={loading}
+                  className="w-full rounded-lg bg-red-cabai hover:bg-red-700 disabled:opacity-60 text-white font-heading font-bold text-sm py-3 shadow-md transition cursor-pointer"
+                >
+                  {loading ? 'Memverifikasi...' : 'Masuk'}
+                </button>
+              </form>
+
+              <div className="mt-6 pt-4 border-t border-white/15 text-center space-y-1.5 text-xs">
+                <p className="text-white/90">
+                  Belum punya akun?{' '}
+                  <Link to="/register" className="text-yellow-joelid font-bold underline hover:text-white">
+                    Daftar sekarang
+                  </Link>
+                </p>
+                <p className="text-white/75">Kesulitan masuk? Hubungi Admin Pusat.</p>
+              </div>
             </div>
           </div>
         </div>

@@ -1,0 +1,10 @@
+/* Kanvas maskot transparan, muncul pelan setelah three.js selesai dimuat */
+.chili-mascot { position: relative; }
+.chili-mascot canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity .3s ease;
+}
+.chili-mascot--ready canvas { opacity: 1; }

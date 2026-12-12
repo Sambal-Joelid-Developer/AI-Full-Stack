@@ -1,5 +1,6 @@
-import { ArrowRightIcon, HistoryIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, BuddySpot, HistoryIcon, SectionHeading } from "./index";
 import { storyTimeline } from "../data/aboutData";
+import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export function HistorySection({ showNotice }) {
   return (
@@ -21,6 +22,7 @@ export function HistorySection({ showNotice }) {
         </div>
 
         <div className="history-preview">
+          <BuddySpot name="riwayat" />
           <div className="history-preview-top">
             <h3>Riwayat pesanan</h3>
             <span>0 pesanan</span>
@@ -37,7 +39,7 @@ export function HistorySection({ showNotice }) {
   );
 }
 
-export function AboutSection() {
+export function AboutSection({ branchCount }) {
   return (
     <section className="about-section section-shell" id="tentang">
       <div className="content-container about-layout">
@@ -58,6 +60,7 @@ export function AboutSection() {
               </li>
             ))}
           </ol>
+          <BuddySpot name="tentang" />
         </div>
 
         <div className="about-visual">
@@ -66,10 +69,12 @@ export function AboutSection() {
             <span>Foto warung pertama atau pemilik</span>
           </div>
           <div className="about-stats">
-            <div className="about-stat about-stat--yellow">
-              <strong>6</strong>
-              <span>Cabang</span>
-            </div>
+            {branchCount > 0 && (
+              <div className="about-stat about-stat--yellow">
+                <strong>{branchCount}</strong>
+                <span>Cabang</span>
+              </div>
+            )}
             <div className="about-stat about-stat--green">
               <strong>Joelid</strong>
               <span>Pedasnya bikin balik lagi</span>
@@ -89,10 +94,14 @@ export function HelpSection({ showNotice }) {
           <h2>Ada pertanyaan atau keluhan?</h2>
           <p>Tim Sambal Joelid siap membantu pertanyaan seputar menu, cabang, dan pesananmu.</p>
         </div>
+        <BuddySpot name="bantuan" />
         <button
           className="button button--white"
           type="button"
-          onClick={() => showNotice("Nomor WhatsApp resmi Sambal Joelid belum dimasukkan ke website.")}
+          onClick={() => {
+            showNotice("Nomor WhatsApp resmi Sambal Joelid belum dimasukkan ke website.");
+            emitBuddy("wave");
+          }}
         >
           Chat via WhatsApp <ArrowRightIcon diagonal />
         </button>

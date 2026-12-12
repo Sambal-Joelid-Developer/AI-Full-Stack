@@ -1,5 +1,6 @@
 import authDocs from './paths/authDocs.js';
 import storeDocs from './paths/storeDocs.js';
+import menuDocs from './paths/menuDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -14,10 +15,12 @@ const swaggerDocument = {
   tags: [
     { name: 'Auth', description: 'Daftar akun, login, dan profil pengguna' },
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
+    { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
   ],
   paths: {
     ...authDocs,
     ...storeDocs,
+    ...menuDocs,
   },
   components: {
     securitySchemes: {
@@ -29,6 +32,16 @@ const swaggerDocument = {
       },
     },
     schemas: {
+      MenuItem: {
+        type: 'object',
+        required: ['id', 'name', 'category', 'price'],
+        properties: {
+          id: { type: 'string', example: '1' },
+          name: { type: 'string', example: 'Nasi Putih' },
+          category: { type: 'string', example: 'Nasi' },
+          price: { type: 'integer', minimum: 0, example: 5000 },
+        },
+      },
       Role: {
         type: 'string',
         enum: ['customer', 'pic_cabang', 'admin_pusat'],
@@ -119,7 +132,13 @@ const swaggerDocument = {
         type: 'object',
         properties: {
           id_store: { type: 'string', example: 'cabang-tebet' },
-          nama_cabang: { type: 'string', example: 'Cabang Tebet (PSPT)' },
+          nama_cabang: { type: 'string', example: 'PSPT' },
+          alamat: { type: 'string', nullable: true },
+          maps_url: { type: 'string', format: 'uri', nullable: true },
+          maps_embed_url: {
+            type: 'string', format: 'uri', nullable: true,
+            description: 'URL Google Maps untuk menampilkan peta cabang di dalam halaman.',
+          },
         },
       },
       FailResponse: {

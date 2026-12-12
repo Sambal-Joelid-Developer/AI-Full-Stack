@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
-import { ArrowRightIcon, BrandMark, ChiliIllustration, PinIcon } from "./index";
+import { ArrowRightIcon, BrandMark, PinIcon } from "./index";
+import HeroChili3D from "./HeroChili3D";
 
 const NAV_LINKS = [
   { href: "#menu", label: "Menu" },
@@ -10,7 +11,7 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export default function LandingHero() {
+export default function LandingHero({ branchCount }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -54,12 +55,11 @@ export default function LandingHero() {
                 Mulai Pesan <ArrowRightIcon />
               </a>
               <a className="button button--outline" href="#cabang">
-                Cari Cabang Terdekat <PinIcon size={15} />
+                Lihat Cabang <PinIcon size={15} />
               </a>
             </div>
             <div className="hero-highlights">
-              <span>6 cabang</span>
-              <i />
+              {branchCount > 0 && <><span>{branchCount} cabang</span><i /></>}
               <span>Ambil sendiri</span>
               <i />
               <span>Antar dari cabang</span>
@@ -68,13 +68,13 @@ export default function LandingHero() {
 
           <div className="hero-art-wrap">
             <div className="hero-art-circle">
-              <ChiliIllustration />
+              <HeroChili3D />
               <div className="hero-art-caption">
                 <strong>Pedasnya bikin balik lagi.</strong>
                 <span>Sambal khas, teman makan favorit.</span>
               </div>
             </div>
-            <div className="hero-art-note"><PinIcon size={14} /> 6 cabang · pilih yang terdekat</div>
+            {branchCount > 0 && <div className="hero-art-note"><PinIcon size={14} /> {branchCount} cabang</div>}
           </div>
         </div>
       </div>

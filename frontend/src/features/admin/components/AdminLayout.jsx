@@ -1,14 +1,15 @@
-import { useNavigate } from "react-router-dom";
+import { NavLink, useNavigate } from "react-router-dom";
+import SidebarMascot from "../../../components/mascot/SidebarMascot";
 
 const NAV_ITEMS = [
   { label: "Dashboard" },
-  { label: "Daftar Laporan", current: true },
+  { label: "Daftar Laporan", to: "/admin/reports" },
   { label: "Rekap Laporan" },
-  { label: "Prediksi & Rekomendasi" },
+  { label: "Prediksi & Rekomendasi", to: "/admin/forecast" },
   { label: "Cabang & Akun", accountQueue: true },
 ];
 
-export default function AdminLayout({ children, adminName, showMock }) {
+export default function AdminLayout({ children, adminName, showMock, showMascot = true }) {
   const navigate = useNavigate();
 
   function logout() {
@@ -25,17 +26,21 @@ export default function AdminLayout({ children, adminName, showMock }) {
 
         <header className="flex items-center gap-2 px-1">
           <img src="/logo_main.png" alt="Sambal Joelid" className="size-[clamp(2rem,3.2vw,2.875rem)] shrink-0 rounded-full border-2 border-yellow-joelid object-contain shadow-sm" />
-          <p className="text-[0.85em] leading-tight text-white/80">Admin Pusat · 6 cabang</p>
+          <p className="text-[0.85em] leading-tight text-white/80">Admin Pusat · 4 cabang</p>
         </header>
 
         <nav aria-label="Menu Admin Pusat">
           <ul className="flex flex-wrap gap-1.5 text-[0.88em] md:flex-col md:gap-1">
-            {NAV_ITEMS.map(({ label, current, accountQueue }) => (
+            {NAV_ITEMS.map(({ label, to, accountQueue }) => (
               <li key={label}>
-                {current ? (
-                  <span aria-current="page" className="flex min-h-9 items-center rounded-md bg-yellow-joelid px-2.5 py-2 font-semibold text-arang shadow-[0_3px_0_var(--color-yellow-600)]">
+                {to ? (
+                  <NavLink to={to} end className={({ isActive }) =>
+                    `flex min-h-9 items-center rounded-md px-2.5 py-2 ${isActive
+                      ? "bg-yellow-joelid font-semibold text-arang shadow-[0_3px_0_var(--color-yellow-600)]"
+                      : "hover:bg-white/10"}`
+                  }>
                     {label}
-                  </span>
+                  </NavLink>
                 ) : (
                   <span aria-disabled="true" className="flex min-h-8 items-center gap-2 rounded-md px-2.5 py-2">
                     <span className={accountQueue ? undefined : "whitespace-nowrap"}>{label}</span>
@@ -49,7 +54,8 @@ export default function AdminLayout({ children, adminName, showMock }) {
           </ul>
         </nav>
 
-        <footer className="mt-auto flex items-center justify-between gap-2 border-t border-white/15 px-1 pt-3">
+        <footer className="relative mt-auto flex items-center justify-between gap-2 border-t border-white/15 px-1 pt-3">
+          {showMascot && <SidebarMascot />}
           <div className="flex min-w-0 items-center gap-2">
             <span aria-hidden="true" className="grid size-6.5 shrink-0 place-items-center rounded-full bg-yellow-joelid font-bold text-arang">
               {adminName.charAt(0).toLocaleUpperCase("id-ID")}
