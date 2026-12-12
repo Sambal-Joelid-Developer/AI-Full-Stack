@@ -99,7 +99,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-grey-nasi font-sans">
       {/* Panel Kiri */}
-      <div className="relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-yellow-joelid">
+      <div className="order-2 lg:order-1 relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-r-4 border-yellow-joelid">
         <div className="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full border-[28px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full border-[32px] border-white/5" />
 
@@ -135,8 +135,7 @@ export default function RegisterPage() {
       </div>
 
       {/* Panel Kanan: Form Daftar Akun */}
-      <div className="flex items-center justify-center px-6 pb-6 pt-28 lg:p-10">
-        <div className="relative w-full max-w-lg">
+      <div className="order-1 lg:order-2 flex items-center justify-center px-6 pb-10 pt-24 lg:p-10">        <div className="relative w-full max-w-lg">
           <AuthMascot
             error={serverError || (Object.keys(fieldErrors).length > 0 ? fieldErrors : null)}
             busy={loading}
