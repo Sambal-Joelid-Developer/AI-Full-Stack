@@ -1,0 +1,236 @@
+/* Grid 3 Kolom: Tanggal, Jam Buka, Petugas */
+.buka-meta-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+}
+
+@media (max-width: 768px) {
+  .buka-meta-grid {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Catatan kanan atas tabel */
+.buka-table-header-note {
+  display: flex;
+  justify-content: flex-end;
+  margin-bottom: 0.75rem;
+}
+
+.buka-table-header-note span {
+  font-size: 0.76rem;
+  color: #6b7280;
+}
+
+/* Tabel Stok Awal */
+.buka-stock-table-wrap {
+  overflow-x: auto;
+}
+
+.buka-stock-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.86rem;
+}
+
+.buka-stock-table th {
+  text-align: left;
+  padding: 0.65rem 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: #6b7280;
+  border-bottom: 1px solid #e5dec9;
+}
+
+.buka-stock-table td {
+  padding: 0.85rem 0.75rem;
+  border-bottom: 1px solid #f0ebd8;
+  vertical-align: middle;
+}
+
+.buka-material-cell {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  color: #1f2937;
+}
+
+.buka-remove-custom {
+  background: none;
+  border: none;
+  color: #dc2626;
+  cursor: pointer;
+  padding: 2px;
+  display: inline-flex;
+}
+
+.buka-yesterday-cell {
+  color: #6b7280;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.buka-qty-group {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.55rem;
+}
+
+.buka-qty-input {
+  width: 78px;
+  height: 40px;
+  background-color: #faf7ee;
+  border: 1.5px solid #dfd7c2;
+  border-radius: 9px;
+  padding: 0 0.75rem;
+  font-size: 0.9rem;
+  font-weight: 700;
+  color: #1f2937;
+  outline: none;
+}
+
+.buka-qty-input:focus {
+  border-color: #0e632f;
+  background-color: #ffffff;
+}
+
+.buka-qty-input.is-changed {
+  border-color: #eab308;
+  background-color: #fefce8;
+}
+
+.buka-unit-label {
+  font-size: 0.82rem;
+  color: #6b7280;
+}
+
+.buka-note-input {
+  width: 100%;
+  min-width: 210px;
+  height: 40px;
+  background-color: #faf7ee;
+  border: 1px solid #dfd7c2;
+  border-radius: 9px;
+  padding: 0 0.85rem;
+  font-size: 0.84rem;
+  color: #1f2937;
+  outline: none;
+}
+
+.buka-note-input:focus {
+  border-color: #0e632f;
+  background-color: #ffffff;
+}
+
+/* Tombol + Tambah bahan lain */
+.buka-add-material-area {
+  margin-top: 1rem;
+}
+
+.buka-add-material-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #fef9c3;
+  color: #0e632f;
+  border: 1px solid #fde047;
+  border-radius: 9px;
+  padding: 0.5rem 0.95rem;
+  font-size: 0.8rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buka-add-material-btn:hover {
+  background-color: #fef08a;
+}
+
+.buka-custom-form {
+  display: grid;
+  grid-template-columns: 1.5fr 1fr 1fr auto auto;
+  gap: 0.65rem;
+  align-items: center;
+}
+
+@media (max-width: 768px) {
+  .buka-custom-form {
+    grid-template-columns: 1fr;
+  }
+}
+
+/* Callout Kuning di dalam Card */
+.buka-info-callout {
+  margin-top: 1rem;
+  background-color: #fef9c3;
+  border: 1px solid #fde047;
+  border-radius: 10px;
+  padding: 0.75rem 1rem;
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  font-size: 0.8rem;
+  font-weight: 600;
+  color: #713f12;
+}
+
+.buka-info-callout__icon {
+  color: #a16207;
+  flex-shrink: 0;
+}
+
+/* Feedback Banner Status Aksi */
+.buka-feedback-banner {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1.1rem;
+  border-radius: 12px;
+  font-size: 0.84rem;
+  font-weight: 700;
+}
+
+.buka-feedback-banner--success {
+  background-color: #dcfce7;
+  border: 1px solid #86efac;
+  color: #14532d;
+}
+
+.buka-feedback-banner--error {
+  background-color: #fef2f2;
+  border: 1px solid #fca5a5;
+  color: #b91c1c;
+}
+
+/* Footer Tombol Simpan Draf & Lanjut */
+.buka-footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  align-items: center;
+  gap: 0.85rem;
+  margin-top: 0.35rem;
+}
+
+.buka-draft-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  background-color: #ffffff;
+  color: #0e632f;
+  border: 1.5px solid #0e632f;
+  border-radius: 10px;
+  padding: 0.72rem 1.25rem;
+  font-size: 0.86rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.buka-draft-btn:hover:not(:disabled) {
+  background-color: #ecfdf5;
+}
+
+.buka-draft-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}

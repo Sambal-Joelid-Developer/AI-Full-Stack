@@ -5,6 +5,7 @@ import RegisterPage from "../features/login_and_register/pages/RegisterPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 //PIC Pages
+import OpeningPage from "../features/pic/pages/OpeningPage";
 import KirimanPage from "../features/pic/pages/KirimanPage";
 import ClosingPage from "../features/pic/pages/ClosingPage";
 import ReportPage from "../features/pic/pages/ReportPage";
@@ -27,18 +28,22 @@ const router = createBrowserRouter([
     element: <RegisterPage />,
   },
   {
-    path: "/pic/kiriman",
+    path: "/pic",
+    element: <Navigate to="/pic/dashboard" replace />,
+  },
+  {
+    path: "/pic/dashboard",
     element: (
       <ProtectedRoute allowedRoles={["pic_cabang"]}>
-        <KirimanPage />
+        <OpeningPage />
       </ProtectedRoute>
     ),
   },
   {
-    path: "/pic/laporan",
+    path: "/pic/kiriman",
     element: (
       <ProtectedRoute allowedRoles={["pic_cabang"]}>
-        <div>Dashboard Input Laporan PIC Cabang</div>
+        <KirimanPage />
       </ProtectedRoute>
     ),
   },
