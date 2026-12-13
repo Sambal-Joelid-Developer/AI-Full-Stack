@@ -46,6 +46,6 @@ export const loginSchema = Joi.object({
 
 export const getRedirectUrlByRole = (role) => {
   if (role === 'admin_pusat') return '/admin/dashboard';
-  if (role === 'pic_cabang') return '/pic/laporan';
+  if (role === 'pic_cabang') return '/pic/dashboard';
   return '/menu';
 };
