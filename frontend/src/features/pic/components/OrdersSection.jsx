@@ -1,7 +1,7 @@
 import { useState } from "react";
-import { Plus } from "lucide-react";
+import { Plus, Trash2 } from "lucide-react";
 import { EMPTY_ORDER, PRODUCTS } from "../data/closingData";
-import { calculateOrderTotals, toNumber } from "../utils/closingCalculations";
+import { calculateOrderTotals, formatRupiah, sumBy, toNumber } from "../utils/closingCalculations";
 import { SectionCard } from "./ClosingFields";
 import OrderEditor from "./OrderEditor";
 
@@ -9,12 +9,18 @@ export default function OrdersSection({ orders, onChange }) {
   const [editor, setEditor] = useState(null);
 
   const totals = calculateOrderTotals(orders);
+  const income = sumBy(orders, "amount");
 
   function updateEditor(field, value) {
     setEditor((previous) => ({
       ...previous,
       [field]: value,
     }));
+  }
+
+  function removeOrder(id) {
+    onChange(orders.filter((order) => order.id !== id));
+    if (editor?.id === id) setEditor(null);
   }
 
   function saveOrder(event) {
@@ -55,7 +61,7 @@ export default function OrdersSection({ orders, onChange }) {
       id="pesanan"
       letter="A"
       title="Rekap pesanan per pelanggan"
-      description="Pesanan website masuk otomatis setelah API terintegrasi. Pesanan lainnya diisi manual."
+      description="Catat pesanan yang dibayar langsung di cabang. Pesanan ojol diisi di bagian C."
     >
       <div className="pic-table-wrapper">
         <table className="pic-table">
@@ -71,24 +77,28 @@ export default function OrdersSection({ orders, onChange }) {
               ))}
 
               <th>Bayar</th>
+              <th>Total</th>
               <th>Aksi</th>
             </tr>
           </thead>
 
           <tbody>
+            {orders.length === 0 && (
+              <tr>
+                <td
+                  colSpan={PRODUCTS.length + 5}
+                  className="pic-text-center pic-muted"
+                >
+                  Belum ada pesanan. Tambahkan lewat tombol di bawah.
+                </td>
+              </tr>
+            )}
+
             {orders.map((order) => (
               <tr key={order.id}>
                 <td>{order.customer}</td>
 
-                <td>
-                  {order.source === "Web" && (
-                    <span className="pic-web-label">
-                      Web
-                    </span>
-                  )}
-
-                  {order.type}
-                </td>
+                <td>{order.type}</td>
 
                 {PRODUCTS.map(({ key }) => (
                   <td key={key} className="pic-text-center">
@@ -97,15 +107,27 @@ export default function OrdersSection({ orders, onChange }) {
                 ))}
 
                 <td>{order.payment}</td>
+                <td className="whitespace-nowrap">{formatRupiah(order.amount)}</td>
 
                 <td>
-                  <button
-                    type="button"
-                    className="pic-button pic-button-outline"
-                    onClick={() => setEditor({ ...order })}
-                  >
-                    Ubah
-                  </button>
+                  <div className="flex items-center gap-1">
+                    <button
+                      type="button"
+                      className="pic-button pic-button-outline"
+                      onClick={() => setEditor({ ...order })}
+                    >
+                      Ubah
+                    </button>
+
+                    <button
+                      type="button"
+                      className="pic-icon-button pic-danger"
+                      aria-label={`Hapus pesanan ${order.customer}`}
+                      onClick={() => removeOrder(order.id)}
+                    >
+                      <Trash2 size={18} />
+                    </button>
+                  </div>
                 </td>
               </tr>
             ))}
@@ -123,7 +145,9 @@ export default function OrdersSection({ orders, onChange }) {
                 </td>
               ))}
 
-              <td colSpan={2}>Dihitung otomatis</td>
+              <td />
+              <td className="whitespace-nowrap">{formatRupiah(income)}</td>
+              <td />
             </tr>
           </tfoot>
         </table>

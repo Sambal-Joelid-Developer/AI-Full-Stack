@@ -1,37 +1,43 @@
-import { useEffect, useState } from "react";
-import { USE_MOCK, getClosingReport, saveClosingReport } from "../services/closingService";
+import { useEffect, useEffectEvent, useRef, useState } from "react";
+import { createEmptyReport } from "../data/closingData";
+import { getClosingReport, saveClosingReport, submitClosingReport } from "../services/closingService";
+import { formatTime, getOperationalDate } from "../utils/reportDate";
+import { getStepProblems } from "../utils/reportProgress";
 
-function getSaveStatus({ saveError, saving, isDirty }) {
-  if (saveError) return "Gagal menyimpan";
-  if (saving) return "Sedang menyimpan...";
-  if (isDirty) return "Perubahan belum tersimpan";
-  return USE_MOCK ? "Draft lokal" : "Data tersinkronisasi";
-}
+const AUTOSAVE_DELAY = 1000;
 
-export default function useClosingReport({ reportDate, draftKey }) {
+// Isi laporan harian satu tanggal. Dipasang sekali di PicLayout dan dipakai bersama keempat langkah.
+export default function useClosingReport(user) {
+  const [reportDate, setReportDate] = useState(() => getOperationalDate());
   const [snapshot, setSnapshot] = useState(null);
   const [attempt, setAttempt] = useState(0);
 
-  // Hasil request lama tidak boleh mengubah draft dari tanggal atau sesi lain.
-  const requestKey = JSON.stringify([reportDate, draftKey, attempt]);
+  // ID laporan dan nomor versi dari penyimpanan terakhir.
+  const savedReport = useRef({});
+  // Simpanan diantrekan supaya isian lama tidak pernah menimpa isian yang lebih baru.
+  const saveQueue = useRef(Promise.resolve());
+
+  // Hasil request lama tidak boleh mengubah isian tanggal lain.
+  const requestKey = `${reportDate}:${attempt}`;
   const current = snapshot?.requestKey === requestKey ? snapshot : null;
   const draft = current?.draft ?? null;
-  const savedDraft = current?.savedDraft ?? null;
-  const idReport = current?.idReport ?? null;
-  const loadError = current?.loadError ?? "";
-  const saveError = current?.saveError ?? "";
-  const saving = current?.saving ?? false;
-  const isDirty = draft !== savedDraft;
+  const isDirty = draft !== (current?.savedDraft ?? null);
+  const locked = current?.status === "submitted" || Boolean(current?.submitting);
 
   useEffect(() => {
     const controller = new AbortController();
     const { signal } = controller;
 
-    getClosingReport({ reportDate, draftKey, signal }).then(
-      (report) => {
-        if (!signal.aborted) {
-          setSnapshot({ requestKey, ...report, savedDraft: report.draft });
-        }
+    getClosingReport({ user, reportDate, signal }).then(
+      ({ idReport, version, draft: storedDraft, ...report }) => {
+        if (signal.aborted) return;
+
+        const loadedDraft = storedDraft ?? createEmptyReport({
+          time: reportDate === getOperationalDate() ? formatTime() : "",
+          staff: user.nama_lengkap,
+        });
+        savedReport.current = { idReport, version };
+        setSnapshot({ ...report, requestKey, draft: loadedDraft, savedDraft: loadedDraft });
       },
       (error) => {
         if (!signal.aborted) setSnapshot({ requestKey, loadError: error.message });
@@ -39,69 +45,100 @@ export default function useClosingReport({ reportDate, draftKey }) {
     );
 
     return () => controller.abort();
-  }, [reportDate, draftKey, requestKey]);
-
-  // Autosave hanya untuk sesi browser dalam mode mock.
-  useEffect(() => {
-    if (!USE_MOCK || !draft || !isDirty) return undefined;
-
-    let active = true;
-    saveClosingReport({ idReport, draftKey, draft }).then(
-      () => {
-        if (active) {
-          setSnapshot((previous) => previous?.requestKey === requestKey
-            ? { ...previous, savedDraft: draft, saveError: "" }
-            : previous);
-        }
-      },
-      (error) => {
-        if (active) {
-          setSnapshot((previous) => previous?.requestKey === requestKey
-            ? { ...previous, saveError: error.message }
-            : previous);
-        }
-      },
-    );
-
-    return () => { active = false; };
-  }, [draft, isDirty, idReport, draftKey, requestKey]);
+  }, [user, reportDate, requestKey]);
 
   function updateCurrent(update) {
-    setSnapshot((previous) => previous?.requestKey === requestKey ? update(previous) : previous);
+    setSnapshot((previous) => previous?.requestKey === requestKey
+      ? { ...previous, ...update(previous) }
+      : previous);
   }
 
   function updateSection(section, value) {
+    if (locked) return;
+
     updateCurrent((previous) => ({
-      ...previous,
       draft: { ...previous.draft, [section]: value },
-      saveError: "",
+      saveError: null,
     }));
   }
 
+  // Mengembalikan true kalau isian terakhir sudah aman tersimpan.
   async function saveDraft() {
-    if (!draft || saving) return;
+    if (!isDirty || locked) return true;
 
-    updateCurrent((previous) => ({ ...previous, saving: true, saveError: "" }));
+    const saving = saveQueue.current.then(async () => {
+      const { savedAt, ...report } = await saveClosingReport({
+        user, reportDate, draft, ...savedReport.current,
+      });
+      savedReport.current = report;
+      return savedAt;
+    });
+    saveQueue.current = saving.catch(() => {});
+    updateCurrent(() => ({ saving: true, saveError: null }));
 
     try {
-      await saveClosingReport({ idReport, draftKey, draft });
+      const savedAt = await saving;
       // Tandai salinan yang dikirim. Edit baru selama request tetap belum tersimpan.
-      updateCurrent((previous) => ({ ...previous, savedDraft: draft, saving: false }));
-    } catch (error) {
-      updateCurrent((previous) => ({ ...previous, saveError: error.message, saving: false }));
+      updateCurrent(() => ({ savedDraft: draft, savedAt, saving: false }));
+      return true;
+    } catch (saveError) {
+      updateCurrent(() => ({ saving: false, saveError }));
+      return false;
     }
   }
 
+  async function submitReport() {
+    if (!(await saveDraft())) return;
+
+    updateCurrent(() => ({ submitting: true, submitError: "" }));
+    try {
+      const { submittedAt } = await submitClosingReport({ user, reportDate, ...savedReport.current });
+      updateCurrent(() => ({ status: "submitted", submittedAt, submitting: false }));
+    } catch (error) {
+      updateCurrent(() => ({ submitting: false, submitError: error.message }));
+    }
+  }
+
+  async function changeDate(date) {
+    const saved = await saveDraft();
+    if (saved) setReportDate(date);
+    return saved;
+  }
+
+  // Simpan otomatis sebentar setelah PIC berhenti mengetik. Kalau gagal, tunggu ketikan berikutnya.
+  const autosave = useEffectEvent(() => { saveDraft(); });
+  const canAutosave = isDirty && !current?.saving && !current?.saveError;
+  useEffect(() => {
+    if (!canAutosave) return undefined;
+
+    const timer = setTimeout(autosave, AUTOSAVE_DELAY);
+    return () => clearTimeout(timer);
+  }, [draft, canAutosave]);
+
+  useEffect(() => () => autosave(), []);
+
+  // Peringatan bawaan browser kalau tab ditutup sebelum isian tersimpan.
+  useEffect(() => {
+    if (!isDirty) return undefined;
+
+    const warn = (event) => event.preventDefault();
+    window.addEventListener("beforeunload", warn);
+    return () => window.removeEventListener("beforeunload", warn);
+  }, [isDirty]);
+
   return {
+    ...current,
+    user,
+    reportDate,
     draft,
     loading: current === null,
-    loadError,
     retryLoad: () => setAttempt((previous) => previous + 1),
-    saving,
-    saveError,
-    saveStatus: getSaveStatus({ saveError, saving, isDirty }),
     isDirty,
+    locked,
+    stepProblems: draft && getStepProblems(draft, current.yesterdayStocks),
     updateSection,
     saveDraft,
+    submitReport,
+    changeDate,
   };
 }

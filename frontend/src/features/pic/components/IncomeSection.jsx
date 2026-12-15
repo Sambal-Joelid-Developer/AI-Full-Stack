@@ -25,23 +25,17 @@ export default function IncomeSection({
     >
       {/* Pemasukan berdasarkan metode pembayaran pesanan. */}
       <div className="pic-income-grid">
-        {PAYMENT_METHODS.map((method) => {
-          const amount = calculateIncome(orders, method);
+        {PAYMENT_METHODS.map((method) => (
+          <div className="pic-income-card" key={method}>
+            <span>{method}</span>
 
-          return (
-            <div className="pic-income-card" key={method}>
-              <span>{method}</span>
+            <strong>
+              {formatRupiah(calculateIncome(orders, method))}
+            </strong>
 
-              <strong>
-                {amount === null
-                  ? "Belum lengkap"
-                  : formatRupiah(amount)}
-              </strong>
-
-              <small>Dari pesanan</small>
-            </div>
-          );
-        })}
+            <small>Dari pesanan</small>
+          </div>
+        ))}
       </div>
 
       <h3 className="pic-subtitle">

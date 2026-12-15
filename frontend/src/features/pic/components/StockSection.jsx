@@ -1,14 +1,12 @@
-import { calculateOrderTotals, calculateStock, formatNumber } from "../utils/closingCalculations";
+import { formatNumber, isBlank, summarizeStocks } from "../utils/closingCalculations";
 import { NumberInput, SectionCard } from "./ClosingFields";
 
-export default function StockSection({ stocks, orders, onChange }) {
-  const totals = calculateOrderTotals(orders);
-  const stockSummaries = stocks.map((stock) => ({ stock, ...calculateStock(stock, totals) }));
-  const discrepancies = stockSummaries.filter(({ difference }) => difference !== null && difference !== 0);
+export default function StockSection({ draft, onChange }) {
+  const rows = summarizeStocks(draft);
 
   function updateStock(id, field, value) {
     onChange(
-      stocks.map((stock) =>
+      draft.stocks.map((stock) =>
         stock.id === id
           ? { ...stock, [field]: value }
           : stock,
@@ -38,14 +36,14 @@ export default function StockSection({ stocks, orders, onChange }) {
           </thead>
 
           <tbody>
-            {stockSummaries.map(({ stock, used, expected, difference }) => (
+            {rows.map(({ incoming, used, expected, difference, ...stock }) => (
               <tr key={stock.id}>
                 <td>
                   <strong>{stock.name}</strong>
                 </td>
 
-                <td>{stock.initial}</td>
-                <td>+{stock.incoming}</td>
+                <td>{isBlank(stock.initial) ? "—" : formatNumber(stock.initial)}</td>
+                <td>+{formatNumber(incoming)}</td>
 
                 <td>
                   {used === null
@@ -100,8 +98,7 @@ export default function StockSection({ stocks, orders, onChange }) {
         </table>
       </div>
 
-      {/* Validasi alasan dilakukan saat alur Kirim Laporan terintegrasi. */}
-      {discrepancies.map(({ stock, difference }) => (
+      {rows.filter(({ difference }) => difference).map(({ difference, ...stock }) => (
         <div className="pic-stock-warning" key={stock.id}>
           <label>
             {stock.name}{" "}
@@ -121,8 +118,9 @@ export default function StockSection({ stocks, orders, onChange }) {
       ))}
 
       <p className="pic-description">
-        Perhitungan beras menunggu aturan konversi porsi
-        nasi ke kilogram.
+        Selisih hanya dihitung untuk bahan yang tercatat di
+        pesanan. Beras dan bahan tambahan cukup diisi stok
+        akhirnya.
       </p>
     </SectionCard>
   );

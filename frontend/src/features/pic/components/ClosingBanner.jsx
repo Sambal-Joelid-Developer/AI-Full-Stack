@@ -1,4 +1,5 @@
-import { CheckCircle2, Info } from "lucide-react";
+import usePicReport from "../hooks/usePicReport";
+import SaveStatus from "./SaveStatus";
 
 const SECTION_LINKS = [
   { letter: "A", label: "Pesanan pelanggan", id: "pesanan" },
@@ -7,7 +8,9 @@ const SECTION_LINKS = [
   { letter: "D", label: "Pengeluaran", id: "pengeluaran" },
 ];
 
-export default function ClosingBanner({ showMock, showDetails, saveStatus, hasUnsavedChanges }) {
+export default function ClosingBanner() {
+  const { draft } = usePicReport();
+
   return (
     <header className="pic-closing-banner">
       <div className="pic-banner-content">
@@ -24,27 +27,10 @@ export default function ClosingBanner({ showMock, showDetails, saveStatus, hasUn
       </div>
 
       <div className="pic-banner-info">
-        {showMock && (
-          <span className="pic-demo-label">
-            <Info size={16} />
-            Angka di halaman ini contoh
-          </span>
-        )}
-
-        {showDetails && (
-          <span className="pic-save-status" role="status">
-            {hasUnsavedChanges ? (
-              <Info size={16} />
-            ) : (
-              <CheckCircle2 size={16} />
-            )}
-
-            {saveStatus}
-          </span>
-        )}
+        <SaveStatus className="pic-save-status" />
       </div>
 
-      {showDetails && (
+      {draft && (
         <nav
           className="pic-section-navigation"
           aria-label="Bagian Closing"

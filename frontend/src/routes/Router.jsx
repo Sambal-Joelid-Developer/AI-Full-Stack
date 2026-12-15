@@ -5,6 +5,7 @@ import RegisterPage from "../features/login_and_register/pages/RegisterPage";
 import ProtectedRoute from "../components/ProtectedRoute";
 
 //PIC Pages
+import PicLayout from "../features/pic/components/PicLayout";
 import OpeningPage from "../features/pic/pages/OpeningPage";
 import KirimanPage from "../features/pic/pages/KirimanPage";
 import ClosingPage from "../features/pic/pages/ClosingPage";
@@ -32,7 +33,7 @@ const router = createBrowserRouter([
     path: "/pic",
     element: (
       <ProtectedRoute allowedRoles={["pic_cabang"]}>
-        <Outlet />
+        <PicLayout />
       </ProtectedRoute>
     ),
     children: [

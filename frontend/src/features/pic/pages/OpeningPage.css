@@ -50,10 +50,8 @@
 }
 
 .buka-material-cell {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
   color: #1f2937;
+  white-space: nowrap;
 }
 
 .buka-remove-custom {
@@ -61,8 +59,10 @@
   border: none;
   color: #dc2626;
   cursor: pointer;
+  margin-left: 0.5rem;
   padding: 2px;
   display: inline-flex;
+  vertical-align: middle;
 }
 
 .buka-yesterday-cell {

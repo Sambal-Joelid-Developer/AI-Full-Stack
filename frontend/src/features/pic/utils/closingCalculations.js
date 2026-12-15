@@ -36,40 +36,7 @@ export function calculateOrderTotals(orders) {
 }
 
 export function calculateIncome(orders, paymentMethod) {
-  const filteredOrders = orders.filter(
-    (order) => order.payment === paymentMethod,
-  );
-
-  // Pembayaran yang belum diisi membuat total metode ini belum lengkap.
-  if (filteredOrders.some(({ amount }) => isBlank(amount))) {
-    return null;
-  }
-
-  return filteredOrders.reduce(
-    (total, order) => total + toNumber(order.amount),
-    0,
-  );
-}
-
-export function calculateStock(stock, orderTotals) {
-  // Pemakaian beras menunggu faktor konversi porsi nasi ke kilogram.
-  const used = stock.id === "beras" ? null : (orderTotals[stock.id] ?? 0);
-
-  const expected =
-    used === null
-      ? null
-      : toNumber(stock.initial) + toNumber(stock.incoming) - used;
-
-  const difference =
-    expected === null || isBlank(stock.actual)
-      ? null
-      : toNumber(stock.actual) - expected;
-
-  return {
-    used,
-    expected,
-    difference,
-  };
+  return sumBy(orders.filter(({ payment }) => payment === paymentMethod), "amount");
 }
 
 export function calculateIncoming(stockDeliveries, materialId) {
