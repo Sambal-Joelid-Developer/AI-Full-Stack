@@ -1,7 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import { stageBounds } from "./framing";
 import { isIntroDone, markIntroDone } from "./introState";
-import "./IntroSplash.css";
 
 // Animasi pembuka, sekali per sesi: cabai jatuh dan mendarat di atas tulisan "Sambal Joelid",
 // melambai, lalu melompat keluar sambil menarik tirai hijau ke atas. Klik, sentuh, gulir,

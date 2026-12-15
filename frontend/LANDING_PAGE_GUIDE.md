@@ -24,7 +24,7 @@ Menu dan cabang diambil dari backend, sedangkan FAQ dan cerita usaha dibaca dari
 | Riwayat, Tentang Kami, dan Bantuan | [LandingInfo.jsx](src/features/landing_page/components/LandingInfo.jsx) |
 | FAQ dan footer | [FaqSection.jsx](src/features/landing_page/components/FaqSection.jsx), [LandingFooter.jsx](src/features/landing_page/components/LandingFooter.jsx) |
 | Ikon, judul bagian, dan notifikasi | [Komponen bersama](src/features/landing_page/components/index.jsx), [useLandingNotice.js](src/hooks/useLandingNotice.js) |
-| Styling dan metadata browser | [LandingPage.css](src/features/landing_page/pages/LandingPage.css), [index.html](index.html) |
+| Styling dan metadata browser | [App.css](src/App.css) (bagian "LANDING PAGE"), [index.html](index.html) |
 
 Komponen menangani tampilan dan aksi pengguna. Hook menangani status pemilihan menu, pencarian cabang, izin lokasi, dan durasi notifikasi. Nama kelas dan ID seperti `#menu` dan `#cabang` juga dipakai oleh styling serta navigasi dalam halaman.
 

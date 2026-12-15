@@ -7,7 +7,6 @@ import { REPORT_STEPS } from "../../../data/reportSteps";
 import useClosingReport from "../../../hooks/useClosingReport";
 import { PicReportContext } from "../../../hooks/usePicReport";
 import { formatReportDate } from "../../../utils/reportDate";
-import "../pages/ClosingPage.css";
 
 const SEND_STEP = 4;
 

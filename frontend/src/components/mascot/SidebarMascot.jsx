@@ -1,7 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import ChiliMascot from "./ChiliMascot";
 import { baselineFraction } from "./framing";
-import "./SidebarMascot.css";
 
 const SEAT = baselineFraction("full");
 

@@ -6,7 +6,6 @@ import { REPORT_STEPS } from "../../../data/reportSteps";
 import usePicReport from "../../../hooks/usePicReport";
 import { formatNumber, formatRupiah, isBlank, summarizeReport } from "../../../utils/closingCalculations";
 import { formatTime } from "../../../utils/reportDate";
-import "./ReportPage.css";
 
 const CLOSING = REPORT_STEPS[2];
 

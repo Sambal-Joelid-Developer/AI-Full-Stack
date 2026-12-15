@@ -8,7 +8,6 @@ import { Toast } from "../components";
 import ScrollBuddy from "../components/ScrollBuddy";
 import useLandingNotice from "../../../hooks/useLandingNotice";
 import useBranches from "../../../hooks/useBranches";
-import "./LandingPage.css";
 
 export default function LandingPage() {
   const { notice, showNotice, dismissNotice } = useLandingNotice();

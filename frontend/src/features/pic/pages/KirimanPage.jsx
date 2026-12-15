@@ -6,8 +6,6 @@ import { DELIVERY_SOURCES } from "../../../data/closingData";
 import usePicReport from "../../../hooks/usePicReport";
 import { calculateIncoming, formatNumber, toNumber } from "../../../utils/closingCalculations";
 import { formatTime } from "../../../utils/reportDate";
-import "./ReportPage.css";
-import "./KirimanPage.css";
 
 const createDelivery = () => ({
   time: formatTime(),

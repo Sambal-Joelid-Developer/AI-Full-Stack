@@ -7,9 +7,6 @@ import usePicReport from "../../../hooks/usePicReport";
 import useToday from "../../../hooks/useToday";
 import { formatNumber, isBlank, toNumber } from "../../../utils/closingCalculations";
 import { shiftDate } from "../../../utils/reportDate";
-import "./ReportPage.css";
-import "./OpeningPage.css";
-import "./KirimanPage.css";
 
 const MAX_DAYS_BACK = 30;
 const DATE_DELAY = 600;

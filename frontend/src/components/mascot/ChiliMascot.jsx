@@ -1,5 +1,4 @@
 import { useEffect, useRef, useState } from "react";
-import "./mascot.css";
 
 // Maskot cabai 3D yang dipakai di landing, login/daftar, dan sidebar dashboard.
 // three.js dimuat terpisah (lazy) supaya bundle awal tetap ringan. Maskot cuma hiasan,
