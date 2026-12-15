@@ -1,20 +1,20 @@
 import { NavLink, useNavigate } from "react-router-dom";
 import SidebarMascot from "../../../components/mascot/SidebarMascot";
+import { clearSession } from "../../../utils/session";
 
 const NAV_ITEMS = [
   { label: "Dashboard" },
   { label: "Daftar Laporan", to: "/admin/reports" },
   { label: "Rekap Laporan" },
   { label: "Prediksi & Rekomendasi", to: "/admin/forecast" },
-  { label: "Cabang & Akun", accountQueue: true },
+  { label: "Cabang & Akun" },
 ];
 
-export default function AdminLayout({ children, adminName, showMock, showMascot = true }) {
+export default function AdminLayout({ children, adminName, showMascot = true }) {
   const navigate = useNavigate();
 
   function logout() {
-    localStorage.removeItem("sj_token");
-    localStorage.removeItem("sj_user");
+    clearSession();
     navigate("/login", { replace: true });
   }
 
@@ -31,7 +31,7 @@ export default function AdminLayout({ children, adminName, showMock, showMascot 
 
         <nav aria-label="Menu Admin Pusat">
           <ul className="flex flex-wrap gap-1.5 text-[0.88em] md:flex-col md:gap-1">
-            {NAV_ITEMS.map(({ label, to, accountQueue }) => (
+            {NAV_ITEMS.map(({ label, to }) => (
               <li key={label}>
                 {to ? (
                   <NavLink to={to} end className={({ isActive }) =>
@@ -42,12 +42,7 @@ export default function AdminLayout({ children, adminName, showMock, showMascot 
                     {label}
                   </NavLink>
                 ) : (
-                  <span aria-disabled="true" className="flex min-h-8 items-center gap-2 rounded-md px-2.5 py-2">
-                    <span className={accountQueue ? undefined : "whitespace-nowrap"}>{label}</span>
-                    {accountQueue && showMock && (
-                      <span className="rounded-md bg-red-cabai px-1.5 py-1 text-[0.8em] leading-tight">2 menunggu</span>
-                    )}
-                  </span>
+                  <span aria-disabled="true" className="flex min-h-8 items-center rounded-md px-2.5 py-2">{label}</span>
                 )}
               </li>
             ))}

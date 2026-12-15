@@ -19,16 +19,27 @@ function isReport(report) {
       .every((value) => value === null || Number.isFinite(value))
     && (report.submittedAt === null || (
       typeof report.submittedAt === "string" && Number.isFinite(Date.parse(report.submittedAt))
-    ));
+    ))
+    && (report.revisionNote == null || typeof report.revisionNote === "string");
 }
 
-async function request(path, signal) {
+function checkReport(report) {
+  if (!isReport(report)) throw new Error("Format detail laporan tidak sesuai.");
+  return report;
+}
+
+async function request(path, { method = "GET", body, signal } = {}) {
   const token = localStorage.getItem("sj_token");
   if (!token) throw new Error("Sesi login tidak tersedia. Silakan masuk kembali.");
 
+  const headers = { Accept: "application/json", Authorization: `Bearer ${token}` };
+  if (body) headers["Content-Type"] = "application/json";
+
   const response = await fetch(`${API_BASE_URL}${path}`, {
-    headers: { Accept: "application/json", Authorization: `Bearer ${token}` },
-    signal,
+    method, headers, signal, body: body && JSON.stringify(body),
+  }).catch(() => {
+    signal?.throwIfAborted();
+    throw new Error("Tidak bisa terhubung ke server. Cek koneksi internet, lalu coba lagi.");
   });
 
   if (response.status === 401) throw new Error("Sesi login berakhir. Silakan masuk kembali.");
@@ -42,12 +53,13 @@ async function request(path, signal) {
   return result.data;
 }
 
-// TODO Backend: sepakati dua endpoint serta format respons sebelum mengaktifkan mode API.
+const reportPath = (id) => `${REPORTS_PATH}/${encodeURIComponent(id)}`;
+
 export async function getAdminReports({ signal } = {}) {
   signal?.throwIfAborted();
   if (USE_ADMIN_REPORTS_MOCK) return mockAdminReports;
 
-  const data = await request(REPORTS_PATH, signal);
+  const data = await request(REPORTS_PATH, { signal });
   const validBranches = Array.isArray(data?.branches) && data.branches.every(
     (branch) => typeof branch?.id === "string" && typeof branch.name === "string",
   );
@@ -64,10 +76,15 @@ export async function getAdminReport({ id, signal }) {
 
   const report = USE_ADMIN_REPORTS_MOCK
     ? mockAdminReports.reports.find((item) => item.id === id)
-    : await request(`${REPORTS_PATH}/${encodeURIComponent(id)}`, signal);
+    : await request(reportPath(id), { signal });
 
-  if (report == null) return null;
-  if (!isReport(report)) throw new Error("Format detail laporan tidak sesuai.");
+  return report == null ? null : checkReport(report);
+}
 
-  return report;
+// Kunci laporannya dibuka lagi, dan catatannya tampil di halaman PIC.
+export async function requestReportRevision({ id, note }) {
+  return checkReport(await request(`${reportPath(id)}/revision`, {
+    method: "PATCH",
+    body: { catatan: note },
+  }));
 }

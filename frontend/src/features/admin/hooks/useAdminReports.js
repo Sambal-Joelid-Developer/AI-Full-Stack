@@ -41,6 +41,7 @@ function useReportResource(load, id) {
     error: current?.error,
     loading: current === null,
     retry: () => setAttempt((previous) => previous + 1),
+    updateData: (change) => setResult((previous) => ({ ...previous, data: change(previous.data) })),
   };
 }
 
@@ -92,6 +93,13 @@ export function useAdminReports() {
     changeStatus("all");
   }
 
+  function replaceReport(report) {
+    resource.updateData((data) => ({
+      ...data,
+      reports: data.reports.map((item) => (item.id === report.id ? report : item)),
+    }));
+  }
+
   return {
     ...resource,
     filters,
@@ -102,6 +110,7 @@ export function useAdminReports() {
     changeFilter,
     changeStatus,
     resetFilters,
+    replaceReport,
     visibleReports: matchingReports.slice(start, start + PAGE_SIZE),
     pagination: { start, total, page: currentPage, pageCount, pageSize: PAGE_SIZE, setPage },
   };
