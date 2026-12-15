@@ -1,6 +1,7 @@
 import authDocs from './paths/authDocs.js';
 import storeDocs from './paths/storeDocs.js';
 import menuDocs from './paths/menuDocs.js';
+import reportDocs from './paths/reportDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -16,11 +17,13 @@ const swaggerDocument = {
     { name: 'Auth', description: 'Daftar akun, login, dan profil pengguna' },
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
     { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
+    { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
   ],
   paths: {
     ...authDocs,
     ...storeDocs,
     ...menuDocs,
+    ...reportDocs,
   },
   components: {
     securitySchemes: {
@@ -117,8 +120,90 @@ const swaggerDocument = {
           email: { type: 'string', example: 'budi@example.com' },
           no_whatsapp: { type: 'string', example: '081234567890' },
           role: { $ref: '#/components/schemas/Role' },
+          status: { type: 'string', example: 'active' },
           id_store: { type: 'string', nullable: true, example: 'cabang-tebet' },
           nama_cabang: { type: 'string', nullable: true, example: 'Cabang Tebet (PSPT)' },
+        },
+      },
+      ReportState: {
+        type: 'string',
+        enum: ['not_started', 'in_progress', 'submitted', 'needs_revision'],
+        example: 'in_progress',
+      },
+      ReportStatus: {
+        type: 'object',
+        description: 'Keterangan laporan tanpa isinya.',
+        properties: {
+          id_report: { type: 'string', format: 'uuid', nullable: true },
+          tanggal: { type: 'string', format: 'date', example: '2026-12-15' },
+          status: { $ref: '#/components/schemas/ReportState' },
+          versi: { type: 'integer', nullable: true, example: 2 },
+          catatan_revisi: { type: 'string', nullable: true, example: null },
+          updated_at: { type: 'string', format: 'date-time', nullable: true },
+          submitted_at: { type: 'string', format: 'date-time', nullable: true, example: null },
+        },
+      },
+      DailyReport: {
+        allOf: [
+          { $ref: '#/components/schemas/ReportStatus' },
+          {
+            type: 'object',
+            properties: {
+              closing: { allOf: [{ $ref: '#/components/schemas/ReportContent' }], nullable: true },
+              sisa_kemarin: {
+                type: 'object',
+                description: 'Stok akhir per bahan dari laporan sehari sebelumnya.',
+                additionalProperties: { type: 'number' },
+                example: { lele: 48, beras: 7.5 },
+              },
+              perlu_revisi: {
+                type: 'array',
+                description: 'Laporan tanggal lain di cabang ini yang diminta diperbaiki Admin Pusat.',
+                items: {
+                  type: 'object',
+                  properties: {
+                    tanggal: { type: 'string', format: 'date', example: '2026-12-14' },
+                    catatan: { type: 'string', example: 'Nota gas belum cocok dengan pengeluaran.' },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      ReportContent: {
+        type: 'object',
+        description: 'Isi keempat langkah laporan PIC. Angka yang belum diisi dikirim sebagai string kosong.',
+        example: {
+          opening: { time: '10:00', staff: 'Budi' },
+          stocks: [{
+            id: 'lele', name: 'Lele', unit: 'ekor', initial: 50, note: '', actual: 64, reason: '1 ekor jatuh',
+          }],
+          stockDeliveries: [{
+            id: 'kiriman-1', time: '11:00', materialId: 'lele', quantity: 20, source: 'Gudang pusat',
+          }],
+          noDeliveryToday: false,
+          orders: [{
+            id: 'pesanan-1', customer: 'Bima', type: 'Bungkus', lele: 5, ayam: 0, bandeng: 0, nasi: 5,
+            payment: 'Tunai', amount: 75000,
+          }],
+          deliveries: [{ id: 'gofood', name: 'GoFood', orders: 4, sales: 150000, fee: null }],
+          expenses: [{ id: 'biaya-1', description: 'Gas', amount: 25000 }],
+        },
+      },
+      AdminReport: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: '7b0f1c3e-2a4d-4c8e-9f1a-5d6e7f8a9b0c' },
+          date: { type: 'string', format: 'date', example: '2026-12-15' },
+          branchId: { type: 'string', example: 'cabang-cervino' },
+          branchName: { type: 'string', example: 'Cervino' },
+          picName: { type: 'string', nullable: true, example: 'Sari' },
+          status: { $ref: '#/components/schemas/ReportState' },
+          orderCount: { type: 'integer', nullable: true, description: 'Pesanan langsung + ojol.', example: 72 },
+          revenue: { type: 'number', nullable: true, description: 'Pemasukan langsung + ojol sebelum potongan.', example: 3195000 },
+          expenses: { type: 'number', nullable: true, example: 97000 },
+          submittedAt: { type: 'string', format: 'date-time', nullable: true },
         },
       },
       Store: {

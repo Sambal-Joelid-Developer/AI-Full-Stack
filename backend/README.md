@@ -102,6 +102,27 @@ Kalau emailnya sudah terdaftar sebagai admin, perintah yang sama dipakai untuk m
 
 ---
 
+## Laporan Harian PIC
+
+Butuh tabel `daily_reports` dari `migrations/008_daily_reports.sql`. Jalankan file itu di Neon SQL Editor sebelum endpoint di bawah dipakai.
+
+| Endpoint | Peran | Kegunaan |
+| --- | --- | --- |
+| `GET /reports/closing?date=YYYY-MM-DD` | PIC | Isi laporan cabang sendiri, sisa stok kemarin, dan laporan yang perlu direvisi. |
+| `POST /reports/opening` | PIC | Membuat laporan saat isian pertama disimpan. |
+| `PATCH /reports/:id_report/closing` | PIC | Menyimpan isi laporan. |
+| `POST /reports/:id_report/submit` | PIC | Mengirim laporan. Server mengecek kelengkapan dan menghitung total. |
+| `GET /admin/reports` | Admin | Daftar laporan semua cabang 90 hari terakhir. |
+| `GET /admin/reports/:id_report` | Admin | Ringkasan satu laporan. |
+| `PATCH /admin/reports/:id_report/revision` | Admin | Membuka kunci laporan supaya PIC bisa memperbaikinya. |
+
+- Cabang PIC selalu dibaca dari akunnya di database, tidak pernah dari request. Laporan cabang lain dijawab 404.
+- Laporan terkunci setelah dikirim dan baru terbuka lagi kalau Admin meminta revisi.
+- `versi` mencegah isian dari dua perangkat saling menimpa. Kalau versinya tertinggal, API menjawab 409 dan halaman PIC meminta muat ulang.
+- Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
+
+---
+
 ## Menjalankan Tes
 
 ```bash

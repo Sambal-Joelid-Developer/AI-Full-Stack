@@ -21,4 +21,19 @@ app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
 // Mount seluruh endpoint di /api/v1
 app.use('/api/v1', routes);
 
+// Penangkap error terakhir. Error dari Express sendiri (JSON rusak, kiriman terlalu besar) punya err.type.
+app.use((err, _req, res, _next) => {
+  const statusCode = err.statusCode ?? 500;
+  if (statusCode >= 500) {
+    console.error(err);
+    return res.status(500).json({ status: 'error', message: 'Terjadi kesalahan pada server.' });
+  }
+
+  return res.status(statusCode).json({
+    status: 'fail',
+    message: err.type ? 'Data yang dikirim tidak bisa dibaca.' : err.message,
+    errors: err.errors,
+  });
+});
+
 export default app;

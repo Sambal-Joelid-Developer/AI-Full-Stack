@@ -13,7 +13,7 @@ export const findUserByEmail = async (email) => {
 
 export const findUserById = async (idUser) => {
   const result = await pool.query(
-    `SELECT u.id_user, u.nama_lengkap, u.email, u.no_whatsapp, u.role, u.id_store, s.nama_cabang
+    `SELECT u.id_user, u.nama_lengkap, u.email, u.no_whatsapp, u.role, u.status, u.id_store, s.nama_cabang
      FROM users u
      LEFT JOIN stores s ON u.id_store = s.id_store
      WHERE u.id_user = $1`,
