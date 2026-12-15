@@ -104,7 +104,7 @@ Kalau emailnya sudah terdaftar sebagai admin, perintah yang sama dipakai untuk m
 
 ## Laporan Harian PIC
 
-Butuh tabel `daily_reports` dari `migrations/008_daily_reports.sql`. Jalankan file itu di Neon SQL Editor sebelum endpoint di bawah dipakai.
+Memakai tabel `daily_reports` dari `migrations/008_daily_reports.sql`, yang sudah dijalankan di Neon pada 15 Desember 2026. Untuk database baru, jalankan semua file di `migrations` berurutan.
 
 | Endpoint | Peran | Kegunaan |
 | --- | --- | --- |

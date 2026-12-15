@@ -1,16 +1,8 @@
 import { useEffect, useState } from "react";
-import { MOCK_REPORT_FILTERS } from "../data/mockAdminReports";
-import {
-  getAdminReport,
-  getAdminReports,
-  USE_ADMIN_REPORTS_MOCK,
-} from "../services/adminReportsService";
+import { getAdminReport, getAdminReports } from "../services/adminReportsService";
 
 const PAGE_SIZE = 10;
 const EMPTY_FILTERS = { from: "", to: "", branchId: "", search: "" };
-const INITIAL_FILTERS = USE_ADMIN_REPORTS_MOCK
-  ? { ...EMPTY_FILTERS, ...MOCK_REPORT_FILTERS }
-  : EMPTY_FILTERS;
 const EMPTY_DATA = { branches: [], reports: [] };
 
 function useReportResource(load, id) {
@@ -47,7 +39,7 @@ function useReportResource(load, id) {
 
 export function useAdminReports() {
   const resource = useReportResource(getAdminReports);
-  const [filters, setFilters] = useState(INITIAL_FILTERS);
+  const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
 

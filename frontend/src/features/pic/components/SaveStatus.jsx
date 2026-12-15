@@ -1,6 +1,5 @@
 import { AlertCircle, CheckCircle2, Info, Lock } from "lucide-react";
 import usePicReport from "../../../hooks/usePicReport";
-import { USE_MOCK } from "../../../services/closingService";
 import { formatTime } from "../../../utils/reportDate";
 
 function getSaveStatus({ status, saveError, saving, isDirty, savedAt }) {
@@ -11,7 +10,7 @@ function getSaveStatus({ status, saveError, saving, isDirty, savedAt }) {
   if (!savedAt) return [Info, "Tersimpan otomatis saat diisi"];
 
   const time = formatTime(savedAt).replace(":", ".");
-  return [CheckCircle2, `${USE_MOCK ? "Tersimpan di browser ini" : "Tersimpan otomatis"} · ${time}`];
+  return [CheckCircle2, `Tersimpan otomatis · ${time}`];
 }
 
 export default function SaveStatus({ className = "kiriman-autosave-badge" }) {

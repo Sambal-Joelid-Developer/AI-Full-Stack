@@ -28,7 +28,7 @@ export default function useClosingReport(user) {
     const controller = new AbortController();
     const { signal } = controller;
 
-    getClosingReport({ user, reportDate, signal }).then(
+    getClosingReport({ reportDate, signal }).then(
       ({ idReport, version, draft: storedDraft, ...report }) => {
         if (signal.aborted) return;
 
@@ -68,7 +68,7 @@ export default function useClosingReport(user) {
 
     const saving = saveQueue.current.then(async () => {
       const { savedAt, ...report } = await saveClosingReport({
-        user, reportDate, draft, ...savedReport.current,
+        reportDate, draft, ...savedReport.current,
       });
       savedReport.current = report;
       return savedAt;
@@ -92,7 +92,7 @@ export default function useClosingReport(user) {
 
     updateCurrent(() => ({ submitting: true, submitError: "" }));
     try {
-      const { submittedAt } = await submitClosingReport({ user, reportDate, ...savedReport.current });
+      const { submittedAt } = await submitClosingReport(savedReport.current);
       updateCurrent(() => ({ status: "submitted", submittedAt, submitting: false }));
     } catch (error) {
       updateCurrent(() => ({ submitting: false, submitError: error.message }));
@@ -118,14 +118,14 @@ export default function useClosingReport(user) {
     async function checkLock() {
       if (document.hidden) return;
 
-      const latest = await getClosingReport({ user, reportDate, signal }).catch(() => null);
+      const latest = await getClosingReport({ reportDate, signal }).catch(() => null);
       // Kalau PIC sudah pindah tanggal, hasilnya diabaikan supaya isian barunya tidak ikut dimuat ulang.
       if (!signal.aborted && latest && latest.status !== "submitted") retryLoad();
     }
 
     document.addEventListener("visibilitychange", checkLock, { signal });
     return () => controller.abort();
-  }, [isSubmitted, user, reportDate]);
+  }, [isSubmitted, reportDate]);
 
   // Simpan otomatis sebentar setelah PIC berhenti mengetik. Kalau gagal, tunggu ketikan berikutnya.
   const autosave = useEffectEvent(() => { saveDraft(); });

@@ -4,7 +4,6 @@ import { AlertCircle, Check, CheckCircle2, Send } from "lucide-react";
 import ReportStep from "../components/ReportStep";
 import { REPORT_STEPS } from "../../../data/reportSteps";
 import usePicReport from "../../../hooks/usePicReport";
-import { USE_MOCK } from "../../../services/closingService";
 import { formatNumber, formatRupiah, isBlank, summarizeReport } from "../../../utils/closingCalculations";
 import { formatTime } from "../../../utils/reportDate";
 import "./ReportPage.css";
@@ -56,16 +55,8 @@ function SubmittedBox({ submittedAt }) {
     <div className="kirim-success-box" role="status">
       <CheckCircle2 size={22} color="#14532d" className="shrink-0" aria-hidden="true" />
       <div>
-        <strong>
-          {USE_MOCK
-            ? "Laporan selesai diisi dan dikunci."
-            : `Laporan terkirim ke Admin Pusat jam ${formatTime(submittedAt).replace(":", ".")}.`}
-        </strong>
-        <p>
-          {USE_MOCK
-            ? "Untuk sementara laporan baru tersimpan di browser ini dan belum masuk ke Admin Pusat."
-            : "Kalau ada yang salah, minta Admin Pusat membuka laporan ini untuk diperbaiki."}
-        </p>
+        <strong>{`Laporan terkirim ke Admin Pusat jam ${formatTime(submittedAt).replace(":", ".")}.`}</strong>
+        <p>Kalau ada yang salah, minta Admin Pusat membuka laporan ini untuk diperbaiki.</p>
       </div>
     </div>
   );

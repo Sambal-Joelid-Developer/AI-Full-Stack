@@ -1,9 +1,3 @@
-import { isBlank, toNumber } from "../utils/closingCalculations";
-import { shiftDate } from "../utils/reportDate";
-
-// Selama tabel laporan belum ada di database, isian disimpan di browser (mode lokal).
-export const USE_MOCK = import.meta.env.VITE_CLOSING_USE_MOCK !== "false";
-
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api/v1")
   .replace(/\/+$/, "");
 const SECTIONS = ["orders", "stocks", "stockDeliveries", "deliveries", "expenses"];
@@ -43,40 +37,9 @@ async function request(endpoint, { method = "GET", body, signal } = {}) {
   return result.data;
 }
 
-function localKey(user, reportDate) {
-  return ["sj_laporan_harian", user.id_user ?? "-", user.id_store ?? "-", reportDate].join(":");
-}
-
-function readLocal(user, reportDate) {
-  return JSON.parse(localStorage.getItem(localKey(user, reportDate)));
-}
-
-function writeLocal(user, reportDate, changes) {
-  const report = { ...readLocal(user, reportDate), ...changes };
-  localStorage.setItem(localKey(user, reportDate), JSON.stringify(report));
-}
-
-// Stok akhir Closing kemarin, misalnya { lele: 48 }. Bahan yang belum dihitung tidak ikut.
-function getLeftovers(stocks = []) {
-  return Object.fromEntries(
-    stocks.filter(({ actual }) => !isBlank(actual)).map(({ id, actual }) => [id, toNumber(actual)]),
-  );
-}
-
 // draft bernilai null kalau laporan tanggal itu belum pernah disimpan.
-export async function getClosingReport({ user, reportDate, signal }) {
+export async function getClosingReport({ reportDate, signal }) {
   signal?.throwIfAborted();
-
-  if (USE_MOCK) {
-    const report = readLocal(user, reportDate);
-    return {
-      draft: report && validateClosingData(report.draft),
-      status: report?.status,
-      savedAt: report?.savedAt,
-      submittedAt: report?.submittedAt,
-      yesterdayStocks: getLeftovers(readLocal(user, shiftDate(reportDate, -1))?.draft.stocks),
-    };
-  }
 
   const data = await request(`/reports/closing?date=${encodeURIComponent(reportDate)}`, { signal });
   return {
@@ -92,13 +55,7 @@ export async function getClosingReport({ user, reportDate, signal }) {
   };
 }
 
-export async function saveClosingReport({ user, reportDate, idReport, version, draft }) {
-  if (USE_MOCK) {
-    const savedAt = new Date().toISOString();
-    writeLocal(user, reportDate, { draft, savedAt });
-    return { savedAt };
-  }
-
+export async function saveClosingReport({ reportDate, idReport, version, draft }) {
   const data = idReport
     ? await request(`/reports/${encodeURIComponent(idReport)}/closing`, {
       method: "PATCH",
@@ -113,13 +70,7 @@ export async function saveClosingReport({ user, reportDate, idReport, version, d
 }
 
 // Kelengkapan dan total dihitung ulang di backend, jadi isi laporannya tidak dikirim lagi.
-export async function submitClosingReport({ user, reportDate, idReport, version }) {
-  if (USE_MOCK) {
-    const submittedAt = new Date().toISOString();
-    writeLocal(user, reportDate, { status: "submitted", submittedAt });
-    return { submittedAt };
-  }
-
+export async function submitClosingReport({ idReport, version }) {
   const data = await request(`/reports/${encodeURIComponent(idReport)}/submit`, {
     method: "POST",
     body: { versi: version },

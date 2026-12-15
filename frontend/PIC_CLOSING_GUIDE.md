@@ -38,25 +38,15 @@ Folder di `src/features` hanya berisi `components` dan `pages`. Data, hook, serv
 | [useClosingReport.js](src/hooks/useClosingReport.js) | Memuat, menyimpan otomatis, mengirim, dan mengganti tanggal laporan. |
 | [usePicReport.js](src/hooks/usePicReport.js) | Dipakai halaman dan komponen untuk membaca laporan dari `PicLayout`. |
 | [ReportStep.jsx](src/features/pic/components/ReportStep.jsx), [StepFooter.jsx](src/features/pic/components/StepFooter.jsx), [ReportNotices.jsx](src/features/pic/components/ReportNotices.jsx) | Kerangka tiap langkah: judul, keadaan memuat dan gagal, pemberitahuan, tombol lanjut. |
-| [closingService.js](src/services/closingService.js) | Memilih mode lokal atau database. |
+| [closingService.js](src/services/closingService.js) | Semua panggilan API laporan PIC. |
 | [closingData.js](src/data/closingData.js), [reportSteps.js](src/data/reportSteps.js) | Bentuk laporan kosong, pilihan di form, dan daftar langkah. |
 | [closingCalculations.js](src/utils/closingCalculations.js), [reportDate.js](src/utils/reportDate.js) | Rumus stok dan total, serta tanggal operasional. |
 
-## Mode lokal dan mode database
+## Penyimpanan
 
-Selama tabel laporan belum dibuat di Neon, aplikasi berjalan di **mode lokal**. Isian PIC disimpan di `localStorage` browser itu saja, dengan key `sj_laporan_harian:<id user>:<id cabang>:<YYYY-MM-DD>`, dan Daftar Laporan Admin memakai data contoh.
+Semua laporan disimpan di tabel `daily_reports` di Neon lewat backend, jadi backend harus menyala saat mengerjakan halaman PIC dan Daftar Laporan Admin. `VITE_API_URL` di `frontend/.env.local` hanya perlu diisi kalau backend lokal tidak berjalan di port 9000.
 
-Cara pindah ke **mode database**:
-
-1. Jalankan [008_daily_reports.sql](../backend/migrations/008_daily_reports.sql) di Neon SQL Editor. Isinya hanya menambah tabel `daily_reports`.
-2. Isi `frontend/.env.local`, lalu jalankan ulang `npm run dev`. Di Vercel, isi lewat Environment Variables lalu deploy ulang.
-
-```dotenv
-VITE_CLOSING_USE_MOCK=false
-VITE_ADMIN_REPORTS_USE_MOCK=false
-```
-
-Nyalakan keduanya bersamaan. Kalau cuma yang pertama, laporan PIC masuk ke database tapi Admin masih melihat data contoh. `VITE_API_URL` hanya perlu diisi kalau backend lokal tidak berjalan di port 9000.
+Skemanya ada di [008_daily_reports.sql](../backend/migrations/008_daily_reports.sql). Berkas itu sudah dijalankan di Neon pada 15 Desember 2026, jadi hanya perlu dijalankan lagi kalau memakai database baru.
 
 ## Kontrak API
 
@@ -101,4 +91,4 @@ npm run lint
 npm run build
 ```
 
-[pic-flow.test.jsx](tests/pic-flow.test.jsx) menjalankan alur PIC di mode lokal, [pic-api.test.jsx](tests/pic-api.test.jsx) dan [admin-reports.test.jsx](tests/admin-reports.test.jsx) di mode database. Aturan servernya dites lewat `npm test` di folder `backend`.
+[pic-flow.test.jsx](tests/pic-flow.test.jsx) menjalankan alur PIC dari awal sampai terkirim, [pic-api.test.jsx](tests/pic-api.test.jsx) menguji simpanan, koneksi putus, dan bentrok antar-HP, dan [admin-reports.test.jsx](tests/admin-reports.test.jsx) menguji halaman Admin. Ketiganya memakai server tiruan. Aturan server aslinya dites lewat `npm test` di folder `backend`.

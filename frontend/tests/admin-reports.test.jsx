@@ -1,12 +1,8 @@
 import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider } from "react-router-dom";
 import { beforeEach, expect, test, vi } from "vitest";
+import router from "../src/routes/Router";
 import { loginAs } from "./helpers/session";
-
-// Mode database. Harus diatur sebelum halaman di-import.
-vi.stubEnv("VITE_ADMIN_REPORTS_USE_MOCK", "false");
-vi.stubEnv("VITE_API_URL", "/api/v1");
-const { default: router } = await import("../src/routes/Router");
 
 const CERVINO = {
   id: "id-cervino", date: "2026-12-15", branchId: "cabang-cervino", branchName: "Cervino", picName: "Sari",
@@ -58,6 +54,7 @@ test("daftar laporan memakai data dari server", async () => {
   expect(within(baris("Cervino")).getByText("Rp 3.195.000")).toBeTruthy();
   expect(within(baris("PSPT")).getByText("Belum mulai")).toBeTruthy();
   expect(screen.queryByText("Data contoh")).toBeNull();
+  expect(screen.queryByText(/6 cabang/)).toBeNull();
 });
 
 test("laporan yang belum mulai tidak punya isi untuk dibuka", async () => {

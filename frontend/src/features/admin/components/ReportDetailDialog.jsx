@@ -1,7 +1,6 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
 import { useAdminReport } from "../../../hooks/useAdminReports";
-import { USE_ADMIN_REPORTS_MOCK } from "../../../services/adminReportsService";
 import {
   formatReportAmount,
   formatReportDate,
@@ -38,7 +37,6 @@ function ReportSummary({ report }) {
 export default function ReportDetailDialog({ reportId, onClose, onChange }) {
   const dialogRef = useRef(null);
   const { data: report, loading, error, retry, updateData } = useAdminReport(reportId);
-  const canRevise = report?.status === "submitted" && !USE_ADMIN_REPORTS_MOCK;
 
   useEffect(() => {
     const dialog = dialogRef.current;
@@ -73,7 +71,7 @@ export default function ReportDetailDialog({ reportId, onClose, onChange }) {
               </div>
             )}
           </div>
-          {canRevise && <RevisionForm reportId={reportId} onSent={handleRevised} />}
+          {report.status === "submitted" && <RevisionForm reportId={reportId} onSent={handleRevised} />}
         </>
       )}
     </dialog>

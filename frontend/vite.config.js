@@ -15,5 +15,7 @@ export default defineConfig({
   test: {
     environment: 'jsdom',
     setupFiles: './tests/setup.jsx',
+    // Supaya tes tidak ikut memakai alamat API di .env.local.
+    env: { VITE_API_URL: '/api/v1' },
   },
 })

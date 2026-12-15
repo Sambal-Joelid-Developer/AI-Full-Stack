@@ -5,7 +5,6 @@ import ReportDetailDialog from "../components/ReportDetailDialog";
 import ReportFeedback from "../components/ReportFeedback";
 import { ReportFilters, ReportStatusFilters } from "../components/ReportFilters";
 import { useAdminReports } from "../../../hooks/useAdminReports";
-import { USE_ADMIN_REPORTS_MOCK } from "../../../services/adminReportsService";
 
 function getAdminName() {
   const user = JSON.parse(localStorage.getItem("sj_user"));
@@ -31,9 +30,6 @@ export default function AdminReportsPage() {
           <h1 className="font-heading text-[clamp(1.5rem,3vw,2.75rem)] font-extrabold leading-tight">Daftar Laporan</h1>
           <p className="mt-2 text-white/90">Semua laporan harian yang dikirim PIC dari tiap cabang.</p>
         </div>
-        {USE_ADMIN_REPORTS_MOCK && (
-          <span className="rounded-md bg-amber-50 px-3 py-2 text-[0.9em] font-semibold text-amber-900">Data contoh</span>
-        )}
       </header>
 
       <ReportFilters filters={filters} branches={branches} invalidRange={invalidRange} onChange={changeFilter} onReset={resetFilters} />

@@ -1,7 +1,4 @@
-import { mockAdminReports } from "../data/mockAdminReports";
 import { REPORT_STATUSES } from "../data/reportStatuses";
-
-export const USE_ADMIN_REPORTS_MOCK = import.meta.env.VITE_ADMIN_REPORTS_USE_MOCK !== "false";
 
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api/v1")
   .replace(/\/+$/, "");
@@ -57,7 +54,6 @@ const reportPath = (id) => `${REPORTS_PATH}/${encodeURIComponent(id)}`;
 
 export async function getAdminReports({ signal } = {}) {
   signal?.throwIfAborted();
-  if (USE_ADMIN_REPORTS_MOCK) return mockAdminReports;
 
   const data = await request(REPORTS_PATH, { signal });
   const validBranches = Array.isArray(data?.branches) && data.branches.every(
@@ -74,11 +70,7 @@ export async function getAdminReports({ signal } = {}) {
 export async function getAdminReport({ id, signal }) {
   signal?.throwIfAborted();
 
-  const report = USE_ADMIN_REPORTS_MOCK
-    ? mockAdminReports.reports.find((item) => item.id === id)
-    : await request(reportPath(id), { signal });
-
-  return report == null ? null : checkReport(report);
+  return checkReport(await request(reportPath(id), { signal }));
 }
 
 // Kunci laporannya dibuka lagi, dan catatannya tampil di halaman PIC.

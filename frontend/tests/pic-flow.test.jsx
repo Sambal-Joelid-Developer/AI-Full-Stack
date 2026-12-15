@@ -2,6 +2,7 @@ import { act, fireEvent, render, screen, within } from "@testing-library/react";
 import { RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import router from "../src/routes/Router";
+import { pasangServer } from "./helpers/server";
 import { loginAs } from "./helpers/session";
 
 const isi = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -45,7 +46,7 @@ async function kirimLaporan() {
   await judul("Kirim Laporan Harian");
   fireEvent.click(screen.getByRole("checkbox"));
   klik(/Kirim Laporan ke Admin Pusat/);
-  await screen.findByText(/Laporan selesai diisi/);
+  await screen.findByText(/Laporan terkirim ke Admin Pusat/);
 }
 
 afterEach(() => vi.useRealTimers());
@@ -53,6 +54,7 @@ afterEach(() => vi.useRealTimers());
 beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"], now: new Date("2026-12-15T10:00:00+07:00") });
   masuk();
+  pasangServer();
 });
 
 test("laporan bisa diisi dari Buka Toko sampai terkirim", async () => {
@@ -83,7 +85,7 @@ test("laporan bisa diisi dari Buka Toko sampai terkirim", async () => {
   expect(screen.getByText(/^Rp\s150\.000$/)).toBeTruthy();
   fireEvent.click(screen.getByRole("checkbox"));
   klik(/Kirim Laporan ke Admin Pusat/);
-  await screen.findByText(/Laporan selesai diisi/);
+  await screen.findByText(/Laporan terkirim ke Admin Pusat/);
 
   await act(() => router.navigate("/pic/closing"));
   await judul("Closing");
