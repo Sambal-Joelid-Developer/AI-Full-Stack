@@ -1,6 +1,6 @@
 import { useMemo, useState } from "react";
 import { useNavigate } from "react-router-dom";
-import axios from "axios";
+// import axios from "axios";
 import {
   AlertCircle,
   Check,
@@ -23,10 +23,38 @@ import "./OpeningPage.css";
 // - `Sisa kemarin` diambil otomatis dari `stok_akhir` Closing hari sebelumnya (`GET /api/v1/reports/yesterday-closing?id_store=...`)
 // - Daftar bahan baku diambil dari tabel `materials` (`GET /api/v1/reports/materials`)
 const DEFAULT_OPENING_STOCKS = [
-  { id: "lele", name: "Lele", unit: "ekor", yesterdayRemainder: 38, opening: 40, note: "" },
-  { id: "ayam", name: "Ayam", unit: "potong", yesterdayRemainder: 30, opening: 30, note: "" },
-  { id: "bandeng", name: "Bandeng", unit: "ekor", yesterdayRemainder: 15, opening: 15, note: "" },
-  { id: "beras", name: "Beras", unit: "kg", yesterdayRemainder: 10, opening: 10, note: "" },
+  {
+    id: "lele",
+    name: "Lele",
+    unit: "ekor",
+    yesterdayRemainder: 38,
+    opening: 40,
+    note: "",
+  },
+  {
+    id: "ayam",
+    name: "Ayam",
+    unit: "potong",
+    yesterdayRemainder: 30,
+    opening: 30,
+    note: "",
+  },
+  {
+    id: "bandeng",
+    name: "Bandeng",
+    unit: "ekor",
+    yesterdayRemainder: 15,
+    opening: 15,
+    note: "",
+  },
+  {
+    id: "beras",
+    name: "Beras",
+    unit: "kg",
+    yesterdayRemainder: 10,
+    opening: 10,
+    note: "",
+  },
 ];
 
 const getCurrentTimeHHMM = () => {
@@ -50,7 +78,8 @@ const createApiClient = () => {
 
 export default function BukaTokoPage() {
   const navigate = useNavigate();
-  const [{ user, reportDate, dateLabel, draftKey }] = useState(getClosingContext);
+  const [{ user, reportDate, dateLabel, draftKey }] =
+    useState(getClosingContext);
   const {
     draft,
     loading,
@@ -100,15 +129,15 @@ export default function BukaTokoPage() {
   const hasStockDiscrepancy = useMemo(
     () =>
       openingStocks.some(
-        (item) => Number(item.opening) !== Number(item.yesterdayRemainder)
+        (item) => Number(item.opening) !== Number(item.yesterdayRemainder),
       ),
-    [openingStocks]
+    [openingStocks],
   );
 
   const syncOpeningStocksToDraft = (updatedList) => {
     const mappedStocks = updatedList.map((item) => {
       const existing = (draft?.stocks || []).find(
-        (s) => (s.id || (s.name || "").toLowerCase()) === item.id
+        (s) => (s.id || (s.name || "").toLowerCase()) === item.id,
       );
       return {
         ...existing,
@@ -135,7 +164,7 @@ export default function BukaTokoPage() {
   const handleStockFieldChange = (id, field, value) => {
     setActionFeedback(null);
     const updated = openingStocks.map((item) =>
-      item.id === id ? { ...item, [field]: value } : item
+      item.id === id ? { ...item, [field]: value } : item,
     );
     syncOpeningStocksToDraft(updated);
   };
@@ -146,11 +175,17 @@ export default function BukaTokoPage() {
     const qty = Number(customMaterial.opening);
 
     if (!trimmedName) {
-      setActionFeedback({ type: "error", text: "Nama bahan tambahan wajib diisi." });
+      setActionFeedback({
+        type: "error",
+        text: "Nama bahan tambahan wajib diisi.",
+      });
       return;
     }
     if (Number.isNaN(qty) || qty < 0) {
-      setActionFeedback({ type: "error", text: "Stok awal tidak boleh negatif." });
+      setActionFeedback({
+        type: "error",
+        text: "Stok awal tidak boleh negatif.",
+      });
       return;
     }
 
@@ -256,7 +291,8 @@ export default function BukaTokoPage() {
           <span className="pic-hero-banner__step">Langkah 1 dari 4</span>
           <h1 className="pic-hero-banner__title">Buka Toko</h1>
           <p className="pic-hero-banner__subtitle">
-            Catat stok awal sebelum toko buka. Hitung stok fisik di freezer dan gudang.
+            Catat stok awal sebelum toko buka. Hitung stok fisik di freezer dan
+            gudang.
           </p>
         </div>
 
@@ -274,7 +310,9 @@ export default function BukaTokoPage() {
       {loading && (
         <section className="pic-card" role="status">
           <h2 className="pic-section-title">Memuat data Buka Toko...</h2>
-          <p className="pic-description">Mengambil data sisa stok Closing kemarin.</p>
+          <p className="pic-description">
+            Mengambil data sisa stok Closing kemarin.
+          </p>
         </section>
       )}
 
@@ -283,7 +321,11 @@ export default function BukaTokoPage() {
           <AlertCircle size={24} color="#dc2626" />
           <h2 className="pic-section-title">Gagal memuat data Buka Toko</h2>
           <p className="pic-description">{loadError}</p>
-          <button type="button" className="pic-button pic-button-outline" onClick={retryLoad}>
+          <button
+            type="button"
+            className="pic-button pic-button-outline"
+            onClick={retryLoad}
+          >
             Coba lagi
           </button>
         </section>
@@ -353,7 +395,8 @@ export default function BukaTokoPage() {
           <section className="pic-card">
             <div className="buka-table-header-note">
               <span>
-                Kolom “Sisa kemarin” diambil dari Closing kemarin, untuk dibandingkan
+                Kolom “Sisa kemarin” diambil dari Closing kemarin, untuk
+                dibandingkan
               </span>
             </div>
 
@@ -380,7 +423,9 @@ export default function BukaTokoPage() {
                             <button
                               type="button"
                               className="buka-remove-custom"
-                              onClick={() => handleRemoveCustomMaterial(item.id)}
+                              onClick={() =>
+                                handleRemoveCustomMaterial(item.id)
+                              }
                               title="Hapus bahan tambahan"
                             >
                               <Trash2 size={14} />
@@ -401,7 +446,11 @@ export default function BukaTokoPage() {
                               aria-label={`Stok awal ${item.name}`}
                               value={item.opening}
                               onChange={(e) =>
-                                handleStockFieldChange(item.id, "opening", e.target.value)
+                                handleStockFieldChange(
+                                  item.id,
+                                  "opening",
+                                  e.target.value,
+                                )
                               }
                               className={`buka-qty-input${isDiff ? " is-changed" : ""}`}
                             />
@@ -418,7 +467,11 @@ export default function BukaTokoPage() {
                             }
                             value={item.note}
                             onChange={(e) =>
-                              handleStockFieldChange(item.id, "note", e.target.value)
+                              handleStockFieldChange(
+                                item.id,
+                                "note",
+                                e.target.value,
+                              )
                             }
                             className="buka-note-input"
                           />
@@ -442,13 +495,19 @@ export default function BukaTokoPage() {
                   Tambah bahan lain
                 </button>
               ) : (
-                <form className="buka-custom-form" onSubmit={handleAddCustomMaterial}>
+                <form
+                  className="buka-custom-form"
+                  onSubmit={handleAddCustomMaterial}
+                >
                   <input
                     type="text"
                     placeholder="Nama bahan (mis. Sambal Ijo)"
                     value={customMaterial.name}
                     onChange={(e) =>
-                      setCustomMaterial({ ...customMaterial, name: e.target.value })
+                      setCustomMaterial({
+                        ...customMaterial,
+                        name: e.target.value,
+                      })
                     }
                     className="kiriman-input"
                   />
@@ -459,7 +518,10 @@ export default function BukaTokoPage() {
                     placeholder="Stok awal"
                     value={customMaterial.opening}
                     onChange={(e) =>
-                      setCustomMaterial({ ...customMaterial, opening: e.target.value })
+                      setCustomMaterial({
+                        ...customMaterial,
+                        opening: e.target.value,
+                      })
                     }
                     className="kiriman-input"
                   />
@@ -468,7 +530,10 @@ export default function BukaTokoPage() {
                     placeholder="Satuan (ekor/kg/porsi)"
                     value={customMaterial.unit}
                     onChange={(e) =>
-                      setCustomMaterial({ ...customMaterial, unit: e.target.value })
+                      setCustomMaterial({
+                        ...customMaterial,
+                        unit: e.target.value,
+                      })
                     }
                     className="kiriman-input"
                   />
