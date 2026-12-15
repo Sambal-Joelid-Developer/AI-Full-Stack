@@ -105,6 +105,28 @@ export default function useClosingReport(user) {
     return saved;
   }
 
+  const retryLoad = () => setAttempt((previous) => previous + 1);
+
+  // Admin bisa membuka kunci laporan kapan saja, jadi dicek lagi tiap PIC kembali ke halaman ini.
+  const isSubmitted = current?.status === "submitted";
+  useEffect(() => {
+    if (!isSubmitted) return undefined;
+
+    const controller = new AbortController();
+    const { signal } = controller;
+
+    async function checkLock() {
+      if (document.hidden) return;
+
+      const latest = await getClosingReport({ user, reportDate, signal }).catch(() => null);
+      // Kalau PIC sudah pindah tanggal, hasilnya diabaikan supaya isian barunya tidak ikut dimuat ulang.
+      if (!signal.aborted && latest && latest.status !== "submitted") retryLoad();
+    }
+
+    document.addEventListener("visibilitychange", checkLock, { signal });
+    return () => controller.abort();
+  }, [isSubmitted, user, reportDate]);
+
   // Simpan otomatis sebentar setelah PIC berhenti mengetik. Kalau gagal, tunggu ketikan berikutnya.
   const autosave = useEffectEvent(() => { saveDraft(); });
   const canAutosave = isDirty && !current?.saving && !current?.saveError;
@@ -132,7 +154,7 @@ export default function useClosingReport(user) {
     reportDate,
     draft,
     loading: current === null,
-    retryLoad: () => setAttempt((previous) => previous + 1),
+    retryLoad,
     isDirty,
     locked,
     stepProblems: draft && getStepProblems(draft, current.yesterdayStocks),

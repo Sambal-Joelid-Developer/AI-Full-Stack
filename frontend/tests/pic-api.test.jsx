@@ -14,16 +14,18 @@ const HARI_INI = getOperationalDate();
 const KEMARIN = shiftDate(HARI_INI, -1);
 const JAM_SIMPAN = "2026-12-15T03:20:00.000Z";
 
+const tunggu = (ms) => new Promise((selesai) => { setTimeout(selesai, ms); });
+
 // Tiruan kecil API laporan. Aturan aslinya dites di backend/tests/reports.test.js.
 function pasangServer(laporan = {}) {
-  const server = { laporan, perlu_revisi: [], catatan: [], jawaban: null };
+  const server = { laporan, perlu_revisi: [], catatan: [], jawaban: null, jeda: {} };
   const balas = (status, data, message) => ({ ok: status < 400, status, json: async () => ({ data, message }) });
 
   vi.stubGlobal("fetch", async (url, { method, body, signal }) => {
     const isi = body && JSON.parse(body);
     const tanggal = new URL(url, "http://tes").searchParams.get("date");
     if (method !== "GET") server.catatan.push({ method, path: url.replace("/api/v1", ""), ...isi });
-    await new Promise((selesai) => { setTimeout(selesai, 5); });
+    await tunggu(server.jeda[tanggal] ?? 5);
     signal?.throwIfAborted();
 
     if (server.jawaban) return server.jawaban(balas);
@@ -211,4 +213,45 @@ test("permintaan revisi dari admin terlihat dan laporannya bisa diperbaiki", asy
   klik("Buka laporannya");
   expect(await screen.findByText(/minta laporan ini diperbaiki: Nota gas belum cocok/)).toBeTruthy();
   expect(screen.getByLabelText("Stok awal Lele").matches(":disabled")).toBe(false);
+});
+
+test("kunci yang dibuka admin langsung terlihat saat PIC kembali ke halamannya", async () => {
+  const server = pasangServer(laporanTersimpan(HARI_INI, { status: "submitted", submitted_at: JAM_SIMPAN }));
+  const kembaliKeTab = () => fireEvent(document, new Event("visibilitychange"));
+  await buka("/pic/report");
+  await screen.findByText(/Laporan terkirim ke Admin Pusat/);
+
+  // Koneksi putus saat mengecek tidak menghilangkan laporan dari layar.
+  server.jawaban = () => { throw new TypeError("Failed to fetch"); };
+  kembaliKeTab();
+  await act(() => tunggu(30));
+  expect(screen.getByText(/Laporan terkirim ke Admin Pusat/)).toBeTruthy();
+
+  server.jawaban = null;
+  Object.assign(server.laporan[HARI_INI], {
+    versi: 2, status: "needs_revision", catatan_revisi: "Nota gas belum cocok",
+  });
+  kembaliKeTab();
+  expect(await screen.findByText(/minta laporan ini diperbaiki: Nota gas belum cocok/)).toBeTruthy();
+  expect(screen.getByRole("checkbox")).toBeTruthy();
+});
+
+test("pengecekan kunci yang telat tidak menghapus isian di tanggal lain", async () => {
+  const server = pasangServer({
+    ...laporanTersimpan(HARI_INI, { status: "submitted", submitted_at: JAM_SIMPAN }),
+    ...laporanTersimpan(KEMARIN),
+  });
+  await buka();
+  await screen.findByLabelText("Stok awal Lele");
+  server.laporan[HARI_INI].status = "needs_revision";
+  // Lebih lama dari jeda ganti tanggal, jadi jawabannya baru datang setelah PIC pindah.
+  server.jeda[HARI_INI] = 900;
+  fireEvent(document, new Event("visibilitychange"));
+
+  isi("Tanggal operasional", KEMARIN);
+  await waitFor(() => expect(screen.getByLabelText("Stok awal Lele").matches(":disabled")).toBe(false), { timeout: 2000 });
+  isi("Stok awal Lele", "77");
+  await act(() => tunggu(400));
+  expect(screen.getByLabelText("Tanggal operasional").value).toBe(KEMARIN);
+  expect(screen.getByLabelText("Stok awal Lele").value).toBe("77");
 });
