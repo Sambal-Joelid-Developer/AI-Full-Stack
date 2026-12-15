@@ -31,3 +31,7 @@ export const createUser = async ({ nama_lengkap, email, no_whatsapp, password_ha
   );
   return result.rows[0];
 };
+
+export const updateUserPassword = async (idUser, password_hash) => {
+  await pool.query('UPDATE users SET password_hash = $2 WHERE id_user = $1', [idUser, password_hash]);
+};

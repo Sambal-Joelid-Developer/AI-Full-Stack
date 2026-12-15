@@ -26,6 +26,14 @@ export const registerSchema = Joi.object({
   }),
 }).options({ stripUnknown: true });
 
+// Dipakai script admin:create. Nomor WhatsApp admin boleh dikosongkan.
+export const adminAccountSchema = registerSchema.keys({
+  no_whatsapp: registerSchema.extract('no_whatsapp').allow(''),
+  confirm_password: registerSchema.extract('confirm_password').messages({
+    'any.only': 'Kedua kata sandi belum sama.',
+  }),
+});
+
 export const loginSchema = Joi.object({
   email: Joi.string().trim().email().required().messages({
     'string.empty': 'Email wajib diisi.',

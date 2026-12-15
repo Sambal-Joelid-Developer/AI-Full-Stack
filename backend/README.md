@@ -84,6 +84,34 @@ Endpoint yang butuh login (misalnya `GET /auth/me`) dicoba lewat tombol **Author
 
 ---
 
+## Akun dan Peran
+
+| Peran | Cara membuat akun |
+| --- | --- |
+| Customer | Daftar sendiri di halaman `/register` (`POST /auth/signup`). Field `role` dan `id_store` dari body diabaikan. |
+| PIC Cabang | Dibuat Admin Pusat, tidak ada pendaftaran mandiri. |
+| Admin Pusat | Dibuat developer lewat terminal, tidak ada endpoint-nya. |
+
+Membuat akun admin (jalankan di folder `backend`, database mengikuti `DATABASE_URL` di `.env`):
+
+```bash
+npm run admin:create
+```
+
+Kalau emailnya sudah terdaftar sebagai admin, perintah yang sama dipakai untuk mengganti kata sandinya.
+
+---
+
+## Menjalankan Tes
+
+```bash
+npm test
+```
+
+Tes memakai Postgres sementara di memori (PGlite) dengan skema dari folder `migrations`, jadi tidak menyentuh database Neon.
+
+---
+
 ## Penambahan Fitur Baru
 Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard Admin, atau Pemesanan Customer), ikuti alur layer berikut:
 
