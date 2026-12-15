@@ -48,10 +48,8 @@ const swaggerDocument = {
       },
       RegisterRequest: {
         type: 'object',
-        required: ['role', 'nama_lengkap', 'email', 'no_whatsapp', 'password', 'confirm_password'],
-        additionalProperties: false,
+        required: ['nama_lengkap', 'email', 'no_whatsapp', 'password', 'confirm_password'],
         properties: {
-          role: { $ref: '#/components/schemas/Role' },
           nama_lengkap: { type: 'string', minLength: 3, maxLength: 120, example: 'Budi Santoso' },
           email: { type: 'string', format: 'email', example: 'budi@example.com' },
           no_whatsapp: {
@@ -59,11 +57,6 @@ const swaggerDocument = {
             pattern: '^08[0-9]{8,12}$',
             description: 'Diawali 08, total 10-14 digit.',
             example: '081234567890',
-          },
-          id_store: {
-            type: 'string',
-            description: 'Wajib jika role pic_cabang dan harus terdaftar di GET /stores. Untuk role lain nilai ini dibuang.',
-            example: 'cabang-tebet',
           },
           password: { type: 'string', format: 'password', minLength: 8, example: 'rahasia123' },
           confirm_password: {
@@ -111,8 +104,8 @@ const swaggerDocument = {
           nama_cabang: { type: 'string', nullable: true, example: 'Cabang Tebet (PSPT)' },
           redirect_url: {
             type: 'string',
-            enum: ['/menu', '/pic/laporan', '/admin/dashboard'],
-            example: '/pic/laporan',
+            enum: ['/', '/pic/dashboard', '/admin/dashboard'],
+            example: '/pic/dashboard',
           },
         },
       },

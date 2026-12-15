@@ -16,37 +16,20 @@ const signupOperation = (operationId, summary) => ({
   summary,
   operationId,
   description:
-    'Membuat akun baru. Email disimpan dalam huruf kecil dan password di-hash dengan bcrypt. '
-    + 'Field di luar skema akan ditolak dengan status 400.',
+    'Membuat akun customer. Email disimpan dalam huruf kecil dan password di-hash dengan bcrypt. '
+    + 'Field di luar skema, termasuk role dan id_store, diabaikan. '
+    + 'Akun PIC dibuat Admin Pusat dan akun Admin dibuat lewat npm run admin:create.',
   requestBody: {
     required: true,
     ...jsonBody(
       { $ref: '#/components/schemas/RegisterRequest' },
       {
-        examples: {
-          picCabang: {
-            summary: 'Daftar sebagai PIC Cabang',
-            value: {
-              role: 'pic_cabang',
-              nama_lengkap: 'Budi Santoso',
-              email: 'budi@example.com',
-              no_whatsapp: '081234567890',
-              id_store: 'cabang-tebet',
-              password: 'rahasia123',
-              confirm_password: 'rahasia123',
-            },
-          },
-          customer: {
-            summary: 'Daftar sebagai Customer',
-            value: {
-              role: 'customer',
-              nama_lengkap: 'Sinta Lestari',
-              email: 'sinta@example.com',
-              no_whatsapp: '085712345678',
-              password: 'rahasia123',
-              confirm_password: 'rahasia123',
-            },
-          },
+        example: {
+          nama_lengkap: 'Sinta Lestari',
+          email: 'sinta@example.com',
+          no_whatsapp: '085712345678',
+          password: 'rahasia123',
+          confirm_password: 'rahasia123',
         },
       },
     ),
@@ -80,10 +63,10 @@ const signupOperation = (operationId, summary) => ({
 
 const authDocs = {
   '/auth/signup': {
-    post: signupOperation('signup', 'Daftar akun baru'),
+    post: signupOperation('signup', 'Daftar akun customer'),
   },
   '/auth/register': {
-    post: signupOperation('register', 'Daftar akun baru (alias /auth/signup)'),
+    post: signupOperation('register', 'Daftar akun customer (alias /auth/signup)'),
   },
   '/auth/login': {
     post: {
