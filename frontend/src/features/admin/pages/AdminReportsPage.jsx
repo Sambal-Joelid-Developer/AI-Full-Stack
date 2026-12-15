@@ -1,5 +1,4 @@
 import { useState } from "react";
-import ProtectedRoute from "../../../components/ProtectedRoute";
 import AdminLayout from "../components/AdminLayout";
 import { AdminReportTable, ReportPagination } from "../components/AdminReportTable";
 import ReportDetailDialog from "../components/ReportDetailDialog";
@@ -15,7 +14,7 @@ function getAdminName() {
   return name || "Admin Pusat";
 }
 
-function AdminReports() {
+export default function AdminReportsPage() {
   const [reportId, setReportId] = useState(null);
   const [adminName] = useState(getAdminName);
   const {
@@ -52,13 +51,5 @@ function AdminReports() {
 
       {reportId && <ReportDetailDialog key={reportId} reportId={reportId} onClose={() => setReportId(null)} />}
     </AdminLayout>
-  );
-}
-
-export default function AdminReportsPage() {
-  return (
-    <ProtectedRoute allowedRoles={["admin_pusat"]}>
-      <AdminReports />
-    </ProtectedRoute>
   );
 }

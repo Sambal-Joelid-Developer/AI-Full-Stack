@@ -12,4 +12,8 @@ export default defineConfig({
       '/api': 'http://localhost:9000',
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './tests/setup.jsx',
+  },
 })

@@ -1,4 +1,4 @@
-import { createBrowserRouter, Link, Navigate } from "react-router-dom";
+import { createBrowserRouter, Link, Navigate, Outlet } from "react-router-dom";
 import LandingPage from "../features/landing_page/pages/LandingPage";
 import LoginPage from "../features/login_and_register/pages/LoginPage";
 import RegisterPage from "../features/login_and_register/pages/RegisterPage";
@@ -27,67 +27,46 @@ const router = createBrowserRouter([
     path: "/register",
     element: <RegisterPage />,
   },
+  // Penjagaan login dipasang di induknya, jadi semua halaman di bawah /pic dan /admin otomatis terlindungi.
   {
     path: "/pic",
-    element: <Navigate to="/pic/dashboard" replace />,
-  },
-  {
-    path: "/pic/dashboard",
     element: (
       <ProtectedRoute allowedRoles={["pic_cabang"]}>
-        <OpeningPage />
+        <Outlet />
       </ProtectedRoute>
     ),
+    children: [
+      { index: true, element: <Navigate to="/pic/dashboard" replace /> },
+      { path: "dashboard", element: <OpeningPage /> },
+      { path: "kiriman", element: <KirimanPage /> },
+      { path: "closing", element: <ClosingPage /> },
+      { path: "report", element: <ReportPage /> },
+    ],
   },
   {
-    path: "/pic/kiriman",
-    element: (
-      <ProtectedRoute allowedRoles={["pic_cabang"]}>
-        <KirimanPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/pic/closing",
-    element: <ClosingPage />,
-  },
-  {
-    path: "/pic/report",
-    element: <ReportPage />,
-  },
-  {
-    path: "/admin/dashboard",
+    path: "/admin",
     element: (
       <ProtectedRoute allowedRoles={["admin_pusat"]}>
-        <main className="min-h-dvh bg-grey-nasi p-6 text-arang">
-          <h1 className="font-heading text-2xl font-extrabold">Dashboard Admin Pusat</h1>
-          <nav aria-label="Halaman Admin Pusat" className="mt-4 flex flex-wrap gap-4">
-            <Link className="font-semibold text-green-joelid underline" to="/admin/reports">Daftar Laporan</Link>
-            <Link className="font-semibold text-green-joelid underline" to="/admin/forecast">Prediksi &amp; Rekomendasi</Link>
-          </nav>
-        </main>
+        <Outlet />
       </ProtectedRoute>
     ),
-  },
-  {
-    path: "/admin/reports",
-    element: <AdminReportsPage />,
-  },
-  {
-    path: "/admin/forecast",
-    element: (
-      <ProtectedRoute allowedRoles={["admin_pusat"]}>
-        <AdminForecastPage />
-      </ProtectedRoute>
-    ),
-  },
-  {
-    path: "/menu",
-    element: (
-      <ProtectedRoute allowedRoles={["customer"]}>
-        <div>Halaman Pemesanan Customer</div>
-      </ProtectedRoute>
-    ),
+    children: [
+      { index: true, element: <Navigate to="/admin/dashboard" replace /> },
+      {
+        path: "dashboard",
+        element: (
+          <main className="min-h-dvh bg-grey-nasi p-6 text-arang">
+            <h1 className="font-heading text-2xl font-extrabold">Dashboard Admin Pusat</h1>
+            <nav aria-label="Halaman Admin Pusat" className="mt-4 flex flex-wrap gap-4">
+              <Link className="font-semibold text-green-joelid underline" to="/admin/reports">Daftar Laporan</Link>
+              <Link className="font-semibold text-green-joelid underline" to="/admin/forecast">Prediksi &amp; Rekomendasi</Link>
+            </nav>
+          </main>
+        ),
+      },
+      { path: "reports", element: <AdminReportsPage /> },
+      { path: "forecast", element: <AdminForecastPage /> },
+    ],
   },
   {
     path: "*",
