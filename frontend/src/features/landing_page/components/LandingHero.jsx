@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { clearSession, DASHBOARD_BY_ROLE, getSession } from "../../../utils/session";
 import { ArrowRightIcon, BrandMark, PinIcon } from "./index";
 import HeroChili3D from "./HeroChili3D";
 
@@ -10,6 +11,24 @@ const NAV_LINKS = [
   { href: "#tentang", label: "Tentang" },
   { href: "#faq", label: "FAQ" },
 ];
+
+function AccountButton() {
+  const [role, setRole] = useState(() => getSession()?.user.role);
+
+  if (DASHBOARD_BY_ROLE[role]) {
+    return <Link className="button button--nav" to={DASHBOARD_BY_ROLE[role]}>Dashboard</Link>;
+  }
+
+  if (role) {
+    const logout = () => {
+      clearSession();
+      setRole(undefined);
+    };
+    return <button className="button button--nav" type="button" onClick={logout}>Keluar</button>;
+  }
+
+  return <Link className="button button--nav" to="/login">Login</Link>;
+}
 
 export default function LandingHero({ branchCount }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
@@ -37,7 +56,7 @@ export default function LandingHero({ branchCount }) {
               <a key={href} href={href} onClick={() => setMobileNavOpen(false)}>{label}</a>
             ))}
           </div>
-          <Link className="button button--nav" to="/login">Login</Link>
+          <AccountButton />
         </nav>
 
         <div className="hero-content">

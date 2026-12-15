@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ClipboardList, BarChart3, Sparkles, AlertCircle } from 'lucide-react';
 import { loginUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
+import { saveSession } from '../../../utils/session';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -24,12 +25,8 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const res = await loginUser(form);
-      const { access_token, role, id_store, nama_lengkap, redirect_url } = res.data;
-
-      localStorage.setItem('sj_token', access_token);
-      localStorage.setItem('sj_user', JSON.stringify({ role, id_store, nama_lengkap }));
-
-      navigate(redirect_url);
+      saveSession(res.data);
+      navigate(res.data.redirect_url);
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -74,7 +71,7 @@ export default function LoginPage() {
               <BarChart3 className="w-5 h-5" />
             </span>
             <p className="text-sm leading-relaxed text-white/95 pt-1.5">
-              <strong className="text-yellow-joelid">Admin Pusat:</strong> Pantau seluruh 6 cabang, lihat rekap, dan ekspor laporan ke Excel.
+              <strong className="text-yellow-joelid">Admin Pusat:</strong> Pantau semua cabang, lihat rekap, dan ekspor laporan ke Excel.
             </p>
           </div>
 
