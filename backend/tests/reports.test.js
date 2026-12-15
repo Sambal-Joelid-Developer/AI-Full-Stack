@@ -13,8 +13,9 @@ const HARI_INI = getOperationalDate();
 const KEMARIN = shiftDate(HARI_INI, -1);
 const ID_ACAK = '7b0f1c3e-2a4d-4c8e-9f1a-5d6e7f8a9b0c';
 
-const admin = await buatAkun(pool, { role: 'admin_pusat', nama_lengkap: 'Admin Pusat' });
-const customer = await buatAkun(pool, { role: 'customer' });
+// Diberi cabang juga, supaya yang diuji benar-benar perannya.
+const admin = await buatAkun(pool, { role: 'admin_pusat', id_store: 'cabang-tebet', nama_lengkap: 'Admin Pusat' });
+const customer = await buatAkun(pool, { role: 'customer', id_store: 'cabang-tebet' });
 const picTebet = await buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-tebet', nama_lengkap: 'Sari' });
 const picCervino = await buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-cervino' });
 const picTanpaCabang = await buatAkun(pool, { role: 'pic_cabang' });
