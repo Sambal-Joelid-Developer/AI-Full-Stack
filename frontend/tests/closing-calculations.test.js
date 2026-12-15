@@ -20,6 +20,14 @@ describe("hitungan stok", () => {
     expect(stok(contohLaporan(), "beras")).toMatchObject({ used: null, expected: null, difference: null });
   });
 
+  test("jumlah desimal tidak memunculkan selisih palsu", () => {
+    const draft = contohLaporan();
+    draft.orders = [];
+    draft.stockDeliveries = [{ ...draft.stockDeliveries[0], quantity: 0.2 }];
+    Object.assign(draft.stocks[0], { initial: "0.1", actual: "0.3" });
+    expect(stok(draft, "lele")).toMatchObject({ expected: 0.3, difference: 0 });
+  });
+
   test("stok akhir yang belum diisi belum punya selisih", () => {
     const draft = contohLaporan();
     draft.stocks[0].actual = "";

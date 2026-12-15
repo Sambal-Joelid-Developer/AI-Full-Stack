@@ -29,6 +29,11 @@ export function sumBy(rows, field) {
   return rows.reduce((total, row) => total + toNumber(row[field]), 0);
 }
 
+// Tanpa ini 0,1 + 0,2 dianggap tidak sama dengan 0,3.
+function round(value) {
+  return Math.round(value * 1000) / 1000;
+}
+
 export function calculateOrderTotals(orders) {
   return Object.fromEntries(
     PRODUCTS.map(({ key }) => [key, sumBy(orders, key)]),
@@ -53,10 +58,10 @@ export function summarizeStocks({ stocks, stockDeliveries, orders }) {
     const used = sold[stock.id] ?? null;
     const expected = used === null || isBlank(stock.initial)
       ? null
-      : toNumber(stock.initial) + incoming - used;
+      : round(toNumber(stock.initial) + incoming - used);
     const difference = expected === null || isBlank(stock.actual)
       ? null
-      : toNumber(stock.actual) - expected;
+      : round(toNumber(stock.actual) - expected);
 
     return { ...stock, incoming, used, expected, difference };
   });
