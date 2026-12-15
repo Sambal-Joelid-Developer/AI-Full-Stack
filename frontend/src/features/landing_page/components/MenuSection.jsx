@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { BuddySpot, MenuDishIcon, PlusIcon, SectionHeading } from "./index";
-import useMenu from "../hooks/useMenu";
+import useMenu from "../../../hooks/useMenu";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 const rupiah = new Intl.NumberFormat("id-ID", {

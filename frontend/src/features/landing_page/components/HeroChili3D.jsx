@@ -14,7 +14,7 @@ export default function HeroChili3D() {
     let cancelled = false;
     let stopWaiting = () => {};
 
-    import("../three/chiliScene")
+    import("../../../three/chiliScene")
       .then(({ createChiliScene }) => {
         if (cancelled || !stageRef.current) return;
         // selama animasi pembuka masih jalan, cabai ditahan di dalam sambal dulu

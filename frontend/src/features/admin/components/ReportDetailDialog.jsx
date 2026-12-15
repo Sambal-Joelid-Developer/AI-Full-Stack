@@ -1,12 +1,12 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { useAdminReport } from "../hooks/useAdminReports";
-import { USE_ADMIN_REPORTS_MOCK } from "../services/adminReportsService";
+import { useAdminReport } from "../../../hooks/useAdminReports";
+import { USE_ADMIN_REPORTS_MOCK } from "../../../services/adminReportsService";
 import {
   formatReportAmount,
   formatReportDate,
   formatReportTime,
-} from "../utils/reportFormatters";
+} from "../../../utils/reportFormatters";
 import ReportFeedback from "./ReportFeedback";
 import RevisionForm from "./RevisionForm";
 import ReportStatusBadge from "./ReportStatusBadge";

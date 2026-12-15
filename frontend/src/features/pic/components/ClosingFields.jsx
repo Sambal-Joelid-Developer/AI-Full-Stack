@@ -1,4 +1,4 @@
-import usePicReport from "../hooks/usePicReport";
+import usePicReport from "../../../hooks/usePicReport";
 
 // Pembungkus isian laporan. Semua input di dalamnya ikut mati setelah laporan terkirim.
 export function ReportFields({ className = "pic-sections", children }) {

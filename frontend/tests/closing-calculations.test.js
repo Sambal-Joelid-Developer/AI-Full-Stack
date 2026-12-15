@@ -1,6 +1,6 @@
 import { describe, expect, test } from "vitest";
-import { summarizeReport, summarizeStocks } from "../src/features/pic/utils/closingCalculations";
-import { getStepProblems } from "../src/features/pic/utils/reportProgress";
+import { summarizeReport, summarizeStocks } from "../src/utils/closingCalculations";
+import { getStepProblems } from "../src/utils/reportProgress";
 import { contohLaporan } from "./helpers/report";
 
 const stok = (draft, id) => summarizeStocks(draft).find((item) => item.id === id);

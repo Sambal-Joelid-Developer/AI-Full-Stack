@@ -6,8 +6,8 @@ import LandingFooter from "../components/LandingFooter";
 import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
 import { Toast } from "../components";
 import ScrollBuddy from "../components/ScrollBuddy";
-import useLandingNotice from "../hooks/useLandingNotice";
-import useBranches from "../hooks/useBranches";
+import useLandingNotice from "../../../hooks/useLandingNotice";
+import useBranches from "../../../hooks/useBranches";
 import "./LandingPage.css";
 
 export default function LandingPage() {

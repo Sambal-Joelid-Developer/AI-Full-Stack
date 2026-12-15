@@ -1,7 +1,7 @@
 import { AlertCircle, CalendarDays, Lock } from "lucide-react";
-import usePicReport from "../hooks/usePicReport";
-import useToday from "../hooks/useToday";
-import { formatReportDate } from "../utils/reportDate";
+import usePicReport from "../../../hooks/usePicReport";
+import useToday from "../../../hooks/useToday";
+import { formatReportDate } from "../../../utils/reportDate";
 
 function Notice({ tone = "warning", icon: Icon, action, children }) {
   return (

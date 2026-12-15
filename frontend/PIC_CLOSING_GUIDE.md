@@ -25,20 +25,22 @@ Login dengan akun PIC di `/login`. Penjagaan login dipasang sekali di induk `/pi
 - Satu cabang punya satu laporan per tanggal. Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
 - Isian tersimpan sendiri satu detik setelah PIC berhenti mengetik. Pindah langkah, ganti tanggal, dan keluar menunggu simpanan selesai dulu.
 - Catatan wajib diisi kalau stok awal beda dari sisa kemarin. Alasan wajib diisi kalau stok akhir beda dari hitungan.
-- Laporan baru bisa dikirim kalau tiga langkah pertama lengkap. Aturannya ada di [reportProgress.js](src/features/pic/utils/reportProgress.js) dan dicek ulang server di [reportSummary.js](../backend/src/utils/reportSummary.js). Kalau salah satu diubah, yang satunya ikut diubah.
+- Laporan baru bisa dikirim kalau tiga langkah pertama lengkap. Aturannya ada di [reportProgress.js](src/utils/reportProgress.js) dan dicek ulang server di [reportSummary.js](../backend/src/utils/reportSummary.js). Kalau salah satu diubah, yang satunya ikut diubah.
 - Setelah dikirim, laporan terkunci. Kuncinya terbuka lagi kalau Admin menekan **Minta revisi** di detail laporan.
 
 ## Struktur kode
 
+Folder di `src/features` hanya berisi `components` dan `pages`. Data, hook, service, dan rumus ada di `src/data`, `src/hooks`, `src/services`, dan `src/utils`.
+
 | File | Tanggung jawab |
 | --- | --- |
 | [PicLayout.jsx](src/features/pic/components/PicLayout.jsx) | Induk semua halaman PIC. Memegang isi laporan, menu langkah beserta statusnya, dan tombol keluar. |
-| [useClosingReport.js](src/features/pic/hooks/useClosingReport.js) | Memuat, menyimpan otomatis, mengirim, dan mengganti tanggal laporan. |
-| [usePicReport.js](src/features/pic/hooks/usePicReport.js) | Dipakai halaman dan komponen untuk membaca laporan dari `PicLayout`. |
+| [useClosingReport.js](src/hooks/useClosingReport.js) | Memuat, menyimpan otomatis, mengirim, dan mengganti tanggal laporan. |
+| [usePicReport.js](src/hooks/usePicReport.js) | Dipakai halaman dan komponen untuk membaca laporan dari `PicLayout`. |
 | [ReportStep.jsx](src/features/pic/components/ReportStep.jsx), [StepFooter.jsx](src/features/pic/components/StepFooter.jsx), [ReportNotices.jsx](src/features/pic/components/ReportNotices.jsx) | Kerangka tiap langkah: judul, keadaan memuat dan gagal, pemberitahuan, tombol lanjut. |
-| [closingService.js](src/features/pic/services/closingService.js) | Memilih mode lokal atau database. |
-| [closingData.js](src/features/pic/data/closingData.js), [reportSteps.js](src/features/pic/data/reportSteps.js) | Bentuk laporan kosong, pilihan di form, dan daftar langkah. |
-| [closingCalculations.js](src/features/pic/utils/closingCalculations.js), [reportDate.js](src/features/pic/utils/reportDate.js) | Rumus stok dan total, serta tanggal operasional. |
+| [closingService.js](src/services/closingService.js) | Memilih mode lokal atau database. |
+| [closingData.js](src/data/closingData.js), [reportSteps.js](src/data/reportSteps.js) | Bentuk laporan kosong, pilihan di form, dan daftar langkah. |
+| [closingCalculations.js](src/utils/closingCalculations.js), [reportDate.js](src/utils/reportDate.js) | Rumus stok dan total, serta tanggal operasional. |
 
 ## Mode lokal dan mode database
 

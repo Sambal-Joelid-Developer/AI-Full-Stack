@@ -1,6 +1,6 @@
 import { AlertCircle } from "lucide-react";
-import { REPORT_STEPS } from "../data/reportSteps";
-import usePicReport from "../hooks/usePicReport";
+import { REPORT_STEPS } from "../../../data/reportSteps";
+import usePicReport from "../../../hooks/usePicReport";
 import ReportNotices from "./ReportNotices";
 import SaveStatus from "./SaveStatus";
 import StepFooter from "./StepFooter";

@@ -3,10 +3,10 @@ import { NavLink, Outlet, ScrollRestoration, useNavigate } from "react-router-do
 import { History, LogOut } from "lucide-react";
 import SidebarMascot from "../../../components/mascot/SidebarMascot";
 import { clearSession, getSession } from "../../../utils/session";
-import { REPORT_STEPS } from "../data/reportSteps";
-import useClosingReport from "../hooks/useClosingReport";
-import { PicReportContext } from "../hooks/usePicReport";
-import { formatReportDate } from "../utils/reportDate";
+import { REPORT_STEPS } from "../../../data/reportSteps";
+import useClosingReport from "../../../hooks/useClosingReport";
+import { PicReportContext } from "../../../hooks/usePicReport";
+import { formatReportDate } from "../../../utils/reportDate";
 import "../pages/ClosingPage.css";
 
 const SEND_STEP = 4;

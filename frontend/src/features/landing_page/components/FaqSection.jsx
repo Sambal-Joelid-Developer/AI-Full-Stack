@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { ArrowRightIcon, BuddySpot, SectionHeading } from "./index";
-import { faqs } from "../data/faqData";
+import { faqs } from "../../../data/faqData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export default function FaqSection() {

@@ -1,5 +1,5 @@
-import { PAYMENT_METHODS } from "../data/closingData";
-import { calculateDeliveryIncome, calculateIncome, formatRupiah } from "../utils/closingCalculations";
+import { PAYMENT_METHODS } from "../../../data/closingData";
+import { calculateDeliveryIncome, calculateIncome, formatRupiah } from "../../../utils/closingCalculations";
 import { NumberInput, SectionCard } from "./ClosingFields";
 
 export default function IncomeSection({

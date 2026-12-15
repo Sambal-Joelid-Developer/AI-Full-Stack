@@ -1,5 +1,5 @@
 import { ArrowRightIcon, BuddySpot, HistoryIcon, SectionHeading } from "./index";
-import { storyTimeline } from "../data/aboutData";
+import { storyTimeline } from "../../../data/aboutData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export function HistorySection({ showNotice }) {

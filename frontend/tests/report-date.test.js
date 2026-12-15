@@ -1,5 +1,5 @@
 import { expect, test } from "vitest";
-import { formatReportDate, getOperationalDate, shiftDate } from "../src/features/pic/utils/reportDate";
+import { formatReportDate, getOperationalDate, shiftDate } from "../src/utils/reportDate";
 
 test("closing lewat tengah malam masih masuk laporan hari sebelumnya", () => {
   expect(getOperationalDate(new Date("2026-12-15T22:30:00+07:00"))).toBe("2026-12-15");

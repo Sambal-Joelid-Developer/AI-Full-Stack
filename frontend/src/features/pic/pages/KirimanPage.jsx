@@ -2,10 +2,10 @@ import { useState } from "react";
 import { Plus, Upload } from "lucide-react";
 import { NumberInput, ReportFields } from "../components/ClosingFields";
 import ReportStep from "../components/ReportStep";
-import { DELIVERY_SOURCES } from "../data/closingData";
-import usePicReport from "../hooks/usePicReport";
-import { calculateIncoming, formatNumber, toNumber } from "../utils/closingCalculations";
-import { formatTime } from "../utils/reportDate";
+import { DELIVERY_SOURCES } from "../../../data/closingData";
+import usePicReport from "../../../hooks/usePicReport";
+import { calculateIncoming, formatNumber, toNumber } from "../../../utils/closingCalculations";
+import { formatTime } from "../../../utils/reportDate";
 import "./ReportPage.css";
 import "./KirimanPage.css";
 

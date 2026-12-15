@@ -1,7 +1,7 @@
 import { useState } from "react";
 import { Copy, Info, Sparkles } from "lucide-react";
 import AdminLayout from "../components/AdminLayout";
-import { forecastExample } from "../data/mockForecast";
+import { forecastExample } from "../../../data/mockForecast";
 
 const number = new Intl.NumberFormat("id-ID", { maximumFractionDigits: 2 });
 const panel = "rounded-xl border border-[#d9d0b7] bg-[#fcfaf0] p-4 shadow-[0_4px_0_#d9d0b7] sm:p-5";

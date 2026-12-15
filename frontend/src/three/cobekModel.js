@@ -1,5 +1,5 @@
 import * as THREE from "three";
-import { createNoise, seededRandom, smoothstep } from "../../../three/utils";
+import { createNoise, seededRandom, smoothstep } from "./utils";
 
 // Cobek batu, ulekan, permukaan sambal, dan cipratan sambal.
 // Satuan scene: cobek berdiri di lantai (y = 0) dengan jari-jari luar sekitar 1.

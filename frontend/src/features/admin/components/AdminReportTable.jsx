@@ -3,7 +3,7 @@ import {
   formatReportAmount,
   formatReportDate,
   formatReportTime,
-} from "../utils/reportFormatters";
+} from "../../../utils/reportFormatters";
 
 const COLUMNS = [
   "Tanggal", "Cabang", "PIC", "Status", "Pesanan", "Pemasukan", "Pengeluaran", "Dikirim", "Aksi",

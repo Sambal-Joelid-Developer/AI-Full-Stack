@@ -1,8 +1,8 @@
 import { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { AlertCircle, ChevronLeft, ChevronRight, Save } from "lucide-react";
-import { REPORT_STEPS } from "../data/reportSteps";
-import usePicReport from "../hooks/usePicReport";
+import { REPORT_STEPS } from "../../../data/reportSteps";
+import usePicReport from "../../../hooks/usePicReport";
 
 export default function StepFooter({ step }) {
   const navigate = useNavigate();

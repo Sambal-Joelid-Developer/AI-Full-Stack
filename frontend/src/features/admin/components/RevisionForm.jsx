@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { requestReportRevision } from "../services/adminReportsService";
+import { requestReportRevision } from "../../../services/adminReportsService";
 
 export default function RevisionForm({ reportId, onSent }) {
   const [note, setNote] = useState("");

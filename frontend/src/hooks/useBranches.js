@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchStores } from "../../../services/api.service";
+import { fetchStores } from "../services/api.service";
 
 export default function useBranches() {
   const [branches, setBranches] = useState([]);

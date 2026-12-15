@@ -8,7 +8,7 @@ import { loginAs } from "./helpers/session";
 vi.stubEnv("VITE_CLOSING_USE_MOCK", "false");
 vi.stubEnv("VITE_API_URL", "/api/v1");
 const { default: router } = await import("../src/routes/Router");
-const { getOperationalDate, shiftDate } = await import("../src/features/pic/utils/reportDate");
+const { getOperationalDate, shiftDate } = await import("../src/utils/reportDate");
 
 const HARI_INI = getOperationalDate();
 const KEMARIN = shiftDate(HARI_INI, -1);

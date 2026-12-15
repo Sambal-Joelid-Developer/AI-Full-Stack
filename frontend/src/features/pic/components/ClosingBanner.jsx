@@ -1,4 +1,4 @@
-import usePicReport from "../hooks/usePicReport";
+import usePicReport from "../../../hooks/usePicReport";
 import SaveStatus from "./SaveStatus";
 
 const SECTION_LINKS = [

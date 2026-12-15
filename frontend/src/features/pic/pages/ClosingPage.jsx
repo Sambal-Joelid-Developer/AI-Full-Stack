@@ -2,7 +2,7 @@ import ClosingBanner from "../components/ClosingBanner";
 import { ReportFields } from "../components/ClosingFields";
 import { ExpenseSection, IncomeSection, OrdersSection, StockSection } from "../components/ClosingSections";
 import ReportStep from "../components/ReportStep";
-import usePicReport from "../hooks/usePicReport";
+import usePicReport from "../../../hooks/usePicReport";
 
 function ClosingForm() {
   const { draft, updateSection } = usePicReport();

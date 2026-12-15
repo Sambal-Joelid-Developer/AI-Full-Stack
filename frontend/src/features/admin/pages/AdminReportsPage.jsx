@@ -4,8 +4,8 @@ import { AdminReportTable, ReportPagination } from "../components/AdminReportTab
 import ReportDetailDialog from "../components/ReportDetailDialog";
 import ReportFeedback from "../components/ReportFeedback";
 import { ReportFilters, ReportStatusFilters } from "../components/ReportFilters";
-import { useAdminReports } from "../hooks/useAdminReports";
-import { USE_ADMIN_REPORTS_MOCK } from "../services/adminReportsService";
+import { useAdminReports } from "../../../hooks/useAdminReports";
+import { USE_ADMIN_REPORTS_MOCK } from "../../../services/adminReportsService";
 
 function getAdminName() {
   const user = JSON.parse(localStorage.getItem("sj_user"));

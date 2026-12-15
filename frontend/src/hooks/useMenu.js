@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { fetchMenu } from "../../../services/api.service";
+import { fetchMenu } from "../services/api.service";
 
 const ALL_MENU_CATEGORY = "Semua";
 

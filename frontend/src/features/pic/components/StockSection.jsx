@@ -1,4 +1,4 @@
-import { formatNumber, isBlank, summarizeStocks } from "../utils/closingCalculations";
+import { formatNumber, isBlank, summarizeStocks } from "../../../utils/closingCalculations";
 import { NumberInput, SectionCard } from "./ClosingFields";
 
 export default function StockSection({ draft, onChange }) {
