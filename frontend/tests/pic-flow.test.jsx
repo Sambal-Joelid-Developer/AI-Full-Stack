@@ -88,6 +88,17 @@ test("laporan bisa diisi dari Buka Toko sampai terkirim", async () => {
   await act(() => router.navigate("/pic/closing"));
   await judul("Closing");
   expect(screen.getByLabelText("Stok akhir Lele").matches(":disabled")).toBe(true);
+  isi("Stok akhir Lele", "1");
+  expect(screen.getByLabelText("Stok akhir Lele").value).toBe("65");
+});
+
+test("laporan yang belum lengkap tidak bisa dikirim", async () => {
+  await bukaLaporan("/pic/report");
+  fireEvent.click(await screen.findByRole("checkbox"));
+
+  expect(screen.getByText(/Stok awal Lele, Ayam, Bandeng, dan Beras belum diisi/)).toBeTruthy();
+  expect(screen.getAllByLabelText("Belum lengkap")).toHaveLength(3);
+  expect(screen.getByRole("button", { name: /Kirim Laporan ke Admin Pusat/ }).disabled).toBe(true);
 });
 
 test("laporan baru tidak berisi angka contoh", async () => {

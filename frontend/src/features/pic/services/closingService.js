@@ -25,6 +25,9 @@ async function request(endpoint, { method = "GET", body, signal } = {}) {
 
   const response = await fetch(`${API_BASE_URL}${endpoint}`, {
     method, headers, signal, body: body && JSON.stringify(body),
+  }).catch(() => {
+    signal?.throwIfAborted();
+    throw new Error("Tidak bisa terhubung ke server. Cek koneksi internet, lalu coba lagi.");
   });
 
   if (response.status === 401) throw new Error("Sesi login berakhir. Silakan login ulang.");
@@ -109,14 +112,17 @@ export async function saveClosingReport({ user, reportDate, idReport, version, d
   return { idReport: data.id_report, version: data.versi, savedAt: data.updated_at };
 }
 
-// Kelengkapan dan total dihitung ulang di backend, jadi cukup kirim ID laporannya.
-export async function submitClosingReport({ user, reportDate, idReport }) {
+// Kelengkapan dan total dihitung ulang di backend, jadi isi laporannya tidak dikirim lagi.
+export async function submitClosingReport({ user, reportDate, idReport, version }) {
   if (USE_MOCK) {
     const submittedAt = new Date().toISOString();
     writeLocal(user, reportDate, { status: "submitted", submittedAt });
     return { submittedAt };
   }
 
-  const data = await request(`/reports/${encodeURIComponent(idReport)}/submit`, { method: "POST" });
+  const data = await request(`/reports/${encodeURIComponent(idReport)}/submit`, {
+    method: "POST",
+    body: { versi: version },
+  });
   return { submittedAt: data.submitted_at };
 }
