@@ -14,7 +14,8 @@ const ADMIN_REPORTS = `
          r.jumlah_pesanan AS "orderCount",
          (r.pemasukan_langsung + r.pemasukan_ojol)::float8 AS revenue,
          r.pengeluaran::float8 AS expenses,
-         r.submitted_at AS "submittedAt"
+         r.submitted_at AS "submittedAt",
+         r.catatan_revisi AS "revisionNote"
   FROM daily_reports r
   JOIN stores s ON s.id_store = r.id_store
   LEFT JOIN users u ON u.id_user = r.id_user`;

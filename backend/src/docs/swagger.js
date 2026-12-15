@@ -204,6 +204,11 @@ const swaggerDocument = {
           revenue: { type: 'number', nullable: true, description: 'Pemasukan langsung + ojol sebelum potongan.', example: 3195000 },
           expenses: { type: 'number', nullable: true, example: 97000 },
           submittedAt: { type: 'string', format: 'date-time', nullable: true },
+          revisionNote: {
+            type: 'string', nullable: true,
+            description: 'Yang diminta admin untuk diperbaiki. Kosong lagi setelah PIC mengirim ulang.',
+            example: 'Nota gas belum cocok dengan pengeluaran.',
+          },
         },
       },
       Store: {

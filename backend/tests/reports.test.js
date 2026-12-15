@@ -147,6 +147,10 @@ test('daftar admin memuat semua cabang dan menandai yang belum mulai hari ini', 
   assert.equal(status['cabang-tebet'], 'in_progress');
   assert.equal(status['cabang-cervino'], 'not_started');
   assert.equal(reports.find(({ branchId }) => branchId === 'cabang-tebet').revenue, null);
+
+  // Halaman admin menolak daftar yang kolomnya tidak seragam.
+  const kolom = reports.map((laporan) => Object.keys(laporan).sort().join());
+  assert.equal(new Set(kolom).size, 1);
 });
 
 test('PIC tidak bisa melihat atau mengubah laporan cabang lain', async () => {
@@ -262,6 +266,7 @@ test('admin bisa minta revisi dan PIC bisa mengirim ulang', async () => {
   const diminta = await minta('Pengeluaran gas belum ada notanya');
   assert.equal(diminta.status, 200);
   assert.equal(diminta.body.data.status, 'needs_revision');
+  assert.equal(diminta.body.data.revisionNote, 'Pengeluaran gas belum ada notanya');
   assert.equal((await minta('Sekali lagi')).status, 409);
 
   // PIC tahu dari laporan hari ini bahwa ada laporan lain yang harus diperbaiki.
@@ -279,7 +284,9 @@ test('admin bisa minta revisi dan PIC bisa mengirim ulang', async () => {
   assert.equal(ulang.status, 200);
   assert.equal(ulang.body.data.catatan_revisi, null);
   const { reports } = (await kirim('get', '/admin/reports', admin)).body.data;
-  assert.equal(reports.find(({ id }) => id === laporan.id_report).expenses, 30000);
+  const terbaru = reports.find(({ id }) => id === laporan.id_report);
+  assert.equal(terbaru.expenses, 30000);
+  assert.equal(terbaru.revisionNote, null);
 });
 
 test('laporan yang belum ada dijawab 404', async () => {

@@ -100,6 +100,7 @@ export const getAdminReports = async () => {
     revenue: null,
     expenses: null,
     submittedAt: null,
+    revisionNote: null,
   }));
 
   return {
