@@ -124,11 +124,12 @@ a.pic-step:hover { background: rgba(255, 255, 255, 0.12); }
   line-height: 1.6; color: #edf7ef;
 }
 
-/* Label mock data dan status autosave. */
+/* Status simpan otomatis. */
 .pic-banner-info { @apply flex flex-wrap gap-3 mt-4; }
-.pic-demo-label, .pic-save-status { @apply inline-flex items-center gap-[7px] py-[7px] px-3 rounded-[20px] text-[12px] font-semibold; }
-.pic-demo-label { @apply bg-[var(--color-yellow-joelid,#ffd51b)] text-[var(--color-arang,#17301f)]; }
-.pic-save-status { background: rgba(255, 255, 255, 0.12); }
+.pic-save-status {
+  @apply inline-flex items-center gap-[7px] py-[7px] px-3 rounded-[20px] text-[12px] font-semibold;
+  background: rgba(255, 255, 255, 0.12);
+}
 
 /* 04. NAVIGASI SECTION A, B, C, D */
 .pic-section-navigation { @apply grid grid-cols-4 gap-2.5 mt-6; }
@@ -180,12 +181,6 @@ a.pic-step:hover { background: rgba(255, 255, 255, 0.12); }
 }
 .pic-text-center { @apply text-center; }
 .pic-muted { color: #818780; }
-
-/* Penanda pesanan yang berasal dari website. */
-.pic-web-label {
-  @apply inline-block py-[3px] px-[7px] mr-[5px] rounded-[5px] text-[var(--color-green-joelid,#087437)] text-[11px] font-bold;
-  background: #e2f2e4;
-}
 
 /* 07. INPUT DAN FORM */
 .pic-input {
@@ -273,14 +268,7 @@ textarea.pic-input { @apply resize-y min-h-17.5; }
 /* Aksesibilitas untuk navigasi menggunakan keyboard. */
 .pic-layout button:focus-visible, .pic-layout a:focus-visible { outline: 3px solid #e7b900; outline-offset: 3px; }
 
-/* 11. FOOTER CLOSING Tombol simpan draft dan lanjut ke laporan. */
-.pic-closing-footer {
-  @apply flex flex-wrap items-center gap-3 mt-7 p-5 rounded-xl bg-white;
-  border: 1px solid var(--pic-border);
-}
-.pic-closing-footer p { flex-basis: 100%; margin: 2px 0 0; }
-
-/* 12. RESPONSIVE TABLET */
+/* 11. RESPONSIVE TABLET */
 
 @media (max-width: 1050px) {
   .pic-layout {
@@ -294,7 +282,7 @@ textarea.pic-input { @apply resize-y min-h-17.5; }
   }
 }
 
-/* 13. RESPONSIVE MOBILE Sidebar dipindahkan ke atas halaman. */
+/* 12. RESPONSIVE MOBILE Sidebar dipindahkan ke atas halaman. */
 
 @media (max-width: 768px) {
   .pic-layout {
@@ -330,9 +318,6 @@ textarea.pic-input { @apply resize-y min-h-17.5; }
 @media (max-width: 400px) {
   .pic-section-navigation {
     grid-template-columns: 1fr;
-  }
-  .pic-closing-footer .pic-button {
-    @apply w-full;
   }
 }
 

@@ -6,11 +6,11 @@ import { formatReportDate } from "../utils/reportDate";
 function Notice({ tone = "warning", icon: Icon, action, children }) {
   return (
     <div
-      className={`buka-feedback-banner buka-feedback-banner--${tone}`}
+      className={`buka-feedback-banner flex-wrap buka-feedback-banner--${tone}`}
       role={tone === "error" ? "alert" : "status"}
     >
       <Icon size={18} className="shrink-0" aria-hidden="true" />
-      <span className="flex-1">{children}</span>
+      <span className="min-w-56 flex-1">{children}</span>
       {action}
     </div>
   );
