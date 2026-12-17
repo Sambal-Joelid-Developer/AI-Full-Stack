@@ -35,3 +35,46 @@ export const createUser = async ({ nama_lengkap, email, no_whatsapp, password_ha
 export const updateUserPassword = async (idUser, password_hash) => {
   await pool.query('UPDATE users SET password_hash = $2 WHERE id_user = $1', [idUser, password_hash]);
 };
+
+// PIC aktif per cabang, dipakai dashboard untuk tombol Ingatkan PIC.
+export const listActivePics = async () => {
+  const result = await pool.query(
+    `SELECT id_store AS "branchId", nama_lengkap AS name, no_whatsapp AS phone
+     FROM users
+     WHERE role = 'pic_cabang' AND status = 'active' AND id_store IS NOT NULL
+     ORDER BY nama_lengkap`
+  );
+  return result.rows;
+};
+
+const PIC_COLUMNS = `u.id_user, u.nama_lengkap, u.email, u.no_whatsapp, u.id_store, s.nama_cabang, u.status`;
+
+export const listPics = async () => {
+  const result = await pool.query(
+    `SELECT ${PIC_COLUMNS}
+     FROM users u
+     LEFT JOIN stores s ON s.id_store = u.id_store
+     WHERE u.role = 'pic_cabang'
+     ORDER BY u.status, u.nama_lengkap`
+  );
+  return result.rows;
+};
+
+export const findPic = async (idUser) => {
+  const result = await pool.query(
+    `SELECT ${PIC_COLUMNS}
+     FROM users u
+     LEFT JOIN stores s ON s.id_store = u.id_store
+     WHERE u.id_user = $1 AND u.role = 'pic_cabang'`,
+    [idUser]
+  );
+  return result.rows[0] ?? null;
+};
+
+export const updatePic = async ({ id_user, nama_lengkap, no_whatsapp, id_store, status }) => {
+  await pool.query(
+    `UPDATE users SET nama_lengkap = $2, no_whatsapp = $3, id_store = $4, status = $5
+     WHERE id_user = $1 AND role = 'pic_cabang'`,
+    [id_user, nama_lengkap, no_whatsapp, id_store, status]
+  );
+};

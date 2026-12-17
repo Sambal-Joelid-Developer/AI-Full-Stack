@@ -5,12 +5,12 @@ const nameList = new Intl.ListFormat('id-ID');
 const joinNames = (rows) => nameList.format(rows.map(({ name }) => name));
 
 const isBlank = (value) => value === '' || value === undefined;
-const sumBy = (rows, field) => rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
+export const sumBy = (rows, field) => rows.reduce((total, row) => total + (Number(row[field]) || 0), 0);
 // Tanpa ini 0,1 + 0,2 dianggap tidak sama dengan 0,3.
-const round = (value) => Math.round(value * 1000) / 1000;
+export const round = (value) => Math.round(value * 1000) / 1000;
 
 // Bahan yang tidak tercatat di pesanan (beras dan bahan tambahan) tidak punya selisih.
-const getDifference = ({ id, initial, actual }, { stockDeliveries, orders }) => {
+export const getDifference = ({ id, initial, actual }, { stockDeliveries, orders }) => {
   if (!PRODUCTS.includes(id) || isBlank(initial) || isBlank(actual)) return 0;
 
   const incoming = sumBy(stockDeliveries.filter(({ materialId }) => materialId === id), 'quantity');

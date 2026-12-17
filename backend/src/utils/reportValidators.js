@@ -1,23 +1,8 @@
 import Joi from 'joi';
 import { getOperationalDate, isValidDate, shiftDate } from './reportDate.js';
+import { schema } from './validate.js';
 
 const MAX_DAYS_BACK = 30;
-
-const MESSAGES = {
-  'any.only': '{#label} tidak dikenal.',
-  'any.required': '{#label} wajib dikirim.',
-  'array.base': '{#label} harus berupa daftar.',
-  'array.max': '{#label} terlalu banyak, maksimal {#limit} baris.',
-  'array.unique': '{#label} ada yang dobel.',
-  'number.base': '{#label} harus berupa angka.',
-  'number.greater': '{#label} harus lebih dari {#limit}.',
-  'number.integer': '{#label} harus angka bulat.',
-  'number.max': '{#label} terlalu besar.',
-  'number.min': '{#label} tidak boleh kurang dari {#limit}.',
-  'string.empty': '{#label} wajib diisi.',
-  'string.max': '{#label} terlalu panjang, maksimal {#limit} huruf.',
-  'string.pattern.base': '{#label} harus memakai format 24 jam, contoh 09:30.',
-};
 
 const id = Joi.string().max(80).required();
 const text = (label, max = 200) => Joi.string().trim().max(max).label(label);
@@ -80,7 +65,7 @@ const closing = Joi.object({
 
 const versi = Joi.number().integer().min(1).required();
 
-const tanggal = Joi.string().required().label('Tanggal').custom((value, helpers) => (
+export const tanggal = Joi.string().required().label('Tanggal').custom((value, helpers) => (
   isValidDate(value) ? value : helpers.message('Tanggal laporan tidak valid.')
 ));
 
@@ -91,11 +76,6 @@ const tanggalBaru = tanggal.custom((value, helpers) => {
     return helpers.message(`Laporan cuma bisa dibuat sampai ${MAX_DAYS_BACK} hari ke belakang.`);
   }
   return value;
-});
-
-const schema = (keys) => Joi.object(keys).required().messages(MESSAGES).options({
-  stripUnknown: true,
-  errors: { wrap: { label: false } },
 });
 
 export const reportDateSchema = schema({ date: tanggal });

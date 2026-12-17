@@ -4,19 +4,19 @@ import pool from '../config/db.js';
 const STATUS_COLUMNS = `id_report, to_char(tanggal, 'YYYY-MM-DD') AS tanggal, status, versi,
   catatan_revisi, updated_at, submitted_at`;
 
-const ADMIN_REPORTS = `
-  SELECT r.id_report AS id,
-         to_char(r.tanggal, 'YYYY-MM-DD') AS date,
-         r.id_store AS "branchId",
-         s.nama_cabang AS "branchName",
-         u.nama_lengkap AS "picName",
-         r.status,
-         r.jumlah_pesanan AS "orderCount",
-         (r.pemasukan_langsung + r.pemasukan_ojol)::float8 AS revenue,
-         r.pengeluaran::float8 AS expenses,
-         r.submitted_at AS "submittedAt",
-         r.catatan_revisi AS "revisionNote"
-  FROM daily_reports r
+const ADMIN_COLUMNS = `r.id_report AS id,
+  to_char(r.tanggal, 'YYYY-MM-DD') AS date,
+  r.id_store AS "branchId",
+  s.nama_cabang AS "branchName",
+  u.nama_lengkap AS "picName",
+  r.status,
+  r.jumlah_pesanan AS "orderCount",
+  (r.pemasukan_langsung + r.pemasukan_ojol)::float8 AS revenue,
+  r.pengeluaran::float8 AS expenses,
+  r.submitted_at AS "submittedAt",
+  r.catatan_revisi AS "revisionNote"`;
+
+const ADMIN_TABLES = `daily_reports r
   JOIN stores s ON s.id_store = r.id_store
   LEFT JOIN users u ON u.id_user = r.id_user`;
 
@@ -74,14 +74,16 @@ export const submitReport = async ({ idReport, idStore, versi, totals }) => firs
 
 export const listAdminReports = async (sejak) => {
   const result = await pool.query(
-    `${ADMIN_REPORTS} WHERE r.tanggal >= $1 ORDER BY r.tanggal DESC, s.display_order NULLS LAST`,
+    `SELECT ${ADMIN_COLUMNS} FROM ${ADMIN_TABLES}
+     WHERE r.tanggal >= $1
+     ORDER BY r.tanggal DESC, s.display_order NULLS LAST`,
     [sejak]
   );
   return result.rows;
 };
 
 export const findAdminReport = async (idReport) => first(await pool.query(
-  `${ADMIN_REPORTS} WHERE r.id_report = $1`,
+  `SELECT ${ADMIN_COLUMNS}, r.isi AS closing FROM ${ADMIN_TABLES} WHERE r.id_report = $1`,
   [idReport]
 ));
 
@@ -93,3 +95,18 @@ export const openForRevision = async (idReport, catatan) => first(await pool.que
    RETURNING id_report`,
   [idReport, catatan]
 ));
+
+// Dipakai semua hitungan admin. Isi laporan yang belum terkirim tidak ikut diambil karena angkanya belum final.
+export const listReportsForRecap = async ({ from, to, branchId = null }) => {
+  const result = await pool.query(
+    `SELECT r.id_report AS id, to_char(r.tanggal, 'YYYY-MM-DD') AS date, r.id_store AS "branchId",
+            s.nama_cabang AS "branchName", r.status, r.submitted_at AS "submittedAt",
+            CASE WHEN r.status = 'submitted' THEN r.isi END AS closing
+     FROM daily_reports r
+     JOIN stores s ON s.id_store = r.id_store
+     WHERE r.tanggal BETWEEN $1 AND $2 AND ($3::text IS NULL OR r.id_store = $3)
+     ORDER BY r.tanggal, s.display_order NULLS LAST`,
+    [from, to, branchId]
+  );
+  return result.rows;
+};

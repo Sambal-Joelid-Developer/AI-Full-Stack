@@ -134,8 +134,9 @@ test('total di daftar admin dihitung server dari isi laporan', async () => {
   assert.equal(laporan.revenue, 275000);
   assert.equal(laporan.expenses, 25000);
 
-  const detail = await kirim('get', `/admin/reports/${laporan.id}`, admin);
-  assert.deepEqual(detail.body.data, laporan);
+  const { closing, ...ringkasan } = (await kirim('get', `/admin/reports/${laporan.id}`, admin)).body.data;
+  assert.deepEqual(ringkasan, laporan);
+  assert.equal(closing.opening.staff, 'Budi');
 });
 
 test('daftar admin memuat semua cabang dan menandai yang belum mulai hari ini', async () => {

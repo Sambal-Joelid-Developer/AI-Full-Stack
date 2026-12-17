@@ -2,6 +2,7 @@ import authDocs from './paths/authDocs.js';
 import storeDocs from './paths/storeDocs.js';
 import menuDocs from './paths/menuDocs.js';
 import reportDocs from './paths/reportDocs.js';
+import adminDocs from './paths/adminDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -18,12 +19,15 @@ const swaggerDocument = {
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
     { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
     { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
+    { name: 'Dashboard & Rekap', description: 'Angka gabungan semua cabang dan prediksi stok untuk Admin Pusat' },
+    { name: 'Cabang & Akun', description: 'Cabang dan akun PIC, diatur Admin Pusat' },
   ],
   paths: {
     ...authDocs,
     ...storeDocs,
     ...menuDocs,
     ...reportDocs,
+    ...adminDocs,
   },
   components: {
     securitySchemes: {

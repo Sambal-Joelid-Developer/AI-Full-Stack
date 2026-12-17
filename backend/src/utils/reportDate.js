@@ -21,3 +21,10 @@ export const isValidDate = (tanggal) => {
   const time = noonOf(tanggal);
   return !Number.isNaN(time) && dateFormat.format(time) === tanggal;
 };
+
+// Semua tanggal dari awal sampai akhir, dua-duanya ikut.
+export const getDatesBetween = (from, to) => {
+  const dates = [];
+  for (let date = from; date <= to; date = shiftDate(date, 1)) dates.push(date);
+  return dates;
+};

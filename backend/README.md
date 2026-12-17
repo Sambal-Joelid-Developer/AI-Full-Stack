@@ -113,13 +113,30 @@ Memakai tabel `daily_reports` dari `migrations/008_daily_reports.sql`, yang suda
 | `PATCH /reports/:id_report/closing` | PIC | Menyimpan isi laporan. |
 | `POST /reports/:id_report/submit` | PIC | Mengirim laporan. Server mengecek kelengkapan dan menghitung total. |
 | `GET /admin/reports` | Admin | Daftar laporan semua cabang 90 hari terakhir. |
-| `GET /admin/reports/:id_report` | Admin | Ringkasan satu laporan. |
+| `GET /admin/reports/:id_report` | Admin | Ringkasan dan isi satu laporan. |
 | `PATCH /admin/reports/:id_report/revision` | Admin | Membuka kunci laporan supaya PIC bisa memperbaikinya. |
 
 - Cabang PIC selalu dibaca dari akunnya di database, tidak pernah dari request. Laporan cabang lain dijawab 404.
 - Laporan terkunci setelah dikirim dan baru terbuka lagi kalau Admin meminta revisi.
 - `versi` mencegah isian dari dua perangkat saling menimpa. Kalau versinya tertinggal, API menjawab 409 dan halaman PIC meminta muat ulang.
 - Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
+
+---
+
+## Halaman Admin
+
+| Endpoint | Kegunaan |
+| --- | --- |
+| `GET /admin/dashboard?date=` | Angka satu hari, tren 7 hari, dan status laporan tiap cabang. |
+| `GET /admin/recap?from=&to=&branchId=` | Rekap uang dan stok. Rentangnya maksimal 92 hari. |
+| `GET /admin/recap/excel` | Rekap yang sama dalam bentuk Excel (Ringkasan, Harian, Stok). |
+| `GET /admin/forecast?branchId=` | Prediksi stok 7 hari dari rata-rata pemakaian 28 hari. Butuh minimal 7 laporan. |
+| `GET, POST /admin/branches` dan `PATCH /admin/branches/:id_store` | Daftar, tambah, dan ubah cabang. |
+| `GET, POST /admin/pics` dan `PATCH /admin/pics/:id_user` | Daftar, buat, pindah cabang, dan nonaktifkan akun PIC. |
+| `POST /admin/pics/:id_user/password` | Ganti kata sandi PIC. |
+
+- Dashboard, Rekap, dan Excel memakai satu fungsi hitung, `sumReports` di `src/utils/recapSummary.js`.
+- Yang dihitung cuma laporan berstatus terkirim. Laporan yang sedang direvisi keluar dari hitungan sampai dikirim ulang.
 
 ---
 
