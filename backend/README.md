@@ -133,6 +133,25 @@ Tes memakai Postgres sementara di memori (PGlite) dengan skema dari folder `migr
 
 ---
 
+## Deploy ke Vercel
+
+Backend dan frontend dipasang sebagai dua proyek Vercel dari repo yang sama. Urutannya backend dulu, karena alamatnya dipakai saat frontend di-build.
+
+| Proyek | Root Directory | Environment Variables |
+| --- | --- | --- |
+| Backend | `backend` | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` |
+| Frontend | `frontend` | `VITE_API_URL` |
+
+- `FRONTEND_URL` diisi alamat frontend tanpa garis miring di akhir, contoh `https://nama-frontend.vercel.app`. Kalau salah, browser menolak semua panggilan API (CORS).
+- `VITE_API_URL` diisi alamat backend lengkap dengan `/api/v1`, contoh `https://nama-backend.vercel.app/api/v1`. Nilainya ikut tertanam saat build, jadi frontend harus di-deploy ulang kalau diganti.
+- `DATABASE_URL` memakai alamat Neon yang ada `-pooler`-nya.
+- Fungsi backend ditaruh di Singapura (`sin1`) supaya dekat dengan database Neon.
+- Migrasi tidak jalan otomatis saat deploy.
+
+Cek hasilnya di `/api-docs` dan `/api/v1/stores` pada alamat backend.
+
+---
+
 ## Penambahan Fitur Baru
 Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard Admin, atau Pemesanan Customer), ikuti alur layer berikut:
 

@@ -1,3 +1,4 @@
+import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
@@ -14,6 +15,9 @@ app.use(express.json());
 
 // Dokumentasi API (Swagger UI)
 app.get('/api-docs.json', (_req, res) => res.json(swaggerDocument));
+// Vercel cuma membawa berkas yang ditunjuk di kode, jadi folder tampilan Swagger disebut langsung.
+const swaggerAssets = fileURLToPath(new URL('../node_modules/swagger-ui-dist/', import.meta.url));
+app.use('/api-docs', express.static(swaggerAssets, { index: false }));
 app.use('/api-docs', swaggerUi.serve, swaggerUi.setup(swaggerDocument, {
   customSiteTitle: 'Sambal Joelid API Docs',
 }));

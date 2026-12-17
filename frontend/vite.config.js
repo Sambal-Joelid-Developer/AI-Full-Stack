@@ -5,8 +5,8 @@ import tailwindcss from '@tailwindcss/vite'
 // https://vite.dev/config/
 export default defineConfig({
   plugins: [react(), tailwindcss(),],
-  // Di Vercel frontend dan backend satu domain, jadi API dipanggil lewat /api/v1.
-  // Saat npm run dev, /api diteruskan ke backend lokal (port default server.js).
+  // Di Vercel frontend dan backend beda proyek, alamat API-nya diisi lewat VITE_API_URL.
+  // Saat npm run dev tanpa VITE_API_URL, /api diteruskan ke backend lokal (port default server.js).
   server: {
     proxy: {
       '/api': 'http://localhost:9000',
