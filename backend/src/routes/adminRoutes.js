@@ -6,6 +6,9 @@ import {
   addBranch, addPic, editBranch, editPic, resetPicPassword, showBranches, showPics,
 } from '../controllers/accountController.js';
 import { downloadRecap, showDashboard, showForecast, showRecap } from '../controllers/recapController.js';
+import {
+  editConversation, markRead, sendReply, showInbox, showMessages, simulateIncoming,
+} from '../controllers/whatsappController.js';
 import { authorizeRoles, loadAccount, verifyToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
@@ -29,5 +32,12 @@ router.get('/pics', showPics);
 router.post('/pics', addPic);
 router.patch('/pics/:id_user', editPic);
 router.post('/pics/:id_user/password', resetPicPassword);
+
+router.get('/whatsapp', showInbox);
+router.post('/whatsapp/simulation', simulateIncoming);
+router.patch('/whatsapp/:id', editConversation);
+router.get('/whatsapp/:id/messages', showMessages);
+router.post('/whatsapp/:id/messages', sendReply);
+router.post('/whatsapp/:id/read', markRead);
 
 export default router;

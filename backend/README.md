@@ -140,6 +140,26 @@ Memakai tabel `daily_reports` dari `migrations/008_daily_reports.sql`, yang suda
 
 ---
 
+## WhatsApp
+
+Menu WhatsApp di halaman Admin memakai WhatsApp Cloud API dari Meta. Tabelnya ada di `migrations/009_whatsapp.sql`.
+
+Selama env di bawah belum lengkap, inbox berjalan dalam mode simulasi: pesan masuk bisa dicoba dari halaman Admin dan tidak ada yang dikirim ke WhatsApp. Percakapan simulasi otomatis hilang dari daftar begitu nomornya tersambung.
+
+| Env | Isi |
+| --- | --- |
+| `WA_PHONE_NUMBER_ID` | Phone number ID dari Meta App Dashboard, menu WhatsApp, API Setup. |
+| `WA_ACCESS_TOKEN` | Token permanen dari System User dengan izin `whatsapp_business_messaging` dan `whatsapp_business_management`. |
+| `WA_APP_SECRET` | App Secret aplikasi Meta. Dipakai memeriksa tanda tangan webhook. |
+| `WA_VERIFY_TOKEN` | Kata acak buatan sendiri, diisi sama persis di pengaturan webhook Meta. |
+
+Webhook di Meta diarahkan ke `https://<alamat-backend>/api/v1/whatsapp/webhook` dan berlangganan field `messages`.
+
+- Pesan bebas cuma bisa dikirim sampai 24 jam setelah pesan terakhir pelanggan. Ini aturan WhatsApp.
+- Nomor yang masih dipakai di aplikasi WhatsApp tidak bisa didaftarkan sebelum akunnya dihapus dari aplikasi itu.
+
+---
+
 ## Menjalankan Tes
 
 ```bash
@@ -156,7 +176,7 @@ Backend dan frontend dipasang sebagai dua proyek Vercel dari repo yang sama. Uru
 
 | Proyek | Root Directory | Environment Variables |
 | --- | --- | --- |
-| Backend | `backend` | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL` |
+| Backend | `backend` | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, dan env `WA_*` kalau nomor WhatsApp sudah ada |
 | Frontend | `frontend` | `VITE_API_URL` |
 
 - `FRONTEND_URL` diisi alamat frontend tanpa garis miring di akhir, contoh `https://nama-frontend.vercel.app`. Kalau salah, browser menolak semua panggilan API (CORS).

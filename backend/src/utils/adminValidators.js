@@ -52,3 +52,15 @@ export const createBranchSchema = schema({
   nama_cabang: branchName.required(), alamat: address.required(), maps_url: mapsUrl.default(null),
 });
 export const updateBranchSchema = schema({ nama_cabang: branchName, alamat: address, maps_url: mapsUrl }).min(1);
+
+const waText = Joi.string().trim().max(4096).required().label('Isi pesan');
+export const replySchema = schema({ isi: waText });
+export const simulationSchema = schema({
+  nama: Joi.string().trim().min(2).max(120).required().label('Nama pelanggan'),
+  no_whatsapp: person.no_whatsapp,
+  isi: waText,
+});
+export const conversationSchema = schema({
+  selesai: Joi.boolean().label('Status selesai'),
+  catatan: Joi.string().trim().max(1000).allow('').label('Catatan'),
+}).min(1);

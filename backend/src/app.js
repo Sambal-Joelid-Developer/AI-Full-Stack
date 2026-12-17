@@ -3,6 +3,7 @@ import express from 'express';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
 import routes from './routes/index.js';
+import whatsappRoutes from './routes/whatsappRoutes.js';
 import swaggerDocument from './docs/swagger.js';
 
 const app = express();
@@ -11,6 +12,8 @@ app.use(cors({
   origin: process.env.FRONTEND_URL || 'http://localhost:5173',
   credentials: true,
 }));
+// Dipasang sebelum express.json karena tanda tangan Meta dihitung dari kiriman aslinya.
+app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use(express.json());
 
 // Dokumentasi API (Swagger UI)
