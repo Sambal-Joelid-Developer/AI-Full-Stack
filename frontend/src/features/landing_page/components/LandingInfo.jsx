@@ -64,10 +64,14 @@ export function AboutSection({ branchCount }) {
         </div>
 
         <div className="about-visual">
-          <div className="about-photo-placeholder">
-            <img src="/logo_main.png" alt="Logo Sambal Joelid" />
-            <span>Foto warung pertama atau pemilik</span>
-          </div>
+          <img
+            className="about-photo"
+            src="/tentang-joelid.jpeg"
+            alt="Tujuh orang berkumpul di meja makan di depan mural Sambal Joelid"
+            width="900"
+            height="1600"
+            loading="lazy"
+          />
           <div className="about-stats">
             {branchCount > 0 && (
               <div className="about-stat about-stat--yellow">
