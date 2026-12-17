@@ -1,5 +1,5 @@
 import { Plus, Trash2 } from "lucide-react";
-import { formatRupiah, toNumber } from "../utils/closingCalculations";
+import { formatRupiah, toNumber } from "../../../utils/closingCalculations";
 import { NumberInput, SectionCard } from "./ClosingFields";
 
 export default function ExpenseSection({ expenses, onChange }) {

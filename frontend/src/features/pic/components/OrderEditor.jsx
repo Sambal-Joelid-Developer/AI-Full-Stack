@@ -1,5 +1,5 @@
 import { X } from "lucide-react";
-import { ORDER_TYPES, PAYMENT_METHODS, PRODUCTS } from "../data/closingData";
+import { ORDER_TYPES, PAYMENT_METHODS, PRODUCTS } from "../../../data/closingData";
 import { NumberInput } from "./ClosingFields";
 
 export default function OrderEditor({ editor, onChange, onClose, onSave }) {

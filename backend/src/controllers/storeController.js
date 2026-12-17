@@ -1,8 +1,8 @@
-import { getAllStores } from '../models/storeModel.js';
+import { getListedStores } from '../models/storeModel.js';
 
 export const listStores = async (_req, res) => {
   try {
-    const stores = await getAllStores();
+    const stores = await getListedStores();
     res.json({ status: 'success', data: stores });
   } catch (err) {
     console.error(err);

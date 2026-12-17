@@ -1,5 +1,7 @@
 import authDocs from './paths/authDocs.js';
 import storeDocs from './paths/storeDocs.js';
+import menuDocs from './paths/menuDocs.js';
+import reportDocs from './paths/reportDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -14,10 +16,14 @@ const swaggerDocument = {
   tags: [
     { name: 'Auth', description: 'Daftar akun, login, dan profil pengguna' },
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
+    { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
+    { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
   ],
   paths: {
     ...authDocs,
     ...storeDocs,
+    ...menuDocs,
+    ...reportDocs,
   },
   components: {
     securitySchemes: {
@@ -29,16 +35,24 @@ const swaggerDocument = {
       },
     },
     schemas: {
+      MenuItem: {
+        type: 'object',
+        required: ['id', 'name', 'category', 'price'],
+        properties: {
+          id: { type: 'string', example: '1' },
+          name: { type: 'string', example: 'Nasi Putih' },
+          category: { type: 'string', example: 'Nasi' },
+          price: { type: 'integer', minimum: 0, example: 5000 },
+        },
+      },
       Role: {
         type: 'string',
         enum: ['customer', 'pic_cabang', 'admin_pusat'],
       },
       RegisterRequest: {
         type: 'object',
-        required: ['role', 'nama_lengkap', 'email', 'no_whatsapp', 'password', 'confirm_password'],
-        additionalProperties: false,
+        required: ['nama_lengkap', 'email', 'no_whatsapp', 'password', 'confirm_password'],
         properties: {
-          role: { $ref: '#/components/schemas/Role' },
           nama_lengkap: { type: 'string', minLength: 3, maxLength: 120, example: 'Budi Santoso' },
           email: { type: 'string', format: 'email', example: 'budi@example.com' },
           no_whatsapp: {
@@ -46,11 +60,6 @@ const swaggerDocument = {
             pattern: '^08[0-9]{8,12}$',
             description: 'Diawali 08, total 10-14 digit.',
             example: '081234567890',
-          },
-          id_store: {
-            type: 'string',
-            description: 'Wajib jika role pic_cabang dan harus terdaftar di GET /stores. Untuk role lain nilai ini dibuang.',
-            example: 'cabang-tebet',
           },
           password: { type: 'string', format: 'password', minLength: 8, example: 'rahasia123' },
           confirm_password: {
@@ -98,8 +107,8 @@ const swaggerDocument = {
           nama_cabang: { type: 'string', nullable: true, example: 'Cabang Tebet (PSPT)' },
           redirect_url: {
             type: 'string',
-            enum: ['/menu', '/pic/laporan', '/admin/dashboard'],
-            example: '/pic/laporan',
+            enum: ['/', '/pic/dashboard', '/admin/dashboard'],
+            example: '/pic/dashboard',
           },
         },
       },
@@ -111,15 +120,108 @@ const swaggerDocument = {
           email: { type: 'string', example: 'budi@example.com' },
           no_whatsapp: { type: 'string', example: '081234567890' },
           role: { $ref: '#/components/schemas/Role' },
+          status: { type: 'string', example: 'active' },
           id_store: { type: 'string', nullable: true, example: 'cabang-tebet' },
           nama_cabang: { type: 'string', nullable: true, example: 'Cabang Tebet (PSPT)' },
+        },
+      },
+      ReportState: {
+        type: 'string',
+        enum: ['not_started', 'in_progress', 'submitted', 'needs_revision'],
+        example: 'in_progress',
+      },
+      ReportStatus: {
+        type: 'object',
+        description: 'Keterangan laporan tanpa isinya.',
+        properties: {
+          id_report: { type: 'string', format: 'uuid', nullable: true },
+          tanggal: { type: 'string', format: 'date', example: '2026-12-15' },
+          status: { $ref: '#/components/schemas/ReportState' },
+          versi: { type: 'integer', nullable: true, example: 2 },
+          catatan_revisi: { type: 'string', nullable: true, example: null },
+          updated_at: { type: 'string', format: 'date-time', nullable: true },
+          submitted_at: { type: 'string', format: 'date-time', nullable: true, example: null },
+        },
+      },
+      DailyReport: {
+        allOf: [
+          { $ref: '#/components/schemas/ReportStatus' },
+          {
+            type: 'object',
+            properties: {
+              closing: { allOf: [{ $ref: '#/components/schemas/ReportContent' }], nullable: true },
+              sisa_kemarin: {
+                type: 'object',
+                description: 'Stok akhir per bahan dari laporan sehari sebelumnya.',
+                additionalProperties: { type: 'number' },
+                example: { lele: 48, beras: 7.5 },
+              },
+              perlu_revisi: {
+                type: 'array',
+                description: 'Laporan tanggal lain di cabang ini yang diminta diperbaiki Admin Pusat.',
+                items: {
+                  type: 'object',
+                  properties: {
+                    tanggal: { type: 'string', format: 'date', example: '2026-12-14' },
+                    catatan: { type: 'string', example: 'Nota gas belum cocok dengan pengeluaran.' },
+                  },
+                },
+              },
+            },
+          },
+        ],
+      },
+      ReportContent: {
+        type: 'object',
+        description: 'Isi keempat langkah laporan PIC. Angka yang belum diisi dikirim sebagai string kosong.',
+        example: {
+          opening: { time: '10:00', staff: 'Budi' },
+          stocks: [{
+            id: 'lele', name: 'Lele', unit: 'ekor', initial: 50, note: '', actual: 64, reason: '1 ekor jatuh',
+          }],
+          stockDeliveries: [{
+            id: 'kiriman-1', time: '11:00', materialId: 'lele', quantity: 20, source: 'Gudang pusat',
+          }],
+          noDeliveryToday: false,
+          orders: [{
+            id: 'pesanan-1', customer: 'Bima', type: 'Bungkus', lele: 5, ayam: 0, bandeng: 0, nasi: 5,
+            payment: 'Tunai', amount: 75000,
+          }],
+          deliveries: [{ id: 'gofood', name: 'GoFood', orders: 4, sales: 150000, fee: null }],
+          expenses: [{ id: 'biaya-1', description: 'Gas', amount: 25000 }],
+        },
+      },
+      AdminReport: {
+        type: 'object',
+        properties: {
+          id: { type: 'string', example: '7b0f1c3e-2a4d-4c8e-9f1a-5d6e7f8a9b0c' },
+          date: { type: 'string', format: 'date', example: '2026-12-15' },
+          branchId: { type: 'string', example: 'cabang-cervino' },
+          branchName: { type: 'string', example: 'Cervino' },
+          picName: { type: 'string', nullable: true, example: 'Sari' },
+          status: { $ref: '#/components/schemas/ReportState' },
+          orderCount: { type: 'integer', nullable: true, description: 'Pesanan langsung + ojol.', example: 72 },
+          revenue: { type: 'number', nullable: true, description: 'Pemasukan langsung + ojol sebelum potongan.', example: 3195000 },
+          expenses: { type: 'number', nullable: true, example: 97000 },
+          submittedAt: { type: 'string', format: 'date-time', nullable: true },
+          revisionNote: {
+            type: 'string', nullable: true,
+            description: 'Yang diminta admin untuk diperbaiki. Kosong lagi setelah PIC mengirim ulang.',
+            example: 'Nota gas belum cocok dengan pengeluaran.',
+          },
         },
       },
       Store: {
         type: 'object',
         properties: {
           id_store: { type: 'string', example: 'cabang-tebet' },
-          nama_cabang: { type: 'string', example: 'Cabang Tebet (PSPT)' },
+          nama_cabang: { type: 'string', example: 'PSPT' },
+          alamat: { type: 'string', nullable: true },
+          maps_url: { type: 'string', format: 'uri', nullable: true },
+          maps_embed_url: {
+            type: 'string', format: 'uri', nullable: true,
+            description: 'URL Google Maps untuk menampilkan peta cabang di dalam halaman.',
+          },
         },
       },
       FailResponse: {

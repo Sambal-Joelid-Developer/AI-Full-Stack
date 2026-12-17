@@ -1,8 +1,9 @@
 //use Joi for validation
 import Joi from 'joi';
 
+// Pendaftaran umum cuma untuk customer. role dan id_store dari body dibuang (stripUnknown):
+// akun PIC dibuat Admin, akun Admin dibuat developer.
 export const registerSchema = Joi.object({
-  role: Joi.string().valid('customer', 'pic_cabang', 'admin_pusat').required(),
   nama_lengkap: Joi.string().trim().min(3).max(120).required().messages({
     'string.empty': 'Nama lengkap wajib diisi.',
     'string.min': 'Nama lengkap minimal 3 karakter.',
@@ -15,14 +16,6 @@ export const registerSchema = Joi.object({
     'string.empty': 'Nomor WhatsApp wajib diisi.',
     'string.pattern.base': 'Nomor WhatsApp harus diawali 08 (10-14 digit).',
   }),
-  id_store: Joi.when('role', {
-    is: 'pic_cabang',
-    then: Joi.string().trim().required().messages({
-      'any.required': 'PIC Cabang wajib memilih cabang yang dipegang.',
-      'string.empty': 'PIC Cabang wajib memilih cabang yang dipegang.',
-    }),
-    otherwise: Joi.any().strip(),
-  }),
   password: Joi.string().min(8).required().messages({
     'string.empty': 'Kata sandi wajib diisi.',
     'string.min': 'Kata sandi minimal 8 karakter.',
@@ -30,6 +23,14 @@ export const registerSchema = Joi.object({
   confirm_password: Joi.string().valid(Joi.ref('password')).required().messages({
     'any.only': 'Belum sama dengan kata sandi di sebelah.',
     'string.empty': 'Konfirmasi kata sandi wajib diisi.',
+  }),
+}).options({ stripUnknown: true });
+
+// Dipakai script admin:create. Nomor WhatsApp admin boleh dikosongkan.
+export const adminAccountSchema = registerSchema.keys({
+  no_whatsapp: registerSchema.extract('no_whatsapp').allow(''),
+  confirm_password: registerSchema.extract('confirm_password').messages({
+    'any.only': 'Kedua kata sandi belum sama.',
   }),
 });
 
@@ -46,6 +47,6 @@ export const loginSchema = Joi.object({
 
 export const getRedirectUrlByRole = (role) => {
   if (role === 'admin_pusat') return '/admin/dashboard';
-  if (role === 'pic_cabang') return '/pic/laporan';
-  return '/menu';
+  if (role === 'pic_cabang') return '/pic/dashboard';
+  return '/';
 };

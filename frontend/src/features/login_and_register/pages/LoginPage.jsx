@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { Eye, EyeOff, ClipboardList, BarChart3, Sparkles, AlertCircle } from 'lucide-react';
 import { loginUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
+import { saveSession } from '../../../utils/session';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -24,12 +25,8 @@ export default function LoginPage() {
     try {
       setLoading(true);
       const res = await loginUser(form);
-      const { access_token, role, id_store, nama_lengkap, redirect_url } = res.data;
-
-      localStorage.setItem('sj_token', access_token);
-      localStorage.setItem('sj_user', JSON.stringify({ role, id_store, nama_lengkap }));
-
-      navigate(redirect_url);
+      saveSession(res.data);
+      navigate(res.data.redirect_url);
     } catch (err) {
       setErrorMsg(err.message);
     } finally {
@@ -39,8 +36,8 @@ export default function LoginPage() {
 
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-grey-nasi font-sans">
-      {/* Panel Kiri: Branding & Informasi Peran */}
-      <div className="relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-yellow-joelid">
+      {/* Panel Branding & Informasi Peran (Footer di Mobile, Panel Kiri di Desktop) */}
+      <div className="order-2 lg:order-1 relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-r-4 border-yellow-joelid">
         {/* Dekorasi lingkaran halus seperti referensi */}
         <div className="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full border-[28px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full border-[32px] border-white/5" />
@@ -59,7 +56,7 @@ export default function LoginPage() {
           </div>
         </div>
 
-        <div className="relative z-10 my-10 space-y-6">
+        <div className="relative z-10 my-8 lg:my-10 space-y-5 lg:space-y-6">
           <div className="flex items-start gap-4">
             <span className="w-10 h-10 rounded-full bg-yellow-joelid text-arang flex items-center justify-center shrink-0 shadow">
               <ClipboardList className="w-5 h-5" />
@@ -74,7 +71,7 @@ export default function LoginPage() {
               <BarChart3 className="w-5 h-5" />
             </span>
             <p className="text-sm leading-relaxed text-white/95 pt-1.5">
-              <strong className="text-yellow-joelid">Admin Pusat:</strong> Pantau seluruh 6 cabang, lihat rekap, dan ekspor laporan ke Excel.
+              <strong className="text-yellow-joelid">Admin Pusat:</strong> Pantau semua cabang, lihat rekap, dan ekspor laporan ke Excel.
             </p>
           </div>
 
@@ -96,8 +93,8 @@ export default function LoginPage() {
         </p>
       </div>
 
-      {/* Panel Kanan: Kartu Form Login */}
-      <div className="flex items-center justify-center px-6 pb-6 pt-28 lg:p-12">
+      {/* Panel Kartu Form Login (Tampil Pertama di Mobile, Panel Kanan di Desktop) */}
+      <div className="order-1 lg:order-2 flex items-center justify-center px-6 pb-10 pt-24 lg:p-12">
         <div className="relative w-full max-w-md">
           <AuthMascot error={errorMsg || null} busy={loading} />
           <div className="w-full bg-green-joelid text-white rounded-2xl p-8 shadow-xl border-b-4 border-yellow-joelid relative overflow-hidden">

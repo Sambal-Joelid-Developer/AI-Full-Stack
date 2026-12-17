@@ -1,7 +1,6 @@
 import { useEffect, useState } from "react";
 import ChiliMascot from "./ChiliMascot";
 import { baselineFraction } from "./framing";
-import "./AuthMascot.css";
 
 // Maskot yang mengintip dari tepi atas kartu login/daftar dan ikut memperhatikan form:
 // - kolom teks diisi   : matanya mengikuti posisi kursor ketik

@@ -3,7 +3,7 @@ import jwt from 'jsonwebtoken';
 import { createUser, findUserByEmail, findUserById } from '../models/userModel.js';
 import { getRedirectUrlByRole } from '../utils/validators.js';
 
-export const registerNewUser = async ({ role, nama_lengkap, email, no_whatsapp, id_store, password }) => {
+export const registerNewUser = async ({ nama_lengkap, email, no_whatsapp, password }) => {
   const existingUser = await findUserByEmail(email);
   if (existingUser) {
     const error = new Error('Email sudah terdaftar. Silakan gunakan email lain atau masuk.');
@@ -18,8 +18,8 @@ export const registerNewUser = async ({ role, nama_lengkap, email, no_whatsapp, 
     email,
     no_whatsapp,
     password_hash,
-    role,
-    id_store: role === 'pic_cabang' ? id_store : null,
+    role: 'customer',
+    id_store: null,
   });
 };
 

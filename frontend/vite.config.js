@@ -12,4 +12,10 @@ export default defineConfig({
       '/api': 'http://localhost:9000',
     },
   },
+  test: {
+    environment: 'jsdom',
+    setupFiles: './tests/setup.jsx',
+    // Supaya tes tidak ikut memakai alamat API di .env.local.
+    env: { VITE_API_URL: '/api/v1' },
+  },
 })

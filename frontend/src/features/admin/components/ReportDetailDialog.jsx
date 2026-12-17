@@ -1,12 +1,13 @@
 import { useEffect, useRef } from "react";
 import { X } from "lucide-react";
-import { useAdminReport } from "../hooks/useAdminReports";
+import { useAdminReport } from "../../../hooks/useAdminReports";
 import {
   formatReportAmount,
   formatReportDate,
   formatReportTime,
-} from "../utils/reportFormatters";
+} from "../../../utils/reportFormatters";
 import ReportFeedback from "./ReportFeedback";
+import RevisionForm from "./RevisionForm";
 import ReportStatusBadge from "./ReportStatusBadge";
 
 function ReportSummary({ report }) {
@@ -33,14 +34,19 @@ function ReportSummary({ report }) {
   );
 }
 
-export default function ReportDetailDialog({ reportId, onClose }) {
+export default function ReportDetailDialog({ reportId, onClose, onChange }) {
   const dialogRef = useRef(null);
-  const { data: report, loading, error, retry } = useAdminReport(reportId);
+  const { data: report, loading, error, retry, updateData } = useAdminReport(reportId);
 
   useEffect(() => {
     const dialog = dialogRef.current;
     if (!dialog.open) dialog.showModal();
   }, []);
+
+  function handleRevised(updatedReport) {
+    updateData(() => updatedReport);
+    onChange(updatedReport);
+  }
 
   return (
     <dialog ref={dialogRef} aria-labelledby="admin-report-detail-title" onClose={onClose} className="m-auto max-h-[90dvh] w-[min(30rem,calc(100%-2rem))] overflow-y-auto rounded-xl border border-stone-300 bg-[#fffdf4] p-4 text-arang backdrop:bg-arang/55 sm:p-5">
@@ -55,7 +61,18 @@ export default function ReportDetailDialog({ reportId, onClose }) {
       {loading || error || !report ? (
         <ReportFeedback loading={loading} error={error} onRetry={retry} emptyMessage="Detail laporan tidak tersedia." />
       ) : (
-        <ReportSummary report={report} />
+        <>
+          <ReportSummary report={report} />
+          <div role="status">
+            {report.revisionNote && (
+              <div className="mt-3 rounded-md border border-red-300 bg-red-50 p-2.5">
+                <h3 className="text-red-700">Diminta diperbaiki</h3>
+                <p className="mt-1 break-words whitespace-pre-line">{report.revisionNote}</p>
+              </div>
+            )}
+          </div>
+          {report.status === "submitted" && <RevisionForm reportId={reportId} onSent={handleRevised} />}
+        </>
       )}
     </dialog>
   );

@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
+import { clearSession, DASHBOARD_BY_ROLE, getSession } from "../../../utils/session";
 import { ArrowRightIcon, BrandMark, PinIcon } from "./index";
 import HeroChili3D from "./HeroChili3D";
 
@@ -11,7 +12,25 @@ const NAV_LINKS = [
   { href: "#faq", label: "FAQ" },
 ];
 
-export default function LandingHero() {
+function AccountButton() {
+  const [role, setRole] = useState(() => getSession()?.user.role);
+
+  if (DASHBOARD_BY_ROLE[role]) {
+    return <Link className="button button--nav" to={DASHBOARD_BY_ROLE[role]}>Dashboard</Link>;
+  }
+
+  if (role) {
+    const logout = () => {
+      clearSession();
+      setRole(undefined);
+    };
+    return <button className="button button--nav" type="button" onClick={logout}>Keluar</button>;
+  }
+
+  return <Link className="button button--nav" to="/login">Login</Link>;
+}
+
+export default function LandingHero({ branchCount }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
 
   return (
@@ -37,7 +56,7 @@ export default function LandingHero() {
               <a key={href} href={href} onClick={() => setMobileNavOpen(false)}>{label}</a>
             ))}
           </div>
-          <Link className="button button--nav" to="/login">Login</Link>
+          <AccountButton />
         </nav>
 
         <div className="hero-content">
@@ -55,12 +74,11 @@ export default function LandingHero() {
                 Mulai Pesan <ArrowRightIcon />
               </a>
               <a className="button button--outline" href="#cabang">
-                Cari Cabang Terdekat <PinIcon size={15} />
+                Lihat Cabang <PinIcon size={15} />
               </a>
             </div>
             <div className="hero-highlights">
-              <span>6 cabang</span>
-              <i />
+              {branchCount > 0 && <><span>{branchCount} cabang</span><i /></>}
               <span>Ambil sendiri</span>
               <i />
               <span>Antar dari cabang</span>
@@ -75,7 +93,7 @@ export default function LandingHero() {
                 <span>Sambal khas, teman makan favorit.</span>
               </div>
             </div>
-            <div className="hero-art-note"><PinIcon size={14} /> 6 cabang · pilih yang terdekat</div>
+            {branchCount > 0 && <div className="hero-art-note"><PinIcon size={14} /> {branchCount} cabang</div>}
           </div>
         </div>
       </div>

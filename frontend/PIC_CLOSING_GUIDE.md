@@ -1,6 +1,13 @@
-# Panduan PIC Closing Sambal Joelid
+# Panduan Laporan Harian PIC Sambal Joelid
 
-Closing adalah langkah ketiga laporan harian PIC Cabang. Halaman ini mencatat pesanan, stok akhir, pemasukan, dan pengeluaran. **Simpan Draft** menyimpan data sementara. Tombol **Lanjut ke Kirim Laporan** menunggu route pengiriman dan validasi laporan.
+PIC Cabang mengisi laporan harian lewat empat langkah. Keempatnya memakai satu laporan yang sama, jadi stok dari Buka Toko dan Kiriman langsung terbaca di Closing.
+
+| Langkah | Alamat | File |
+| --- | --- | --- |
+| 1. Buka Toko | `/pic/dashboard` | [OpeningPage.jsx](src/features/pic/pages/OpeningPage.jsx) |
+| 2. Kiriman | `/pic/kiriman` | [KirimanPage.jsx](src/features/pic/pages/KirimanPage.jsx) |
+| 3. Closing | `/pic/closing` | [ClosingPage.jsx](src/features/pic/pages/ClosingPage.jsx) |
+| 4. Kirim Laporan | `/pic/report` | [ReportPage.jsx](src/features/pic/pages/ReportPage.jsx) |
 
 ## Menjalankan halaman
 
@@ -11,70 +18,77 @@ npm ci
 npm run dev
 ```
 
-`ClosingPage` diekspor dari [pages/index.jsx](src/features/pic/pages/index.jsx). Router utama masih memakai placeholder PIC. Untuk menguji mock tanpa backend, tambahkan route khusus pengembangan berikut **sementara** pada daftar route lokal. Akses `/pic/preview-closing`, lalu hapus perubahan router setelah pengujian.
+Login dengan akun PIC di `/login`. Penjagaan login dipasang sekali di induk `/pic` dan `/admin` pada [Router.jsx](src/routes/Router.jsx), jadi halaman baru di bawahnya otomatis ikut terlindungi.
 
-```jsx
-import { ClosingPage } from "../features/pic/pages";
+## Aturan laporan
 
-const previewRoutes = import.meta.env.DEV
-  ? [{ path: "/pic/preview-closing", element: <ClosingPage /> }]
-  : [];
-```
-
-Sebarkan `...previewRoutes` ke daftar route pada `createBrowserRouter`. Saat route resmi ditetapkan tim, pasang `ClosingPage` di dalam `ProtectedRoute` dengan `allowedRoles={["pic_cabang"]}`.
+- Satu cabang punya satu laporan per tanggal. Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
+- Isian tersimpan sendiri satu detik setelah PIC berhenti mengetik. Pindah langkah, ganti tanggal, dan keluar menunggu simpanan selesai dulu.
+- Catatan wajib diisi kalau stok awal beda dari sisa kemarin. Alasan wajib diisi kalau stok akhir beda dari hitungan.
+- Laporan baru bisa dikirim kalau tiga langkah pertama lengkap. Aturannya ada di [reportProgress.js](src/utils/reportProgress.js) dan dicek ulang server di [reportSummary.js](../backend/src/utils/reportSummary.js). Kalau salah satu diubah, yang satunya ikut diubah.
+- Setelah dikirim, laporan terkunci. Kuncinya terbuka lagi kalau Admin menekan **Minta revisi** di detail laporan.
 
 ## Struktur kode
 
+Folder di `src/features` hanya berisi `components` dan `pages`. Data, hook, service, dan rumus ada di `src/data`, `src/hooks`, `src/services`, dan `src/utils`.
+
 | File | Tanggung jawab |
 | --- | --- |
-| [ClosingPage.jsx](src/features/pic/pages/ClosingPage.jsx) | Merangkai layout, keadaan loading/error, empat bagian laporan, dan tombol simpan. |
-| [ClosingBanner.jsx](src/features/pic/components/ClosingBanner.jsx), [PicLayout.jsx](src/features/pic/components/PicLayout.jsx) | Status draft, navigasi antarbagian, dan identitas PIC. |
-| [ClosingSections.jsx](src/features/pic/components/ClosingSections.jsx) | Titik impor untuk `OrdersSection`, `StockSection`, `IncomeSection`, dan `ExpenseSection`. Masing-masing mempunyai file sendiri. |
-| [OrderEditor.jsx](src/features/pic/components/OrderEditor.jsx), [ClosingFields.jsx](src/features/pic/components/ClosingFields.jsx) | Form tambah/edit pesanan dan komponen input yang dipakai ulang. |
-| [useClosingReport.js](src/features/pic/hooks/useClosingReport.js) | Memuat laporan, mencoba ulang, mengelola edit, dan menyimpan draft. |
-| [closingService.js](src/features/pic/services/closingService.js) | Memilih mock atau REST API dan memeriksa struktur data yang diterima. |
-| [closingData.js](src/features/pic/data/closingData.js), [closingCalculations.js](src/features/pic/utils/closingCalculations.js) | Data awal, perhitungan stok dan pemasukan, serta format angka. |
-| [closingContext.js](src/features/pic/utils/closingContext.js), [ClosingPage.css](src/features/pic/pages/ClosingPage.css) | Identitas PIC dari sesi, tanggal operasional WIB, key draft, dan styling halaman. |
+| [PicLayout.jsx](src/features/pic/components/PicLayout.jsx) | Induk semua halaman PIC. Memegang isi laporan, menu langkah beserta statusnya, dan tombol keluar. |
+| [useClosingReport.js](src/hooks/useClosingReport.js) | Memuat, menyimpan otomatis, mengirim, dan mengganti tanggal laporan. |
+| [usePicReport.js](src/hooks/usePicReport.js) | Dipakai halaman dan komponen untuk membaca laporan dari `PicLayout`. |
+| [ReportStep.jsx](src/features/pic/components/ReportStep.jsx), [StepFooter.jsx](src/features/pic/components/StepFooter.jsx), [ReportNotices.jsx](src/features/pic/components/ReportNotices.jsx) | Kerangka tiap langkah: judul, keadaan memuat dan gagal, pemberitahuan, tombol lanjut. |
+| [closingService.js](src/services/closingService.js) | Semua panggilan API laporan PIC. |
+| [closingData.js](src/data/closingData.js), [reportSteps.js](src/data/reportSteps.js) | Bentuk laporan kosong, pilihan di form, dan daftar langkah. |
+| [closingCalculations.js](src/utils/closingCalculations.js), [reportDate.js](src/utils/reportDate.js) | Rumus stok dan total, serta tanggal operasional. |
 
-## Mode mock dan REST API
+## Penyimpanan
 
-Mode mock aktif secara default. Perubahan disimpan otomatis di `sessionStorage` pada tab yang sama dengan key `sj_closing_draft:<id atau nama PIC>:<id cabang>:<YYYY-MM-DD>`. Refresh pada tab yang sama memuat draft tersebut. Pada mode REST, draft dikirim saat PIC menekan **Simpan Draft**.
+Semua laporan disimpan di tabel `daily_reports` di Neon lewat backend, jadi backend harus menyala saat mengerjakan halaman PIC dan Daftar Laporan Admin. `VITE_API_URL` di `frontend/.env.local` hanya perlu diisi kalau backend lokal tidak berjalan di port 9000.
 
-Setelah kontrak API tersedia, gunakan konfigurasi lokal berikut. `VITE_API_URL` adalah alamat publik API Express.
+Skemanya ada di [008_daily_reports.sql](../backend/migrations/008_daily_reports.sql). Berkas itu sudah dijalankan di Neon pada 15 Desember 2026, jadi hanya perlu dijalankan lagi kalau memakai database baru.
 
-```dotenv
-VITE_CLOSING_USE_MOCK=false
-VITE_API_URL=http://localhost:5000/api/v1
-```
+## Kontrak API
 
-| Operasi | Kontrak sementara yang dipakai frontend |
+Dokumentasi lengkapnya ada di Swagger (`/api-docs`), bagian **Laporan Harian**.
+
+| Operasi | Request |
 | --- | --- |
-| Muat laporan | `GET /api/v1/reports/closing?date=YYYY-MM-DD`. Respons `{ data: { id_report, closing } }`. Tanggal mengikuti Asia/Jakarta. Laporan harian perlu tersedia sebelum draft bisa disimpan. |
-| Simpan draft | `PATCH /api/v1/reports/:id/closing`. Body `{ closing }`. Respons sukses `2xx` menandai salinan yang dikirim sebagai tersimpan. |
-| Autentikasi | Kedua request memakai `Authorization: Bearer <token>` dari sesi login proyek. Backend memvalidasi token, role `pic_cabang`, dan kepemilikan laporan berdasarkan cabang. |
+| Muat laporan | `GET /api/v1/reports/closing?date=YYYY-MM-DD`. Ikut membawa `sisa_kemarin` dan `perlu_revisi`. |
+| Simpan pertama kali | `POST /api/v1/reports/opening` dengan `{ tanggal, closing }`. |
+| Simpan berikutnya | `PATCH /api/v1/reports/:id/closing` dengan `{ versi, closing }`. |
+| Kirim | `POST /api/v1/reports/:id/submit` dengan `{ versi }`. Total dihitung server. |
+| Minta revisi (Admin) | `PATCH /api/v1/admin/reports/:id/revision` dengan `{ catatan }`. |
 
-Objek `closing` selalu memuat empat array, termasuk saat isinya kosong.
+Cabang selalu dibaca dari akun yang login. `versi` naik setiap kali laporan berubah. Kalau nomor yang dikirim tertinggal, server menjawab 409 dan PIC diminta memuat ulang, supaya isian dari dua HP tidak saling menimpa.
+
+Isi `closing`:
 
 | Field | Isi |
 | --- | --- |
-| `orders` | ID, nama pelanggan, sumber dan jenis pesanan, jumlah per produk, metode pembayaran, dan nominal Rupiah. |
-| `stocks` | ID bahan, satuan, stok awal, kiriman masuk, hasil hitung fisik, dan alasan selisih. |
-| `deliveries` | Data penjualan ojol, jumlah pesanan, dan persentase potongan. `fee: null` menandakan potongan belum tersedia. |
-| `expenses` | ID baris, keterangan pengeluaran, dan nominal Rupiah. |
+| `opening` | Jam buka dan petugas jaga. |
+| `stocks` | Tiap bahan: satuan, stok awal, catatan, stok akhir, dan alasan selisih. |
+| `stockDeliveries`, `noDeliveryToday` | Kiriman yang datang, atau tanda bahwa hari itu tidak ada kiriman. |
+| `orders` | Pesanan langsung: pelanggan, jenis, jumlah per produk, metode bayar, dan total. |
+| `deliveries` | Jumlah pesanan dan penjualan per aplikasi ojol. `fee: null` berarti potongannya belum diatur Admin. |
+| `expenses` | Keterangan dan nominal pengeluaran. |
 
-Gunakan [closingData.js](src/features/pic/data/closingData.js) sebagai contoh bentuk setiap baris. Input yang belum diisi dapat masuk sebagai string kosong di draft. Sepakati cara backend menormalisasi nilai kosong dan menetapkan ID permanen sebelum menyimpan ke PostgreSQL.
+Input yang belum diisi dikirim sebagai string kosong.
 
-## Handoff integrasi
+## Yang belum ada
 
-- Ambil stok awal dari Buka Toko, stok masuk dari Kiriman, dan potongan ojol dari pengaturan Admin. Sepakati faktor konversi porsi nasi ke kilogram agar pemakaian beras bisa dihitung.
-- Validasi ulang data dan hitung ulang total di backend saat laporan dikirim. Sepakati kapan alasan selisih diwajibkan dan bagaimana status laporan berubah setelah pengiriman.
-- Hubungkan route pengiriman bersama pemilik fitur. Uji satu alur lengkap dari draft PIC sampai laporan muncul di Daftar Laporan Admin.
+- Foto nota kiriman dan pengeluaran, karena tempat penyimpanan file belum dipilih.
+- Potongan ojol dari pengaturan Admin, jadi pemasukan bersih ojol belum bisa dihitung.
+- Pemakaian beras, karena ukuran satu porsi nasi dalam kilogram belum disepakati.
+- Halaman Riwayat Laporan, dan isi laporan lengkap di detail Admin (sekarang masih ringkasan).
+- Pemberitahuan WhatsApp saat Admin meminta revisi. Sekarang catatannya tampil saat PIC membuka halaman laporan.
 
-## Pengecekan sebelum push
+## Pengecekan sebelum commit
 
 ```bash
-npx eslint src/features/pic
+npm test
+npm run lint
 npm run build
 ```
 
-Buka preview dan uji tambah/edit pesanan manual, hitungan stok, pemasukan, tambah/hapus pengeluaran, reload draft, dan tombol coba lagi setelah gagal memuat. Pastikan tombol kirim tetap sesuai status integrasi. Build utama perlu diuji bersama preview selama `ClosingPage` belum dipakai router utama agar modul Closing benar-benar ikut dikompilasi.
+[pic-flow.test.jsx](tests/pic-flow.test.jsx) menjalankan alur PIC dari awal sampai terkirim, [pic-api.test.jsx](tests/pic-api.test.jsx) menguji simpanan, koneksi putus, dan bentrok antar-HP, dan [admin-reports.test.jsx](tests/admin-reports.test.jsx) menguji halaman Admin. Ketiganya memakai server tiruan. Aturan server aslinya dites lewat `npm test` di folder `backend`.

@@ -1,21 +1,11 @@
-import { useEffect, useState } from 'react';
+import { useState } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
-import { fetchStores, registerUser } from '../../../services/api.service.js';
+import { registerUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
-
-const DEFAULT_STORES = [
-  { id_store: 'cabang-tebet', nama_cabang: 'Cabang Tebet (PSPT)' },
-  { id_store: 'cabang-2', nama_cabang: 'Cabang 2' },
-  { id_store: 'cabang-3', nama_cabang: 'Cabang 3' },
-  { id_store: 'cabang-4', nama_cabang: 'Cabang 4' },
-  { id_store: 'cabang-5', nama_cabang: 'Cabang 5' },
-  { id_store: 'cabang-6', nama_cabang: 'Cabang 6' },
-];
 
 export default function RegisterPage() {
   const navigate = useNavigate();
-  const [stores, setStores] = useState(DEFAULT_STORES);
   const [agreed, setAgreed] = useState(false);
   const [loading, setLoading] = useState(false);
   const [serverError, setServerError] = useState('');
@@ -25,20 +15,12 @@ export default function RegisterPage() {
   const [showConfirmPassword, setShowConfirmPassword] = useState(false);
 
   const [form, setForm] = useState({
-    role: 'pic_cabang',
     nama_lengkap: '',
     email: '',
     no_whatsapp: '',
-    id_store: '',
     password: '',
     confirm_password: '',
   });
-
-  useEffect(() => {
-    fetchStores().then((data) => {
-      if (data.length > 0) setStores(data);
-    });
-  }, []);
 
   // Hitung kekuatan kata sandi (4 bar seperti mockup)
   const getPasswordStrength = (pwd) => {
@@ -59,9 +41,6 @@ export default function RegisterPage() {
     }
     if (!/^08[0-9]{8,12}$/.test(form.no_whatsapp.trim())) {
       errs.no_whatsapp = 'Nomor WhatsApp harus diawali 08 (10-14 digit).';
-    }
-    if (form.role === 'pic_cabang' && !form.id_store) {
-      errs.id_store = 'Pilih cabang yang kamu pegang.';
     }
     if (form.password.length < 8) {
       errs.password = 'Kata sandi minimal 8 karakter.';
@@ -99,7 +78,7 @@ export default function RegisterPage() {
   return (
     <div className="min-h-screen grid grid-cols-1 lg:grid-cols-2 bg-grey-nasi font-sans">
       {/* Panel Kiri */}
-      <div className="relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-b-4 lg:border-b-0 lg:border-r-4 border-yellow-joelid">
+      <div className="order-2 lg:order-1 relative overflow-hidden bg-green-joelid text-white p-8 lg:p-14 flex flex-col justify-between border-t-4 lg:border-t-0 lg:border-r-4 border-yellow-joelid">
         <div className="pointer-events-none absolute -top-16 -right-16 w-72 h-72 rounded-full border-[28px] border-white/5" />
         <div className="pointer-events-none absolute -bottom-24 -left-24 w-80 h-80 rounded-full border-[32px] border-white/5" />
 
@@ -116,9 +95,9 @@ export default function RegisterPage() {
 
         <div className="relative z-10 my-10 space-y-5">
           {[
-            'Customer, PIC Cabang, atau Admin Pusat terdaftar sesuai hak akses.',
-            'Data stok, keuangan, dan pesanan setiap cabang tersimpan aman.',
-            'PIC mengisi laporan cabang, Admin memantau seluruh 6 cabang.',
+            'Satu akun untuk pelanggan Sambal Joelid, daftarnya gratis.',
+            'Menu dan lokasi cabang tetap bisa dilihat tanpa punya akun.',
+            'PIC Cabang tidak daftar di sini. Minta akunnya ke Admin Pusat.',
           ].map((text, idx) => (
             <div key={idx} className="flex items-center gap-4">
               <span className="w-8 h-8 rounded-full bg-yellow-joelid text-arang font-heading font-bold text-xs flex items-center justify-center shrink-0">
@@ -130,13 +109,12 @@ export default function RegisterPage() {
         </div>
 
         <p className="relative z-10 text-xs text-white/80">
-          Sistem Manajemen Operasional & Pemesanan Sambal Joelid
+          Pecel lele dan sambal khas Joelid
         </p>
       </div>
 
       {/* Panel Kanan: Form Daftar Akun */}
-      <div className="flex items-center justify-center px-6 pb-6 pt-28 lg:p-10">
-        <div className="relative w-full max-w-lg">
+      <div className="order-1 lg:order-2 flex items-center justify-center px-6 pb-10 pt-24 lg:p-10">        <div className="relative w-full max-w-lg">
           <AuthMascot
             error={serverError || (Object.keys(fieldErrors).length > 0 ? fieldErrors : null)}
             busy={loading}
@@ -146,7 +124,7 @@ export default function RegisterPage() {
           <div className="w-full bg-green-joelid text-white rounded-2xl p-7 lg:p-8 shadow-xl border-b-4 border-yellow-joelid">
             <h1 className="font-heading text-2xl font-bold text-white">Daftar Akun</h1>
             <p className="text-xs text-white/85 mt-1">
-              Pilih peran akun Anda untuk mengakses dashboard operasional atau pemesanan.
+              Khusus pelanggan. Isi data di bawah, lalu masuk dengan email dan kata sandimu.
             </p>
 
             {serverError && (
@@ -164,44 +142,6 @@ export default function RegisterPage() {
             )}
 
             <form onSubmit={handleSubmit} noValidate className="mt-5 space-y-4">
-              {/* Pilihan Role */}
-              <div>
-                <span className="block text-xs font-semibold text-white mb-2">Kamu daftar sebagai</span>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {[
-                    { id: 'customer', title: 'Customer', desc: 'Pesan menu & transaksi' },
-                    { id: 'pic_cabang', title: 'PIC Cabang', desc: 'Isi laporan harian cabang' },
-                    { id: 'admin_pusat', title: 'Admin Pusat', desc: 'Memantau semua cabang' },
-                  ].map((item) => {
-                    const active = form.role === item.id;
-                    return (
-                      <button
-                        key={item.id}
-                        type="button"
-                        onClick={() => setForm({ ...form, role: item.id, id_store: '' })}
-                        className={`text-left rounded-lg p-3 border-2 transition cursor-pointer ${
-                          active
-                            ? 'bg-white text-arang border-yellow-joelid shadow'
-                            : 'bg-white/90 text-arang/80 border-transparent hover:bg-white'
-                        }`}
-                      >
-                        <div className="flex items-center gap-2">
-                          <span
-                            className={`w-3.5 h-3.5 rounded-full border flex items-center justify-center ${
-                              active ? 'border-green-joelid' : 'border-gray-400'
-                            }`}
-                          >
-                            {active && <span className="w-2 h-2 rounded-full bg-green-joelid" />}
-                          </span>
-                          <span className="font-heading font-bold text-xs">{item.title}</span>
-                        </div>
-                        <p className="text-[11px] text-gray-600 mt-1 leading-snug">{item.desc}</p>
-                      </button>
-                    );
-                  })}
-                </div>
-              </div>
-
               {/* Nama Lengkap */}
               <div>
                 <label className="block text-xs font-semibold text-white mb-1">Nama lengkap</label>
@@ -247,33 +187,6 @@ export default function RegisterPage() {
                   )}
                 </div>
               </div>
-
-              {/* Dropdown Cabang (Hanya muncul jika role === pic_cabang) */}
-              {form.role === 'pic_cabang' && (
-                <div>
-                  <label className="block text-xs font-semibold text-white mb-1">
-                    Cabang yang kamu pegang
-                  </label>
-                  <select
-                    value={form.id_store}
-                    onChange={(e) => setForm({ ...form, id_store: e.target.value })}
-                    className="w-full rounded-lg bg-white text-arang px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-yellow-joelid"
-                  >
-                    <option value="">Pilih cabang</option>
-                    {stores.map((s) => (
-                      <option key={s.id_store} value={s.id_store}>
-                        {s.nama_cabang}
-                      </option>
-                    ))}
-                  </select>
-                  <p className="text-[11px] text-white/80 mt-1">
-                    Kamu hanya bisa melihat dan mengisi laporan cabang ini.
-                  </p>
-                  {fieldErrors.id_store && (
-                    <p className="mt-1 text-[11px] font-medium text-yellow-joelid">{fieldErrors.id_store}</p>
-                  )}
-                </div>
-              )}
 
               {/* Kata Sandi & Ulangi Kata Sandi */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -356,7 +269,7 @@ export default function RegisterPage() {
                     className="w-4 h-4 mt-0.5 accent-yellow-joelid rounded"
                   />
                   <span>
-                    Saya paham data yang saya isi dipakai untuk sistem operasional dan transaksi Sambal Joelid.
+                    Saya setuju data ini dipakai untuk akun pelanggan Sambal Joelid.
                   </span>
                 </label>
                 {fieldErrors.agreed && (

@@ -1,4 +1,4 @@
-import { REPORT_STATUSES } from "../data/reportStatuses";
+import { REPORT_STATUSES } from "../../../data/reportStatuses";
 
 const STATUS_STYLES = {
   submitted: "bg-green-joelid/10 text-green-joelid",

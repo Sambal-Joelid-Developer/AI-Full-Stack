@@ -3,7 +3,7 @@ import {
   formatReportAmount,
   formatReportDate,
   formatReportTime,
-} from "../utils/reportFormatters";
+} from "../../../utils/reportFormatters";
 
 const COLUMNS = [
   "Tanggal", "Cabang", "PIC", "Status", "Pesanan", "Pemasukan", "Pengeluaran", "Dikirim", "Aksi",
@@ -23,9 +23,11 @@ function ReportRow({ report, onOpen }) {
       <td className="text-right whitespace-nowrap tabular-nums">{formatReportAmount(report.expenses)}</td>
       <td className="text-stone-600 tabular-nums">{formatReportTime(report.submittedAt)}</td>
       <td className="text-right">
-        <button type="button" aria-label={`Buka laporan ${report.branchName}, ${date}`} onClick={() => onOpen(report.id)} className="rounded-lg border border-green-joelid px-2 py-1 text-[0.9em] font-semibold text-green-joelid hover:bg-green-joelid/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-joelid">
-          Buka
-        </button>
+        {report.status !== "not_started" && (
+          <button type="button" aria-label={`Buka laporan ${report.branchName}, ${date}`} onClick={() => onOpen(report.id)} className="rounded-lg border border-green-joelid px-2 py-1 text-[0.9em] font-semibold text-green-joelid hover:bg-green-joelid/10 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-green-joelid">
+            Buka
+          </button>
+        )}
       </td>
     </tr>
   );

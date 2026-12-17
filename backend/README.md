@@ -84,6 +84,55 @@ Endpoint yang butuh login (misalnya `GET /auth/me`) dicoba lewat tombol **Author
 
 ---
 
+## Akun dan Peran
+
+| Peran | Cara membuat akun |
+| --- | --- |
+| Customer | Daftar sendiri di halaman `/register` (`POST /auth/signup`). Field `role` dan `id_store` dari body diabaikan. |
+| PIC Cabang | Dibuat Admin Pusat, tidak ada pendaftaran mandiri. |
+| Admin Pusat | Dibuat developer lewat terminal, tidak ada endpoint-nya. |
+
+Membuat akun admin (jalankan di folder `backend`, database mengikuti `DATABASE_URL` di `.env`):
+
+```bash
+npm run admin:create
+```
+
+Kalau emailnya sudah terdaftar sebagai admin, perintah yang sama dipakai untuk mengganti kata sandinya.
+
+---
+
+## Laporan Harian PIC
+
+Memakai tabel `daily_reports` dari `migrations/008_daily_reports.sql`, yang sudah dijalankan di Neon pada 15 Desember 2026. Untuk database baru, jalankan semua file di `migrations` berurutan.
+
+| Endpoint | Peran | Kegunaan |
+| --- | --- | --- |
+| `GET /reports/closing?date=YYYY-MM-DD` | PIC | Isi laporan cabang sendiri, sisa stok kemarin, dan laporan yang perlu direvisi. |
+| `POST /reports/opening` | PIC | Membuat laporan saat isian pertama disimpan. |
+| `PATCH /reports/:id_report/closing` | PIC | Menyimpan isi laporan. |
+| `POST /reports/:id_report/submit` | PIC | Mengirim laporan. Server mengecek kelengkapan dan menghitung total. |
+| `GET /admin/reports` | Admin | Daftar laporan semua cabang 90 hari terakhir. |
+| `GET /admin/reports/:id_report` | Admin | Ringkasan satu laporan. |
+| `PATCH /admin/reports/:id_report/revision` | Admin | Membuka kunci laporan supaya PIC bisa memperbaikinya. |
+
+- Cabang PIC selalu dibaca dari akunnya di database, tidak pernah dari request. Laporan cabang lain dijawab 404.
+- Laporan terkunci setelah dikirim dan baru terbuka lagi kalau Admin meminta revisi.
+- `versi` mencegah isian dari dua perangkat saling menimpa. Kalau versinya tertinggal, API menjawab 409 dan halaman PIC meminta muat ulang.
+- Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
+
+---
+
+## Menjalankan Tes
+
+```bash
+npm test
+```
+
+Tes memakai Postgres sementara di memori (PGlite) dengan skema dari folder `migrations`, jadi tidak menyentuh database Neon.
+
+---
+
 ## Penambahan Fitur Baru
 Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard Admin, atau Pemesanan Customer), ikuti alur layer berikut:
 

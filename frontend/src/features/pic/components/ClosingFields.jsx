@@ -1,3 +1,12 @@
+import usePicReport from "../../../hooks/usePicReport";
+
+// Pembungkus isian laporan. Semua input di dalamnya ikut mati setelah laporan terkirim.
+export function ReportFields({ className = "pic-sections", children }) {
+  const { locked } = usePicReport();
+
+  return <fieldset className={`min-w-0 ${className}`} disabled={locked}>{children}</fieldset>;
+}
+
 // Container yang digunakan oleh seluruh section Closing.
 export function SectionCard({
   id,
@@ -21,25 +30,29 @@ export function SectionCard({
   );
 }
 
-// Input angka dengan konfigurasi yang dapat digunakan kembali.
+// Input angka yang dipakai semua langkah. Angka minus ditolak karena stok dan uang tidak mungkin minus.
 export function NumberInput({
   value,
   onChange,
   label,
+  className = "pic-input pic-number-input",
   step = "1",
-  required = false,
+  ...props
 }) {
   return (
     <input
+      {...props}
       type="number"
-      className="pic-input pic-number-input"
+      className={className}
       min="0"
       step={step}
+      inputMode={step === "1" ? "numeric" : "decimal"}
       value={value ?? ""}
-      required={required}
       aria-label={label}
       placeholder="0"
-      onChange={(event) => onChange(event.target.value)}
+      onChange={(event) => {
+        if (!(Number(event.target.value) < 0)) onChange(event.target.value);
+      }}
     />
   );
 }

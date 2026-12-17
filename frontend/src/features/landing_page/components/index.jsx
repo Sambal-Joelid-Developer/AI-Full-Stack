@@ -1,5 +1,5 @@
 // Komponen presentasional khusus landing page.
-// Edit bentuk/ikon di sini; data konten (menu, cabang, FAQ) ada di folder ../data.
+// Edit bentuk/ikon di sini. Teks FAQ dan cerita usaha ada di src/data, menu dan cabang diambil dari API.
 
 export function BrandMark({ compact = false, light = false }) {
   return (
