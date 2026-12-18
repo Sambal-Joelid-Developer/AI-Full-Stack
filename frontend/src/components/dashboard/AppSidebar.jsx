@@ -6,7 +6,8 @@ const focusRing = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-
 const footerButton = `flex min-h-10 items-center gap-2.5 rounded-lg p-2.5 text-[13px] text-white hover:bg-white/10 ${focusRing}`;
 
 // Sidebar Admin. Bentuk dan warnanya disamakan dengan sidebar PIC (pic-sidebar) supaya dua area terasa satu aplikasi.
-// Di layar lebar bisa dikecilkan jadi ikon saja, di HP jadi laci.
+// Di layar lebar bisa dikecilkan jadi ikon saja, di HP dan tablet jadi laci. Laci yang tertutup dibuat invisible,
+// bukan cuma digeser keluar layar, supaya tombol Tab dan pembaca layar tidak masuk ke menu yang tidak terlihat.
 export default function AppSidebar({
   roleLabel, groupLabel, items, userName, onLogout, collapsed, onToggleCollapsed, mobileOpen, onCloseMobile, mascot,
 }) {
@@ -19,7 +20,7 @@ export default function AppSidebar({
       )}
       <aside
         aria-label="Menu utama"
-        className={`fixed inset-y-0 left-0 z-40 flex w-[17rem] shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r-[5px] border-dash-accent bg-dash-sidebar py-6 text-white transition-transform lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 lg:transition-[width] ${mobileOpen ? "translate-x-0" : "-translate-x-full"} ${narrow ? "px-3 lg:w-[5.25rem]" : "px-4 lg:w-[16.25rem]"}`}
+        className={`fixed inset-y-0 left-0 z-40 flex w-[17rem] shrink-0 flex-col overflow-x-hidden overflow-y-auto border-r-[5px] border-dash-accent bg-dash-sidebar py-6 text-white transition-[transform,visibility] lg:visible lg:sticky lg:top-0 lg:z-auto lg:h-dvh lg:translate-x-0 lg:transition-[width] ${mobileOpen ? "translate-x-0" : "-translate-x-full max-lg:invisible"} ${narrow ? "px-3 lg:w-[5.25rem]" : "px-4 lg:w-[16.25rem]"}`}
       >
         <button type="button" onClick={onCloseMobile} aria-label="Tutup menu" className={`absolute top-3 right-3 rounded-lg p-1.5 text-white/80 hover:bg-white/10 lg:hidden ${focusRing}`}>
           <X aria-hidden="true" className="size-5" />
