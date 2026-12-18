@@ -1,5 +1,5 @@
 import { Link } from "react-router-dom";
-import { BrandMark, BuddySpot } from "./index";
+import { BrandMark, BuddySpot } from "./LandingParts";
 
 export default function LandingFooter() {
   return (

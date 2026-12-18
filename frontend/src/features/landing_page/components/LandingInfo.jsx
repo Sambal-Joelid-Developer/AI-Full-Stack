@@ -1,4 +1,5 @@
-import { ArrowRightIcon, BuddySpot, HistoryIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, HistoryIcon } from "./LandingIcons";
+import { BuddySpot, SectionHeading } from "./LandingParts";
 import { storyTimeline } from "../../../data/aboutData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 import aboutPhotoUrl from "../../../assets/images/tentang-joelid.jpeg";

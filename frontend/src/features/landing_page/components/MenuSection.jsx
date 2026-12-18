@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { BuddySpot, MenuDishIcon, PlusIcon, SectionHeading } from "./index";
+import { MenuDishIcon, PlusIcon } from "./LandingIcons";
+import { BuddySpot, SectionHeading } from "./LandingParts";
 import useMenu from "../../../hooks/useMenu";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 

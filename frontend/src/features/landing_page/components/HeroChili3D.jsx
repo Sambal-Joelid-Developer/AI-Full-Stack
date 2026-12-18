@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { ChiliIllustration } from "./index";
+import { ChiliIllustration } from "./LandingIcons";
 import { isIntroDone, onIntroDone } from "../../../components/mascot/introState";
 
 // Cabai 3D di atas cobek dalam lingkaran hero. three.js dimuat terpisah (lazy) supaya bundle awal tetap ringan.

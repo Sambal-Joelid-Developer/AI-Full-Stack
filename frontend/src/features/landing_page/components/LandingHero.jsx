@@ -1,7 +1,8 @@
 import { useState } from "react";
 import { Link } from "react-router-dom";
 import { clearSession, DASHBOARD_BY_ROLE, getSession } from "../../../utils/session";
-import { ArrowRightIcon, BrandMark, PinIcon } from "./index";
+import { ArrowRightIcon, PinIcon } from "./LandingIcons";
+import { BrandMark } from "./LandingParts";
 import HeroChili3D from "./HeroChili3D";
 
 const NAV_LINKS = [

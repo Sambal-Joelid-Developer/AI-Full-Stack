@@ -4,7 +4,7 @@ import BranchSection from "../components/BranchSection";
 import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
 import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
-import { Toast } from "../components";
+import { Toast } from "../components/LandingParts";
 import ScrollBuddy from "../components/ScrollBuddy";
 import useLandingNotice from "../../../hooks/useLandingNotice";
 import useBranches from "../../../hooks/useBranches";

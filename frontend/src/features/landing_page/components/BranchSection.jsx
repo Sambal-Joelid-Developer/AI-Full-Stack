@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { ArrowRightIcon, BuddySpot, PinIcon, SearchIcon, SectionHeading } from "./index";
+import { ArrowRightIcon, PinIcon, SearchIcon } from "./LandingIcons";
+import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 export default function BranchSection({ branches, status, retry, showNotice }) {

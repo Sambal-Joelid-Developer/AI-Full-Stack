@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowRightIcon, BuddySpot, SectionHeading } from "./index";
+import { ArrowRightIcon } from "./LandingIcons";
+import { BuddySpot, SectionHeading } from "./LandingParts";
 import { faqs } from "../../../data/faqData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
