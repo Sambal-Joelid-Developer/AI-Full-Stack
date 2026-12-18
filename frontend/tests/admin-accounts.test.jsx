@@ -38,6 +38,10 @@ beforeEach(() => {
     }
     const orang = pic.find(({ id_user }) => path.startsWith(`/admin/pics/${id_user}`));
     if (orang && path.endsWith("/password")) return null;
+    if (orang && method === "DELETE") {
+      pic = pic.filter((akun) => akun !== orang);
+      return null;
+    }
     if (orang && method === "PATCH") {
       Object.assign(orang, isi, isi.id_store !== undefined
         ? { nama_cabang: cabang.find(({ id_store }) => id_store === isi.id_store)?.nama_cabang ?? null }
@@ -68,6 +72,7 @@ test("ringkasan akun dan kartu cabang memakai data server", async () => {
   expect(within(rusun).getByText(/Belum ada PIC/)).toBeTruthy();
   const cervino = screen.getByRole("heading", { name: "Cervino", level: 3 }).closest("article");
   expect(within(cervino).getByText("Terkirim")).toBeTruthy();
+  expect(within(cervino).getByText(/Sudah ada PIC/)).toBeTruthy();
 });
 
 test("cabang baru dicek dulu sebelum dikirim", async () => {
@@ -136,4 +141,40 @@ test("detail PIC bisa mengganti kata sandi dan menonaktifkan akun", async () => 
   fireEvent.click(within(detail).getByRole("button", { name: "Nonaktifkan akun" }));
   await waitFor(() => expect(permintaan(catatan, "PATCH", `/admin/pics/${pic[0].id_user}`)[0].isi).toEqual({ status: "inactive" }));
   expect(await within(detail).findByRole("button", { name: "Aktifkan lagi" })).toBeTruthy();
+});
+
+const pilihan = (select) => [...select.options].map((option) => [option.textContent, option.disabled]);
+
+test("form tambah PIC cuma menawarkan cabang yang belum punya PIC", async () => {
+  await bukaTabPic();
+  fireEvent.click(screen.getByRole("button", { name: "Tambah PIC" }));
+  const form = await screen.findByRole("dialog");
+  expect(pilihan(within(form).getByLabelText(/Cabang/))).toEqual([["Belum ditentukan", false], ["Rusun", false]]);
+});
+
+test("cabang yang sudah punya PIC lain tidak bisa dipilih saat memindah PIC", async () => {
+  await bukaTabPic();
+  expect(pilihan(within(barisPic("Joko Prasetyo")).getByLabelText(/Cabang Joko/))).toEqual([
+    ["Belum ditentukan", false], ["Cervino (sudah ada PIC)", true], ["Rusun", false],
+  ]);
+  // cabang milik Sari sendiri tetap bisa dipilih
+  expect(pilihan(within(barisPic("Sari Wulandari")).getByLabelText(/Cabang Sari/))).toEqual([
+    ["Belum ditentukan", false], ["Cervino", false], ["Rusun", false],
+  ]);
+});
+
+test("akun PIC bisa dihapus setelah dikonfirmasi", async () => {
+  await bukaTabPic();
+  fireEvent.click(within(barisPic("Sari Wulandari")).getByRole("button", { name: /Lihat/ }));
+  const detail = await screen.findByRole("dialog");
+
+  fireEvent.click(within(detail).getByRole("button", { name: "Hapus akun" }));
+  expect(within(detail).getByText(/Laporan yang sudah dikirim tetap tersimpan/)).toBeTruthy();
+  expect(permintaan(catatan, "DELETE", `/admin/pics/${pic[0].id_user}`)).toEqual([]);
+
+  fireEvent.click(within(detail).getByRole("button", { name: "Ya, hapus akun" }));
+  expect(await screen.findByText("Akun Sari Wulandari dihapus.")).toBeTruthy();
+  expect(permintaan(catatan, "DELETE", `/admin/pics/11111111-1111-4111-8111-111111111111`)).toHaveLength(1);
+  expect(screen.queryByRole("dialog")).toBeNull();
+  expect(screen.queryByText("Sari Wulandari")).toBeNull();
 });

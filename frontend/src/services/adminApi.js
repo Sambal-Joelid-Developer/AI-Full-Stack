@@ -43,6 +43,7 @@ export const updateBranch = (id, body) => adminRequest(`/admin/branches/${encode
 export const getPics = ({ signal } = {}) => adminRequest("/admin/pics", { signal });
 export const createPic = (body) => adminRequest("/admin/pics", { method: "POST", body });
 export const updatePic = (id, body) => adminRequest(`/admin/pics/${encodeURIComponent(id)}`, { method: "PATCH", body });
+export const deletePic = (id) => adminRequest(`/admin/pics/${encodeURIComponent(id)}`, { method: "DELETE" });
 export const resetPicPassword = (id, password) => adminRequest(`/admin/pics/${encodeURIComponent(id)}/password`, {
   method: "POST", body: { password },
 });

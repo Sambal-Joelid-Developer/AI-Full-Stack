@@ -33,7 +33,11 @@ export default function PicTable({ pics, branches, savingId, onMove, onOpen }) {
           className={`${inputClass} min-h-9 w-44 py-1`}
         >
           <option value="">Belum ditentukan</option>
-          {branches.map(({ id_store: id, nama_cabang }) => <option key={id} value={id}>{nama_cabang}</option>)}
+          {/* satu cabang satu PIC: cabang yang sudah dipegang PIC lain tidak bisa dipilih */}
+          {branches.map(({ id_store: id, nama_cabang, jumlah_pic }) => {
+            const taken = id !== id_store && jumlah_pic > 0;
+            return <option key={id} value={id} disabled={taken}>{taken ? `${nama_cabang} (sudah ada PIC)` : nama_cabang}</option>;
+          })}
         </select>
       ),
     },

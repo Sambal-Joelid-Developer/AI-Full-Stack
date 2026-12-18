@@ -18,7 +18,7 @@ export default function BranchCards({ branches, statuses, onEdit, onShowPics }) 
             </p>
             <p className="mt-2 flex items-center gap-2 text-sm text-dash-muted">
               <Users aria-hidden="true" className="size-4 shrink-0" />
-              {branch.jumlah_pic ? `${branch.jumlah_pic} PIC aktif` : "Belum ada PIC"}
+              {branch.jumlah_pic ? "Sudah ada PIC" : "Belum ada PIC"}
             </p>
             <div className="mt-auto flex flex-wrap gap-2 pt-5">
               <Button size="sm" variant="primary" icon={Pencil} onClick={() => onEdit(branch)}>
