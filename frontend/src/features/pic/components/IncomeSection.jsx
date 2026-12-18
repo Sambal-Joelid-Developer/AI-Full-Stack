@@ -47,7 +47,7 @@ export default function IncomeSection({
       </p>
 
       <div className="pic-table-wrapper">
-        <table className="pic-table">
+        <table className="pic-table pic-table--stack">
           <thead>
             <tr>
               <th>Aplikasi</th>
@@ -68,7 +68,7 @@ export default function IncomeSection({
                     <strong>{delivery.name}</strong>
                   </td>
 
-                  <td>
+                  <td data-label="Jumlah pesanan">
                     <NumberInput
                       value={delivery.orders}
                       label={`Jumlah pesanan ${delivery.name}`}
@@ -82,7 +82,7 @@ export default function IncomeSection({
                     />
                   </td>
 
-                  <td>
+                  <td data-label="Total penjualan">
                     <div className="pic-stock-input">
                       <span>Rp</span>
 
@@ -100,13 +100,13 @@ export default function IncomeSection({
                     </div>
                   </td>
 
-                  <td>
+                  <td data-label="Potongan aplikasi">
                     {delivery.fee == null
                       ? "Belum diatur"
                       : `${delivery.fee}%`}
                   </td>
 
-                  <td>
+                  <td data-label="Perkiraan diterima">
                     {received === null
                       ? "—"
                       : formatRupiah(received)}

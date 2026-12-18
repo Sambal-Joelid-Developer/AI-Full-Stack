@@ -5,6 +5,14 @@ import { calculateOrderTotals, formatRupiah, isBlank, sumBy, toNumber } from "..
 import { SectionCard } from "./ClosingFields";
 import OrderEditor from "./OrderEditor";
 
+// Ringkasan isi pesanan untuk tampilan HP, contoh "2 lele, 2 nasi". Sama dengan format di halaman Admin.
+function describeItems(order) {
+  const items = PRODUCTS
+    .filter(({ key }) => toNumber(order[key]) > 0)
+    .map(({ key, label }) => `${order[key]} ${label.toLowerCase()}`);
+  return items.length ? items.join(", ") : "Tanpa menu";
+}
+
 // Pesannya sama gayanya dengan form Kiriman, jadi tidak bergantung pada pesan bawaan browser.
 function getOrderError({ customer, amount }) {
   if (!customer.trim()) return "Nama pelanggan belum diisi.";
@@ -81,7 +89,7 @@ export default function OrdersSection({ orders, onChange }) {
       description="Catat pesanan yang dibayar langsung di cabang. Pesanan ojol diisi di bagian C."
     >
       <div className="pic-table-wrapper">
-        <table className="pic-table">
+        <table className="pic-table pic-table--stack pic-table--orders">
           <thead>
             <tr>
               <th>Pelanggan</th>
@@ -113,20 +121,23 @@ export default function OrdersSection({ orders, onChange }) {
 
             {orders.map((order) => (
               <tr key={order.id}>
-                <td>{order.customer}</td>
+                <td className="pic-order-customer">{order.customer}</td>
+                <td className="pic-order-summary">
+                  {describeItems(order)} · {order.type} · {order.payment}
+                </td>
 
-                <td>{order.type}</td>
+                <td className="pic-hide-hp">{order.type}</td>
 
                 {PRODUCTS.map(({ key }) => (
-                  <td key={key} className="pic-text-center">
+                  <td key={key} className="pic-text-center pic-hide-hp">
                     {order[key]}
                   </td>
                 ))}
 
-                <td>{order.payment}</td>
-                <td className="whitespace-nowrap">{formatRupiah(order.amount)}</td>
+                <td className="pic-hide-hp">{order.payment}</td>
+                <td className="pic-order-total whitespace-nowrap">{formatRupiah(order.amount)}</td>
 
-                <td>
+                <td className="pic-order-actions">
                   <div className="flex items-center gap-1">
                     <button
                       type="button"
@@ -157,14 +168,14 @@ export default function OrdersSection({ orders, onChange }) {
               </td>
 
               {PRODUCTS.map(({ key }) => (
-                <td key={key} className="pic-text-center">
+                <td key={key} className="pic-text-center pic-hide-hp">
                   {totals[key]}
                 </td>
               ))}
 
-              <td />
+              <td className="pic-hide-hp" />
               <td className="whitespace-nowrap">{formatRupiah(income)}</td>
-              <td />
+              <td className="pic-hide-hp" />
             </tr>
           </tfoot>
         </table>
