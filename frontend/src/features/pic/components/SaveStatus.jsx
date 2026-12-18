@@ -13,14 +13,14 @@ function getSaveStatus({ status, saveError, saving, isDirty, savedAt }) {
   return [CheckCircle2, `Tersimpan otomatis · ${time}`];
 }
 
-export default function SaveStatus({ className = "kiriman-autosave-badge" }) {
+export default function SaveStatus() {
   const report = usePicReport();
   if (!report.draft) return null;
 
   const [Icon, text] = getSaveStatus(report);
 
   return (
-    <span className={className} role="status">
+    <span className="pic-save-status" role="status">
       <Icon size={16} aria-hidden="true" />
       {text}
     </span>

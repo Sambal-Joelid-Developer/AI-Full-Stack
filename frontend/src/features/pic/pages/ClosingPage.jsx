@@ -1,4 +1,4 @@
-import ClosingBanner from "../components/ClosingBanner";
+import ClosingSectionLinks from "../components/ClosingSectionLinks";
 import { ReportFields } from "../components/ClosingFields";
 import { ExpenseSection, IncomeSection, OrdersSection, StockSection } from "../components/ClosingSections";
 import ReportStep from "../components/ReportStep";
@@ -32,7 +32,7 @@ function ClosingForm() {
 
 export default function ClosingPage() {
   return (
-    <ReportStep step={3} banner={<ClosingBanner />}>
+    <ReportStep step={3} bannerExtra={<ClosingSectionLinks />}>
       <ClosingForm />
     </ReportStep>
   );
