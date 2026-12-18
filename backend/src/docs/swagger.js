@@ -19,7 +19,7 @@ const swaggerDocument = {
   tags: [
     { name: 'Auth', description: 'Daftar akun, login, dan profil pengguna' },
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
-    { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
+    { name: 'Menu', description: 'Menu dan harga per cabang Sambal Joelid' },
     { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
     { name: 'Dashboard & Rekap', description: 'Angka gabungan semua cabang dan prediksi stok untuk Admin Pusat' },
     { name: 'Cabang & Akun', description: 'Cabang dan akun PIC, diatur Admin Pusat' },
@@ -47,12 +47,14 @@ const swaggerDocument = {
     schemas: {
       MenuItem: {
         type: 'object',
-        required: ['id', 'name', 'category', 'price'],
+        required: ['id', 'name', 'category', 'price', 'available', 'image_url'],
         properties: {
           id: { type: 'string', example: '1' },
           name: { type: 'string', example: 'Nasi Putih' },
           category: { type: 'string', example: 'Nasi' },
-          price: { type: 'integer', minimum: 0, example: 5000 },
+          price: { type: 'integer', minimum: 0, example: 5000, description: 'Harga di cabang itu.' },
+          available: { type: 'boolean', example: true, description: 'false = sedang habis di cabang itu.' },
+          image_url: { type: 'string', nullable: true, example: null, description: 'Alamat foto dari /images/{id}, atau null.' },
         },
       },
       Role: {
