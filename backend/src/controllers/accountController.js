@@ -37,3 +37,8 @@ export const resetPicPassword = async (req, res) => {
   await accountService.changePicPassword(req.params.id_user, password);
   res.json({ status: 'success', message: 'Kata sandi PIC diganti.' });
 };
+
+export const deletePicAccount = async (req, res) => {
+  await accountService.removePic(req.params.id_user);
+  res.json({ status: 'success', message: 'Akun PIC dihapus.' });
+};

@@ -16,7 +16,7 @@ export const listBranches = async () => {
   const result = await pool.query(
     `SELECT s.id_store, s.nama_cabang, s.alamat, s.maps_url,
             (SELECT COUNT(*) FROM users u
-             WHERE u.id_store = s.id_store AND u.role = 'pic_cabang' AND u.status = 'active')::int AS jumlah_pic
+             WHERE u.id_store = s.id_store AND u.role = 'pic_cabang')::int AS jumlah_pic
      FROM public.stores s
      WHERE s.is_listed
      ORDER BY s.display_order NULLS LAST, s.nama_cabang`

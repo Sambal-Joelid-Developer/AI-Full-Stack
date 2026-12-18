@@ -299,10 +299,11 @@ test('laporan yang belum ada dijawab 404', async () => {
 });
 
 test('akun nonaktif atau pindah cabang langsung berlaku tanpa menunggu token habis', async () => {
-  const pic = await buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-tebet' });
+  // Satu cabang cuma boleh satu PIC, jadi pakai dua cabang yang masih kosong
+  const pic = await buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-rusun' });
   const { data } = (await buat(pic)).body;
 
-  await pool.query("UPDATE users SET id_store = 'cabang-cervino' WHERE id_user = $1", [pic.id_user]);
+  await pool.query("UPDATE users SET id_store = 'cabang-kantin-graha-mandiri' WHERE id_user = $1", [pic.id_user]);
   assert.equal((await ubah(pic, data)).status, 404);
 
   await pool.query("UPDATE users SET status = 'inactive' WHERE id_user = $1", [pic.id_user]);
