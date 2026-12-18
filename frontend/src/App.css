@@ -241,8 +241,11 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   border: 1px solid var(--joelid-border); background: #fffef9; box-shadow: 0 5px 16px rgba(43, 58, 37, .035); transition: transform .2s ease, box-shadow .2s ease;
 }
 :where(.joelid-site) .menu-card:hover { transform: translateY(-3px); box-shadow: 0 13px 28px rgba(43, 58, 37, .08); }
-:where(.joelid-site) .menu-dish-icon { @apply grid w-17.5 h-17.5 place-items-center rounded-[15px]; flex: 0 0 70px; background: #f3f0df; }
+:where(.joelid-site) .menu-dish-icon { @apply grid w-17.5 h-17.5 place-items-center rounded-full; flex: 0 0 70px; background: #f3f0df; }
 :where(.joelid-site) .menu-dish-icon span { @apply text-[31px]; filter: saturate(.9); }
+/* foto asli sudah bulat & transparan di luar lingkaran, jadi tidak perlu latar; diberi bingkai putih seperti di papan menu */
+:where(.joelid-site) .menu-dish-icon.menu-dish-icon--photo { @apply overflow-hidden; background: none; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(40, 30, 10, .14); }
+:where(.joelid-site) .menu-dish-icon--photo img { @apply block w-full h-full object-cover; }
 :where(.joelid-site) .menu-card-copy { @apply min-w-0 pr-7; }
 :where(.joelid-site) .menu-card-category { @apply text-[12px] font-semibold; color: #819083; }
 :where(.joelid-site) .menu-card h3 { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[17px] font-extrabold; margin: 3px 0 2px; color: #243a2b; letter-spacing: -.025em; }
@@ -454,7 +457,7 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .category-tab { @apply min-h-9.5 px-4 text-[13px]; }
   :where(.joelid-site) .menu-grid { @apply grid-cols-2 gap-2.5; }
   :where(.joelid-site) .menu-card { @apply items-start flex-col min-h-[170px] gap-2.5 p-[13px]; }
-  :where(.joelid-site) .menu-dish-icon { @apply w-13 h-13 rounded-xl; flex-basis: auto; }
+  :where(.joelid-site) .menu-dish-icon { @apply w-13 h-13; flex-basis: auto; }
   :where(.joelid-site) .menu-dish-icon span { @apply text-[25px]; }
   :where(.joelid-site) .menu-card-copy { padding: 0 0 3px; }
   :where(.joelid-site) .menu-card h3 { @apply text-[15px]; }

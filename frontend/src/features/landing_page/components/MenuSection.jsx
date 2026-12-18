@@ -3,6 +3,7 @@ import { MenuDishIcon, PlusIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 import { runViewTransition } from "../../../utils/viewTransition";
+import { menuPhoto } from "../../../data/menuPhotos";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -67,7 +68,7 @@ export default function MenuSection({ menu, showNotice }) {
           {visibleMenu.map((item) => (
             // nama transisi unik per kartu, supaya kartu yang sama meluncur ke posisi barunya
             <article className="menu-card" key={item.id} style={{ viewTransitionName: `menu-card-${item.id}` }}>
-              <MenuDishIcon emoji={categoryIcons[item.category] ?? "🍽️"} />
+              <MenuDishIcon emoji={categoryIcons[item.category] ?? "🍽️"} photo={menuPhoto(item.name)} />
               <div className="menu-card-copy">
                 <span className="menu-card-category">{item.category}</span>
                 <h3>{item.name}</h3>
