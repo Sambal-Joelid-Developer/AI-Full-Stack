@@ -92,15 +92,6 @@ export function SearchIcon({ size = 16 }) {
   );
 }
 
-export function HistoryIcon({ size = 28 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden="true">
-      <path d="M5.5 15.5a10.5 10.5 0 1 1 2.7 7.1" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" />
-      <path d="M5 8.5v7h7M16 10.5V16l4 2.5" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" />
-    </svg>
-  );
-}
-
 // photo = foto asli menu (data/menuPhotos.js); kalau belum ada, pakai emoji kategori.
 // alt kosong karena nama menu sudah ada di judul kartu.
 export function MenuDishIcon({ emoji, photo }) {

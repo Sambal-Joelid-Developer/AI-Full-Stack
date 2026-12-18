@@ -10,7 +10,7 @@ test("tiga langkah tampil berurutan dan menunjuk ke bagian yang dimaksud", () =>
   expect(langkah.map((item) => item.querySelector("h3").textContent)).toEqual([
     "Pilih menunya",
     "Cari cabang terdekat",
-    "Makan di tempat atau bawa pulang",
+    "Makan di tempat atau pesan antar",
   ]);
   expect(within(langkah[0]).getByRole("link").getAttribute("href")).toBe("#menu");
   expect(within(langkah[1]).getByRole("link").getAttribute("href")).toBe("#cabang");

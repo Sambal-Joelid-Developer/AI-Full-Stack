@@ -15,7 +15,6 @@ const DESKTOP_QUERY = "(min-width: 1024px)";
 // key = nilai data-buddy-spot di section. Versi HP cuma memakai mood-nya (posenya selalu mengintip).
 const STATIONS = {
   menu: { pose: "hungry", mood: "hungry" },
-  riwayat: { pose: "sit", mood: "sleepy" },
   tentang: { pose: "point", mood: "proud" },
   cabang: { pose: "pin", mood: "happy" },
   faq: { pose: "ponder", mood: "think" },

@@ -9,7 +9,7 @@ export default function LandingFooter() {
         <div className="footer-main">
           <div className="footer-brand-column">
             <BrandMark light />
-            <p>Pecel lele dan sambal khas Joelid. Nikmati di tempat, ambil sendiri, atau diantar dari cabang terdekat.</p>
+            <p>Pecel lele dan sambal khas Joelid. Nikmati di tempat, bawa pulang, atau pesan antar lewat GoFood.</p>
             <strong>Pedasnya bikin balik lagi.</strong>
           </div>
           <div className="footer-column">
@@ -20,7 +20,7 @@ export default function LandingFooter() {
           </div>
           <div className="footer-column">
             <h3>Pelanggan</h3>
-            <a href="#riwayat">Riwayat pesanan</a>
+            <a href="#cabang">Pesan lewat GoFood</a>
             <a href="#faq">FAQ</a>
             <a href="#bantuan">Bantuan &amp; keluhan</a>
           </div>

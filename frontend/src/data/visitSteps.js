@@ -1,7 +1,7 @@
 // ============================================================
 // LANGKAH KE CABANG — EDIT TEKS LANGKAH DI FILE INI
-// Ikuti cara pesan yang berlaku sekarang. Kalau nanti pesan antar
-// lewat GoFood sudah dibuka, langkah terakhir bisa ditambah di sini.
+// Ikuti cara pesan yang berlaku sekarang: datang ke cabang, atau pesan antar
+// lewat GoFood dari kartu cabang.
 // ============================================================
 
 export const visitSteps = [
@@ -16,7 +16,7 @@ export const visitSteps = [
     link: { href: "#cabang", label: "Cari cabang" },
   },
   {
-    title: "Makan di tempat atau bawa pulang",
-    text: "Pesan langsung di cabang yang kamu datangi.",
+    title: "Makan di tempat atau pesan antar",
+    text: "Pesan langsung di cabang yang kamu datangi, atau pesan antar lewat GoFood dari kartu cabang.",
   },
 ];

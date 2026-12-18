@@ -8,17 +8,17 @@ export const faqs = [
   {
     question: "Bagaimana cara memesan di Sambal Joelid?",
     answer:
-      "Pilih menu favoritmu, tentukan cabang, lalu pilih cara menikmati pesanan: makan di tempat, ambil sendiri, atau diantar jika tersedia di cabang tersebut.",
+      "Datang langsung ke cabang untuk makan di tempat atau bawa pulang. Mau diantar? Buka bagian Cabang, lalu pilih Pesan lewat GoFood di cabang terdekat.",
   },
   {
     question: "Bisa ambil sendiri atau diantar?",
     answer:
-      "Kamu bisa memilih ambil sendiri atau pengantaran. Ketersediaan layanan dan jangkauan antar mengikuti masing-masing cabang.",
+      "Bisa dua-duanya. Ambil sendiri dengan datang ke cabang, atau pesan antar lewat GoFood. Tombol GoFood muncul di kartu cabang yang sudah buka di GoFood.",
   },
   {
-    question: "Di mana saya bisa melihat riwayat pesanan?",
+    question: "Apakah harga di semua cabang sama?",
     answer:
-      "Riwayat pesanan akan ditampilkan pada area Riwayat Pelanggan setelah fitur akun dan pemesanan terhubung.",
+      "Harga dan menu bisa sedikit berbeda di tiap cabang. Pilih cabangnya di bagian Menu untuk melihat harga cabang itu dan menu yang sedang habis.",
   },
   {
     question: "Bagaimana mencari cabang terdekat?",
@@ -28,6 +28,6 @@ export const faqs = [
   {
     question: "Bagaimana jika ada kendala pada pesanan?",
     answer:
-      "Hubungi tim Sambal Joelid melalui kanal bantuan resmi. Nomor WhatsApp dan detail kontak akan ditambahkan setelah dikonfirmasi.",
+      "Sampaikan langsung ke kasir cabang, atau lewat bagian Bantuan di bawah. Untuk pesanan GoFood, kendala pengantaran dilaporkan juga lewat aplikasi GoFood.",
   },
 ];

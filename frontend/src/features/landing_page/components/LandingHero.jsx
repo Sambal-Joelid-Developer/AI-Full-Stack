@@ -11,7 +11,6 @@ import HeroChili3D from "./HeroChili3D";
 const NAV_LINKS = [
   { id: "beranda", label: "Beranda" },
   { id: "menu", label: "Menu" },
-  { id: "riwayat", label: "Riwayat" },
   { id: "tentang", label: "Tentang" },
   { id: "cabang", label: "Cabang" },
   { id: "faq", label: "FAQ" },
@@ -115,8 +114,8 @@ export default function LandingHero({ branchCount, menuItems = [] }) {
               </span>
             </h1>
             <p className="hero-description">
-              Menu lengkap dan harganya ada di sini. Pilih yang kamu mau, lalu datang ke cabang terdekat
-              untuk makan di tempat atau dibawa pulang.
+              Menu lengkap dan harganya ada di sini. Datang ke cabang terdekat untuk makan di tempat
+              atau dibawa pulang, atau pesan antar lewat GoFood.
             </p>
             <div className="hero-actions">
               <a className="button button--yellow" href="#menu">Lihat menu</a>

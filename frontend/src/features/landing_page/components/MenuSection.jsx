@@ -1,5 +1,5 @@
 import { useId, useState } from "react";
-import { MenuDishIcon } from "./LandingIcons";
+import { ArrowRightIcon, MenuDishIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 import { runViewTransition } from "../../../utils/viewTransition";
@@ -20,6 +20,7 @@ export default function MenuSection({ menu, branches = [], onPickBranch }) {
   const [expanded, setExpanded] = useState(false);
   const pickerId = useId();
   const visibleMenu = expanded ? filteredMenu : filteredMenu.slice(0, INITIAL_ITEM_COUNT);
+  const chosenBranch = branches.find(({ id_store }) => id_store === store);
 
   function pickBranch(event) {
     onPickBranch(event.target.value);
@@ -31,14 +32,27 @@ export default function MenuSection({ menu, branches = [], onPickBranch }) {
       <div className="content-container">
         <div className="menu-section-top">
           <SectionHeading eyebrow="Menu" title="Menu Sambal Joelid" />
-          {branches.length > 1 && (
-            <div className="menu-top-actions menu-branch-picker">
-              <label htmlFor={pickerId}>Menu dan harga di cabang</label>
-              <select id={pickerId} value={store} onChange={pickBranch}>
-                {branches.map(({ id_store, nama_cabang }) => <option key={id_store} value={id_store}>{nama_cabang}</option>)}
-              </select>
-            </div>
-          )}
+          <div className="menu-top-actions menu-branch-picker">
+            {branches.length > 1 && (
+              <>
+                <label htmlFor={pickerId}>Menu dan harga di cabang</label>
+                <select id={pickerId} value={store} onChange={pickBranch}>
+                  {branches.map(({ id_store, nama_cabang }) => <option key={id_store} value={id_store}>{nama_cabang}</option>)}
+                </select>
+              </>
+            )}
+            {chosenBranch?.gofood_url && (
+              <a
+                className="button button--red button--small"
+                href={chosenBranch.gofood_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Pesan lewat GoFood di cabang ${chosenBranch.nama_cabang}`}
+              >
+                Pesan lewat GoFood <ArrowRightIcon diagonal size={13} />
+              </a>
+            )}
+          </div>
           <BuddySpot name="menu" />
         </div>
 

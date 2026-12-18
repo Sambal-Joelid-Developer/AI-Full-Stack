@@ -5,15 +5,12 @@ import BranchSection from "../components/BranchSection";
 import StepsSection from "../components/StepsSection";
 import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
-import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
-import { Toast } from "../components/LandingParts";
+import { AboutSection, HelpSection } from "../components/LandingInfo";
 import ScrollBuddy from "../components/ScrollBuddy";
-import useLandingNotice from "../../../hooks/useLandingNotice";
 import useBranches from "../../../hooks/useBranches";
 import useMenu from "../../../hooks/useMenu";
 
 export default function LandingPage() {
-  const { notice, showNotice, dismissNotice } = useLandingNotice();
   const { branches, status, retry } = useBranches();
   const [menuStore, setMenuStore] = useState("");
   const menu = useMenu(menuStore);
@@ -24,17 +21,15 @@ export default function LandingPage() {
 
       <main>
         <MenuSection menu={menu} branches={branches} onPickBranch={setMenuStore} />
-        <HistorySection showNotice={showNotice} />
         <AboutSection branchCount={branches.length} />
         <StepsSection />
-        <BranchSection branches={branches} status={status} retry={retry} showNotice={showNotice} />
+        <BranchSection branches={branches} status={status} retry={retry} />
         <FaqSection />
-        <HelpSection showNotice={showNotice} />
+        <HelpSection />
       </main>
 
       <LandingFooter />
       <ScrollBuddy />
-      <Toast message={notice} onClose={dismissNotice} />
     </div>
   );
 }

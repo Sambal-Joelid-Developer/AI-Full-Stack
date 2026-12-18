@@ -59,7 +59,7 @@ const navLinks = () => within(screen.getByRole("navigation", { name: "Navigasi u
 test("urutan link navigasi sama dengan urutan section di halaman", () => {
   const { container } = renderHero();
   const labels = [...container.querySelectorAll("#landing-nav-links a")].map((link) => link.textContent);
-  expect(labels).toEqual(["Beranda", "Menu", "Riwayat", "Tentang", "Cabang", "FAQ"]);
+  expect(labels).toEqual(["Beranda", "Menu", "Tentang", "Cabang", "FAQ"]);
 });
 
 test("link Beranda menyala saat halaman baru dibuka", () => {

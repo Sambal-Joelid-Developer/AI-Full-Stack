@@ -1,4 +1,4 @@
-// Potongan kecil yang dipakai beberapa section landing page: logo, judul section, titik maskot, dan notifikasi.
+// Potongan kecil yang dipakai beberapa section landing page: logo, judul section, dan titik maskot.
 // Teks FAQ dan cerita usaha ada di src/data, menu dan cabang diambil dari API.
 
 import logoUrl from "../../../assets/icons/logo_main.png";
@@ -34,18 +34,4 @@ export function SectionHeading({ eyebrow, title, description, className = "" }) 
 // Titik pijakan maskot cabai di sebuah section (dibaca oleh ScrollBuddy, hanya aktif di desktop).
 export function BuddySpot({ name }) {
   return <span className={`buddy-spot buddy-spot--${name}`} data-buddy-spot={name} aria-hidden="true" />;
-}
-
-// Notifikasi sementara untuk aksi yang belum terhubung ke API.
-export function Toast({ message, onClose }) {
-  if (!message) return null;
-
-  return (
-    <div className="site-toast" role="status" aria-live="polite">
-      <span>{message}</span>
-      <button type="button" onClick={onClose} aria-label="Tutup pemberitahuan">
-        ×
-      </button>
-    </div>
-  );
 }

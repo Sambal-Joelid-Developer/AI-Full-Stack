@@ -2,8 +2,20 @@ import { useEffect, useState } from "react";
 import { ArrowRightIcon, PinIcon, SearchIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
+import { apiAssetUrl } from "../../../utils/apiAsset";
+import logoUrl from "../../../assets/icons/logo_main.png";
 
-export default function BranchSection({ branches, status, retry, showNotice }) {
+// Foto cabang dari admin. Kalau belum ada, latar hijau dengan logo supaya tinggi kartunya tetap sama.
+function BranchPhoto({ branch }) {
+  const photo = apiAssetUrl(branch.image_url);
+  return (
+    <div className={`branch-card-photo${photo ? "" : " branch-card-photo--empty"}`}>
+      {photo ? <img src={photo} alt="" loading="lazy" decoding="async" /> : <img src={logoUrl} alt="" className="branch-card-logo" />}
+    </div>
+  );
+}
+
+export default function BranchSection({ branches, status, retry }) {
   const [branchQuery, setBranchQuery] = useState("");
   const [mapBranchId, setMapBranchId] = useState("");
   const query = branchQuery.trim().toLocaleLowerCase("id-ID");
@@ -28,7 +40,7 @@ export default function BranchSection({ branches, status, retry, showNotice }) {
             <SectionHeading
               eyebrow="Cabang"
               title={branches.length ? `${branches.length} cabang Sambal Joelid` : "Temukan cabang kami"}
-              description="Pilih cabang untuk melihat lokasi dan petunjuk arah di Google Maps."
+              description="Pesan antar lewat GoFood cabang terdekat, atau buka Google Maps untuk petunjuk arah."
             />
             <label className="branch-search-label" htmlFor="branch-search">Cari cabang</label>
             <div className="branch-search">
@@ -64,27 +76,34 @@ export default function BranchSection({ branches, status, retry, showNotice }) {
             )}
             {filteredBranches.map((branch) => (
               <article className="branch-card" key={branch.id_store}>
-                <h3>{branch.nama_cabang}</h3>
-                {branch.alamat && <p className="branch-address"><PinIcon size={13} /> {branch.alamat}</p>}
-                <div className="branch-card-actions">
-                  <button
-                    className="branch-order-link"
-                    type="button"
-                    onClick={() => showNotice(`Pilihan cabang ${branch.nama_cabang} akan tersedia saat pemesanan online aktif.`)}
-                  >
-                    Pesan di sini
-                  </button>
-                  {branch.maps_url && (
-                    <a
-                      className="branch-directions-link"
-                      href={branch.maps_url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`Buka Google Maps untuk ${branch.nama_cabang}`}
-                    >
-                      Buka Google Maps <ArrowRightIcon diagonal size={12} />
-                    </a>
-                  )}
+                <BranchPhoto branch={branch} />
+                <div className="branch-card-body">
+                  <h3>{branch.nama_cabang}</h3>
+                  {branch.alamat && <p className="branch-address"><PinIcon size={13} /> {branch.alamat}</p>}
+                  <div className="branch-card-actions">
+                    {branch.gofood_url && (
+                      <a
+                        className="branch-order-link"
+                        href={branch.gofood_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Pesan lewat GoFood di cabang ${branch.nama_cabang}`}
+                      >
+                        Pesan lewat GoFood <ArrowRightIcon diagonal size={12} />
+                      </a>
+                    )}
+                    {branch.maps_url && (
+                      <a
+                        className="branch-directions-link"
+                        href={branch.maps_url}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        aria-label={`Buka Google Maps untuk ${branch.nama_cabang}`}
+                      >
+                        Buka Google Maps <ArrowRightIcon diagonal size={12} />
+                      </a>
+                    )}
+                  </div>
                 </div>
               </article>
             ))}
