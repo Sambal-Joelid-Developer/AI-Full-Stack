@@ -98,10 +98,10 @@ function ClosingStep({ closing }) {
 
   const stockColumns = [
     { key: "name", header: "Bahan", className: "font-semibold" },
-    { key: "initial", header: "Stok awal", align: "right", render: ({ initial, unit }) => showQuantity(initial, unit) },
-    { key: "incoming", header: "Kiriman", align: "right", render: ({ incoming: value, unit }) => formatQuantity(value, unit) },
-    { key: "actual", header: "Stok akhir", align: "right", render: ({ actual, unit }) => showQuantity(actual, unit) },
-    { key: "used", header: "Terpakai", align: "right", render: ({ used, unit }) => showQuantity(used, unit) },
+    { key: "initial", header: "Stok awal", align: "right", className: "whitespace-nowrap", render: ({ initial, unit }) => showQuantity(initial, unit) },
+    { key: "incoming", header: "Kiriman", align: "right", className: "whitespace-nowrap", render: ({ incoming: value, unit }) => formatQuantity(value, unit) },
+    { key: "actual", header: "Stok akhir", align: "right", className: "whitespace-nowrap", render: ({ actual, unit }) => showQuantity(actual, unit) },
+    { key: "used", header: "Terpakai", align: "right", className: "whitespace-nowrap", render: ({ used, unit }) => showQuantity(used, unit) },
     { key: "reason", header: "Alasan selisih", className: "text-dash-muted", render: ({ reason }) => reason || "—" },
   ];
   const deliveryColumns = [
@@ -120,7 +120,7 @@ function ClosingStep({ closing }) {
     <Card title="Closing" description="Pesanan, stok akhir, pemasukan ojol, dan pengeluaran." bodyClassName="grid gap-6 p-5">
       <SubSection title="Pesanan pelanggan"><OrdersTable orders={closing.orders} /></SubSection>
       <SubSection title="Stok akhir">
-        <DataTable label="Stok akhir" columns={stockColumns} rows={stockRows} minWidth="40rem" />
+        <DataTable label="Stok akhir" columns={stockColumns} rows={stockRows} minWidth="36rem" />
       </SubSection>
       <SubSection title="Pesanan ojol">
         {ojol.length ? <DataTable label="Pesanan ojol" columns={deliveryColumns} rows={ojol} minWidth="30rem" /> : <Empty>Tidak ada pesanan ojol.</Empty>}

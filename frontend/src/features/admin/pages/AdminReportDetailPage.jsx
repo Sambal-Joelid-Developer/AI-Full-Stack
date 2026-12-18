@@ -60,7 +60,7 @@ export default function AdminReportDetailPage() {
         )}
       </div>
 
-      <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
+      <div className="grid items-start gap-5 xl:grid-cols-[1fr_19rem] 2xl:grid-cols-[1fr_22rem]">
         {data.closing
           ? <ReportSteps closing={data.closing} />
           : <Card><EmptyState title="Laporan ini belum diisi">PIC belum memulai laporan untuk tanggal ini.</EmptyState></Card>}

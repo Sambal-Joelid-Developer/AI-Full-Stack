@@ -48,5 +48,5 @@ export default function PicTable({ pics, branches, savingId, onMove, onOpen }) {
     },
   ];
 
-  return <DataTable label="Daftar akun PIC" columns={columns} rows={pics} rowKey="id_user" minWidth="58rem" />;
+  return <DataTable label="Daftar akun PIC" columns={columns} rows={pics} rowKey="id_user" minWidth="46rem" />;
 }

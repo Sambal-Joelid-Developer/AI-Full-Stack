@@ -1866,6 +1866,65 @@ html.intro-lock body { overflow: hidden; }
 .dash-banner::before { width: 290px; height: 290px; top: -150px; right: 15%; }
 .dash-banner::after { width: 200px; height: 200px; right: -70px; bottom: -120px; }
 
+/* Tabel Admin. Kalau wadahnya lebih sempit dari lebar minimum tabel (diukur di DataTable.jsx), tiap baris ditumpuk
+   jadi kartu seperti tabel isian PIC, supaya kolom status dan tombol Lihat tidak tersembunyi di kanan layar. */
+.dash-table { min-width: var(--table-min); }
+.dash-table--cards { min-width: 0; }
+.dash-table--cards thead {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+.dash-table--cards tbody, .dash-table--cards tfoot { display: block; }
+/* Isi kartu: label kecil di atas nilainya, dua kolom di HP dan lebih banyak kolom di tablet. */
+.dash-table--cards tr {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(7.5rem, 1fr));
+  column-gap: 14px;
+  padding: 4px 14px 8px;
+  border-radius: 12px;
+}
+.dash-table--cards tbody tr {
+  margin-bottom: 10px;
+  border: 1px solid var(--color-dash-line);
+  background: var(--color-dash-card);
+}
+.dash-table--cards td {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 2px;
+  padding: 6px 0;
+  text-align: left;
+  /* Nilai yang di tabel dibuat satu baris (nomor WhatsApp, rupiah) boleh turun baris di kartu yang sempit. */
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+.dash-table--cards td > * { max-width: 100%; }
+.dash-table--cards td[data-label]::before {
+  content: attr(data-label);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--color-dash-muted);
+}
+/* Kolom pertama jadi judul kartu (tanggal, nama cabang, nama bahan). */
+.dash-table--cards td:first-child {
+  grid-column: 1 / -1;
+  margin-bottom: 4px;
+  padding: 8px 0;
+  border-bottom: 1px solid var(--color-dash-line);
+  font-size: 15px;
+  font-weight: 700;
+}
+.dash-table--cards td:first-child::before { content: none; }
+/* Kolom tanpa label berisi tombol aksi, ditaruh di kolom paling kanan baris terakhir kartu. Sel kosong
+   (laporan yang belum dimulai) tidak perlu tampil. */
+.dash-table--cards td:not([data-label], :first-child) { grid-column: -2 / -1; align-items: flex-end; justify-content: flex-end; }
+.dash-table--cards td:empty { display: none; }
+
 .dash-dialog::backdrop { background: rgb(7 83 43 / .45); }
 .dash-dialog[open] { animation: dash-dialog-in .18s ease-out; }
 @keyframes dash-dialog-in { from { opacity: 0; transform: translateY(8px); } }

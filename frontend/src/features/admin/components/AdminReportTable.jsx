@@ -26,5 +26,5 @@ const COLUMNS = [
 ];
 
 export function AdminReportTable({ reports }) {
-  return <DataTable label="Daftar laporan harian" columns={COLUMNS} rows={reports} minWidth="58rem" />;
+  return <DataTable label="Daftar laporan harian" columns={COLUMNS} rows={reports} minWidth="53rem" />;
 }
