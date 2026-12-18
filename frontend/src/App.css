@@ -554,8 +554,8 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .branch-intro, :where(.joelid-site) .faq-list, :where(.joelid-site) .site-footer { @apply relative; }
   /* berdiri tepat di kanan judul menu, jauh dari pilihan cabang & tombol GoFood */
   :where(.joelid-site) .buddy-spot--menu { left: clamp(380px, 33vw, 470px); bottom: 0; }
-  /* berdiri di ujung kolom cerita, menunjuk ke foto */
-  :where(.joelid-site) .buddy-spot--tentang { right: 30px; bottom: 0; }
+  /* berdiri di sisi kiri kolom cerita agar tulisan tetap terbaca */
+  :where(.joelid-site) .buddy-spot--tentang { left: -85px; bottom: -55px; }
   /* berdiri di bawah kolom pencarian sambil mengangkat pin peta */
   :where(.joelid-site) .branch-intro { padding-bottom: 190px; }
   :where(.joelid-site) .buddy-spot--cabang { left: 32%; bottom: 22px; }
