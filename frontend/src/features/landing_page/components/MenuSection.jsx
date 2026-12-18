@@ -1,7 +1,6 @@
 import { useState } from "react";
 import { MenuDishIcon, PlusIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
-import useMenu from "../../../hooks/useMenu";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
@@ -13,8 +12,9 @@ const rupiah = new Intl.NumberFormat("id-ID", {
 const categoryIcons = { Nasi: "🍚", Lauk: "🍗", Sayur: "🥬", Mie: "🍜", Minuman: "🥤" };
 const INITIAL_ITEM_COUNT = 6;
 
-export default function MenuSection({ showNotice }) {
-  const { activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry } = useMenu();
+// Data menu diambil sekali di LandingPage karena hero juga memakainya.
+export default function MenuSection({ menu, showNotice }) {
+  const { activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry } = menu;
   const [expanded, setExpanded] = useState(false);
   const visibleMenu = expanded ? filteredMenu : filteredMenu.slice(0, INITIAL_ITEM_COUNT);
 

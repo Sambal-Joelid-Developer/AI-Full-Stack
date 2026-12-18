@@ -8,17 +8,19 @@ import { Toast } from "../components/LandingParts";
 import ScrollBuddy from "../components/ScrollBuddy";
 import useLandingNotice from "../../../hooks/useLandingNotice";
 import useBranches from "../../../hooks/useBranches";
+import useMenu from "../../../hooks/useMenu";
 
 export default function LandingPage() {
   const { notice, showNotice, dismissNotice } = useLandingNotice();
   const { branches, status, retry } = useBranches();
+  const menu = useMenu();
 
   return (
     <div className="joelid-site" id="beranda">
-      <LandingHero branchCount={branches.length} />
+      <LandingHero branchCount={branches.length} menuItems={menu.menuItems} />
 
       <main>
-        <MenuSection showNotice={showNotice} />
+        <MenuSection menu={menu} showNotice={showNotice} />
         <HistorySection showNotice={showNotice} />
         <AboutSection branchCount={branches.length} />
         <BranchSection branches={branches} status={status} retry={retry} showNotice={showNotice} />

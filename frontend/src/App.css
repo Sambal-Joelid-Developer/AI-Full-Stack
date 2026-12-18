@@ -178,14 +178,22 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .mobile-nav-toggle { @apply hidden; }
 :where(.joelid-site) .hero-content { @apply grid items-center gap-18 min-h-[690px]; grid-template-columns: minmax(0, 1fr) minmax(380px, .88fr); padding: 72px 0 94px; }
 :where(.joelid-site) .hero-copy { @apply max-w-[600px] pt-2; }
-:where(.joelid-site) .hero-kicker { @apply flex items-center gap-[9px] text-[10px] font-extrabold; margin: 0 0 22px; color: rgba(255,255,255,.86); letter-spacing: .1em; }
-:where(.joelid-site) .hero-kicker span { @apply w-1.5 h-1.5 rounded-[50%] bg-[var(--color-yellow-joelid,#ffd51b)]; }
-:where(.joelid-site) .hero-copy h1 { @apply max-w-[610px] m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] font-extrabold; font-size: clamp(42px, 5.1vw, 68px); letter-spacing: -.055em; line-height: 1.12; }
-:where(.joelid-site) .hero-copy h1 em { @apply text-[var(--color-yellow-joelid,#ffd51b)] not-italic; }
-:where(.joelid-site) .hero-description { @apply max-w-[480px] text-[14px]; margin: 22px 0 28px; color: rgba(255,255,255,.82); line-height: 1.85; }
+:where(.joelid-site) .hero-title { @apply max-w-[620px] m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] font-extrabold; font-size: clamp(44px, 5vw, 66px); letter-spacing: -.05em; line-height: 1.06; }
+:where(.joelid-site) .hero-title-line { @apply block; }
+/* Baris yang diketik. Tingginya dikunci satu baris supaya tombol di bawahnya tidak ikut naik-turun saat hurufnya dihapus. */
+:where(.joelid-site) .hero-title-typed { @apply whitespace-nowrap text-[var(--color-yellow-joelid,#ffd51b)]; min-height: 1.06em; }
+:where(.joelid-site) .hero-caret { @apply inline-block rounded-[2px]; width: .07em; height: .8em; margin-left: .07em; background: currentColor; transform: translateY(.07em); animation: hero-caret-blink 1s steps(1) infinite; }
+:where(.joelid-site) .hero-title-typed--still .hero-caret { @apply hidden; }
+@keyframes hero-caret-blink { 50% { opacity: 0; } }
+:where(.joelid-site) .hero-description { @apply max-w-[500px] text-[16px]; margin: 24px 0 30px; color: rgba(255,255,255,.84); line-height: 1.7; }
 :where(.joelid-site) .hero-actions { @apply flex flex-wrap gap-3; }
-:where(.joelid-site) .hero-highlights { @apply flex items-center gap-[13px] mt-6.5 text-[10px] font-semibold; color: rgba(255,255,255,.8); }
-:where(.joelid-site) .hero-highlights i { @apply w-[3px] h-[3px] rounded-[50%] bg-[var(--color-yellow-joelid,#ffd51b)]; }
+:where(.joelid-site) .hero-actions .button { @apply min-h-13 px-7 text-[15px]; }
+/* Satu baris terus; kalau turun baris, garis pemisahnya jadi menggantung di kiri. */
+:where(.joelid-site) .hero-stats { @apply flex m-0 p-0 list-none; margin-top: 38px; min-height: 58px; }
+:where(.joelid-site) .hero-stats li { @apply flex flex-col gap-1.5 px-6; border-left: 1px solid rgba(255,255,255,.22); }
+:where(.joelid-site) .hero-stats li:first-child { @apply pl-0 border-l-0; }
+:where(.joelid-site) .hero-stats strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[26px] font-extrabold leading-none text-white; letter-spacing: -.03em; }
+:where(.joelid-site) .hero-stats span { @apply text-[13px]; color: rgba(255,255,255,.72); }
 :where(.joelid-site) .hero-art-wrap { @apply relative grid place-items-center min-h-[440px]; }
 :where(.joelid-site) .hero-art-circle { @apply relative grid place-items-center aspect-square rounded-[50%]; width: min(390px, 100%); border: 8px solid rgba(255,255,255,.25); background: #f5f0dc; box-shadow: 0 30px 70px rgba(0, 36, 16, .18); }
 :where(.joelid-site) .chili-illustration { @apply h-auto; width: 66%; transform: rotate(8deg); }
@@ -197,7 +205,10 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
 :where(.joelid-site) .hero-art-caption { @apply absolute flex flex-col items-center gap-1 text-center; right: 16%; bottom: 14%; left: 16%; color: var(--joelid-green-dark); }
 :where(.joelid-site) .hero-art-caption strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[12px] font-extrabold; }
 :where(.joelid-site) .hero-art-caption span { @apply text-[9px]; color: #657365; }
-:where(.joelid-site) .hero-art-note { @apply absolute inline-flex items-center gap-[7px] py-3 px-[17px] rounded-full text-[10px] font-bold; bottom: 8%; left: 3%; color: var(--joelid-green-dark); background: #fffef8; box-shadow: 0 10px 25px rgba(0,0,0,.08); }
+:where(.joelid-site) .hero-art-note { @apply absolute flex flex-col gap-0.5 py-3 px-5 rounded-2xl; bottom: 8%; left: 3%; color: var(--joelid-green-dark); background: #fffef8; box-shadow: 0 10px 25px rgba(0,0,0,.08); animation: hero-note-in .35s ease-out; }
+:where(.joelid-site) .hero-art-note strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[15px] font-extrabold capitalize; }
+:where(.joelid-site) .hero-art-note span { @apply text-[13px] font-semibold; color: #657365; }
+@keyframes hero-note-in { from { opacity: 0; transform: translateY(6px); } }
 
 /* 03. MENU & CATEGORY FILTER */
 :where(.joelid-site) .menu-section { padding: 96px 0 82px; background: var(--joelid-cream); }
@@ -341,6 +352,7 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
   :where(.joelid-site) .hero-section { @apply min-h-[760px]; }
   :where(.joelid-site) .hero-content { @apply gap-9 min-h-[620px]; grid-template-columns: minmax(0, 1fr) minmax(300px, .8fr); }
   :where(.joelid-site) .hero-art-circle { width: min(330px, 100%); }
+  :where(.joelid-site) .hero-stats li { @apply px-4.5; }
   :where(.joelid-site) .history-layout, :where(.joelid-site) .about-layout { @apply gap-14; }
   :where(.joelid-site) .branch-layout { @apply gap-7; grid-template-columns: .8fr 1.2fr; }
   :where(.joelid-site) .footer-main { @apply gap-8.5; }
@@ -363,15 +375,19 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
   :where(.joelid-site) .nav-links a::after { @apply hidden; }
   :where(.joelid-site) .hero-content { @apply gap-6 min-h-0; grid-template-columns: 1fr; padding: 72px 0 64px; }
   :where(.joelid-site) .hero-copy { @apply p-0; }
-  :where(.joelid-site) .hero-kicker { @apply mb-[17px] text-[9px]; }
-  :where(.joelid-site) .hero-copy h1 { @apply max-w-[520px]; font-size: clamp(38px, 10vw, 56px); }
-  :where(.joelid-site) .hero-description { @apply max-w-[480px] text-[12px]; margin: 18px 0 22px; }
+  :where(.joelid-site) .hero-title { @apply max-w-[520px]; font-size: clamp(38px, 10.5vw, 54px); }
+  :where(.joelid-site) .hero-description { @apply max-w-[480px] text-[15px]; margin: 20px 0 24px; }
+  :where(.joelid-site) .hero-actions .button { @apply min-h-12 px-6 text-[14px]; }
   :where(.joelid-site) .hero-actions { @apply gap-[9px]; }
   :where(.joelid-site) .button { @apply min-h-10.5 px-4 text-[10px]; }
-  :where(.joelid-site) .hero-highlights { @apply flex-wrap gap-[9px] mt-[21px] text-[9px]; }
+  :where(.joelid-site) .hero-stats { @apply mt-7; min-height: 50px; }
+  :where(.joelid-site) .hero-stats strong { @apply text-[22px]; }
+  :where(.joelid-site) .hero-stats span { @apply text-[12px]; }
   :where(.joelid-site) .hero-art-wrap { @apply min-h-[300px] mt-1; }
   :where(.joelid-site) .hero-art-circle { width: min(285px, 78vw); border-width: 6px; }
-  :where(.joelid-site) .hero-art-note { @apply bottom-0 py-2.5 px-[13px] text-[9px]; left: 4%; }
+  :where(.joelid-site) .hero-art-note { @apply bottom-0 py-2.5 px-4; left: 4%; }
+  :where(.joelid-site) .hero-art-note strong { @apply text-[14px]; }
+  :where(.joelid-site) .hero-art-note span { @apply text-[12px]; }
   :where(.joelid-site) .hero-art-caption strong { @apply text-[11px]; }
   :where(.joelid-site) .hero-art-caption span { @apply text-[8px]; }
   :where(.joelid-site) .menu-section, :where(.joelid-site) .history-section, :where(.joelid-site) .about-section, :where(.joelid-site) .branch-section, :where(.joelid-site) .faq-section { @apply py-17 px-0; }
@@ -426,7 +442,8 @@ html:has(.joelid-site) { @apply scroll-smooth scroll-pt-6; }
   :where(.joelid-site) .brand-mark { @apply text-[11px]; }
   :where(.joelid-site) .brand-mark img { @apply w-7.5 h-7.5; }
   :where(.joelid-site) .button--nav { @apply px-3; }
-  :where(.joelid-site) .hero-copy h1 { @apply text-[37px]; }
+  :where(.joelid-site) .hero-title { @apply text-[36px]; }
+  :where(.joelid-site) .hero-stats li { @apply px-3.5; }
   :where(.joelid-site) .hero-actions { @apply items-start flex-col; }
   :where(.joelid-site) .hero-actions .button { @apply w-fit; }
   :where(.joelid-site) .menu-grid { @apply gap-2; }

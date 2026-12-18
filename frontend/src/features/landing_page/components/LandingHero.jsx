@@ -1,7 +1,8 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { clearSession, DASHBOARD_BY_ROLE, getSession } from "../../../utils/session";
-import { ArrowRightIcon, PinIcon } from "./LandingIcons";
+import useTypedWord from "../../../hooks/useTypedWord";
+import { PinIcon } from "./LandingIcons";
 import { BrandMark } from "./LandingParts";
 import HeroChili3D from "./HeroChili3D";
 
@@ -12,6 +13,26 @@ const NAV_LINKS = [
   { href: "#tentang", label: "Tentang" },
   { href: "#faq", label: "FAQ" },
 ];
+
+const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
+
+// Lauk utama = empat lauk teratas di menu (urutannya ikut nota cabang: ayam, nila, lele, bandeng presto).
+// Lele didahulukan karena itu yang paling dikenal dari Sambal Joelid, sekaligus kata yang tampil sebelum menu termuat.
+const FIRST_WORD = "lele";
+
+function mainDishes(menuItems = []) {
+  const dishes = menuItems
+    .filter((item) => item.category === "Lauk")
+    .slice(0, 4)
+    .map((item) => ({ word: item.name.toLowerCase(), price: Number(item.price) }));
+  const first = dishes.findIndex((dish) => dish.word === FIRST_WORD);
+  return first > 0 ? [...dishes.slice(first), ...dishes.slice(0, first)] : dishes;
+}
+
+function joinWords(words) {
+  if (words.length < 2) return words.join("");
+  return `${words.slice(0, -1).join(", ")}${words.length > 2 ? "," : ""} dan ${words.at(-1)}`;
+}
 
 function AccountButton() {
   const [role, setRole] = useState(() => getSession()?.user.role);
@@ -31,11 +52,17 @@ function AccountButton() {
   return <Link className="button button--nav" to="/login">Login</Link>;
 }
 
-export default function LandingHero({ branchCount }) {
+export default function LandingHero({ branchCount, menuItems = [] }) {
   const [mobileNavOpen, setMobileNavOpen] = useState(false);
+  const heroRef = useRef(null);
+  const dishes = mainDishes(menuItems);
+  const words = dishes.length ? dishes.map((dish) => dish.word) : [FIRST_WORD];
+  const typed = useTypedWord(words, heroRef);
+  const shownDish = typed.text ? dishes[typed.index] : undefined;
+  const startPrice = dishes.length ? Math.min(...dishes.map((dish) => dish.price)) : 0;
 
   return (
-    <header className="hero-section">
+    <header className="hero-section" ref={heroRef}>
       <div className="hero-grid" aria-hidden="true" />
       <div className="hero-container">
         <nav className="site-nav" aria-label="Navigasi utama">
@@ -62,28 +89,32 @@ export default function LandingHero({ branchCount }) {
 
         <div className="hero-content">
           <div className="hero-copy">
-            <p className="hero-kicker"><span /> PECEL LELE DAN SAMBAL KHAS JOELID</p>
-            <h1>
-              Pesan makanan favoritmu, tanpa bingung, tanpa <em>antre lama.</em>
+            <h1 className="hero-title">
+              <span className="sr-only">Sambal khas Joelid, temannya {joinWords(words)}.</span>
+              <span aria-hidden="true">
+                <span className="hero-title-line">Sambal khas Joelid,</span>
+                <span className="hero-title-line">temannya</span>
+                <span className={`hero-title-line hero-title-typed${typed.still ? " hero-title-typed--still" : ""}`}>
+                  <span className="hero-typed">{typed.text}</span>
+                  <span className="hero-caret" />
+                </span>
+              </span>
             </h1>
             <p className="hero-description">
-              Makan di tempat, ambil sendiri, atau diantar dari cabang terdekat. Pilih caranya,
-              pilih menunya, lalu pantau pesananmu sampai siap.
+              Menu lengkap dan harganya ada di sini. Pilih yang kamu mau, lalu datang ke cabang terdekat
+              untuk makan di tempat atau dibawa pulang.
             </p>
             <div className="hero-actions">
-              <a className="button button--yellow" href="#menu">
-                Mulai Pesan <ArrowRightIcon />
-              </a>
+              <a className="button button--yellow" href="#menu">Lihat menu</a>
               <a className="button button--outline" href="#cabang">
-                Lihat Cabang <PinIcon size={15} />
+                <PinIcon size={16} /> Cari cabang
               </a>
             </div>
-            <div className="hero-highlights">
-              {branchCount > 0 && <><span>{branchCount} cabang</span><i /></>}
-              <span>Ambil sendiri</span>
-              <i />
-              <span>Antar dari cabang</span>
-            </div>
+            <ul className="hero-stats" aria-label="Sambal Joelid dalam angka">
+              {menuItems.length > 0 && <li><strong>{menuItems.length}</strong><span>Pilihan menu</span></li>}
+              {branchCount > 0 && <li><strong>{branchCount}</strong><span>Cabang</span></li>}
+              {startPrice > 0 && <li><strong>{rupiah.format(startPrice)}</strong><span>Lauk utama mulai</span></li>}
+            </ul>
           </div>
 
           <div className="hero-art-wrap">
@@ -94,7 +125,13 @@ export default function LandingHero({ branchCount }) {
                 <span>Sambal khas, teman makan favorit.</span>
               </div>
             </div>
-            {branchCount > 0 && <div className="hero-art-note"><PinIcon size={14} /> {branchCount} cabang</div>}
+            {/* harga lauk yang sedang diketik di judul; sama dengan yang ada di daftar menu */}
+            {shownDish && (
+              <div className="hero-art-note" aria-hidden="true" key={shownDish.word}>
+                <strong>{shownDish.word}</strong>
+                <span>{rupiah.format(shownDish.price)}</span>
+              </div>
+            )}
           </div>
         </div>
       </div>

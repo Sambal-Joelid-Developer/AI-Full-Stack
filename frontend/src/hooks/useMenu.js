@@ -40,5 +40,5 @@ export default function useMenu() {
     setQuantities((previous) => ({ ...previous, [id]: (previous[id] ?? 0) + 1 }));
   }
 
-  return { activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry };
+  return { menuItems, activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry };
 }
