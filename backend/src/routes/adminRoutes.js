@@ -9,6 +9,7 @@ import { downloadRecap, showDashboard, showForecast, showRecap } from '../contro
 import {
   editConversation, markRead, sendReply, showInbox, showMessages, simulateIncoming,
 } from '../controllers/whatsappController.js';
+import { readPhoto, uploadImage } from '../controllers/imageController.js';
 import { authorizeRoles, loadAccount, verifyToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
@@ -33,6 +34,8 @@ router.post('/pics', addPic);
 router.patch('/pics/:id_user', editPic);
 router.delete('/pics/:id_user', deletePicAccount);
 router.post('/pics/:id_user/password', resetPicPassword);
+
+router.post('/images', readPhoto, uploadImage);
 
 router.get('/whatsapp', showInbox);
 router.post('/whatsapp/simulation', simulateIncoming);

@@ -4,6 +4,7 @@ import menuDocs from './paths/menuDocs.js';
 import reportDocs from './paths/reportDocs.js';
 import adminDocs from './paths/adminDocs.js';
 import whatsappDocs from './paths/whatsappDocs.js';
+import imageDocs from './paths/imageDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -23,6 +24,7 @@ const swaggerDocument = {
     { name: 'Dashboard & Rekap', description: 'Angka gabungan semua cabang dan prediksi stok untuk Admin Pusat' },
     { name: 'Cabang & Akun', description: 'Cabang dan akun PIC, diatur Admin Pusat' },
     { name: 'WhatsApp', description: 'Inbox WhatsApp Admin Pusat dan webhook dari Meta' },
+    { name: 'Foto', description: 'Foto menu dan cabang yang diunggah Admin Pusat' },
   ],
   paths: {
     ...authDocs,
@@ -31,6 +33,7 @@ const swaggerDocument = {
     ...reportDocs,
     ...adminDocs,
     ...whatsappDocs,
+    ...imageDocs,
   },
   components: {
     securitySchemes: {
