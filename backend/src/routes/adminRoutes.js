@@ -3,7 +3,7 @@ import {
   checkReportId, getAdminReport, listAdminReports, requestRevision,
 } from '../controllers/reportController.js';
 import {
-  addBranch, addPic, deletePicAccount, editBranch, editPic, resetPicPassword, showBranches, showPics,
+  addBranch, addPic, deleteBranchById, deletePicAccount, editBranch, editPic, resetPicPassword, showBranches, showPics,
 } from '../controllers/accountController.js';
 import { downloadRecap, showDashboard, showForecast, showRecap } from '../controllers/recapController.js';
 import {
@@ -31,6 +31,7 @@ router.patch('/reports/:id_report/revision', requestRevision);
 router.get('/branches', showBranches);
 router.post('/branches', addBranch);
 router.patch('/branches/:id_store', editBranch);
+router.delete('/branches/:id_store', deleteBranchById);
 
 router.get('/pics', showPics);
 router.post('/pics', addPic);

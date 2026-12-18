@@ -21,14 +21,20 @@ const CABANG_BARU = { nama_cabang: 'Tebet Timur', alamat: 'Jl. Tebet Timur Raya'
 
 beforeEach(async () => {
   await pool.query("DELETE FROM users WHERE email IN ('doni@example.com', 'lain@example.com')");
+  await pool.query("DELETE FROM daily_reports WHERE id_store LIKE 'cabang-tebet-timur%'");
   await pool.query("DELETE FROM stores WHERE nama_cabang LIKE 'Tebet Timur%'");
 });
+
+const simpanFoto = async () => (await pool.query(
+  "INSERT INTO images (mime, data, size) VALUES ('image/webp', '\\x52494646', 4) RETURNING id_image",
+)).rows[0].id_image;
 
 const masuk = (email, password) => kirim('post', '/auth/login', null, { email, password });
 
 test('cabang dan akun PIC cuma bisa diatur admin', async () => {
   const endpoint = [
     ['get', '/admin/branches'], ['post', '/admin/branches'], ['patch', '/admin/branches/cabang-tebet'],
+    ['delete', '/admin/branches/cabang-tebet'],
     ['get', '/admin/pics'], ['post', '/admin/pics'], ['patch', `/admin/pics/${pic.id_user}`],
     ['post', `/admin/pics/${pic.id_user}/password`], ['delete', `/admin/pics/${pic.id_user}`],
   ];
@@ -198,4 +204,80 @@ test('admin bisa menghapus PIC; laporannya tetap ada dan cabangnya bisa diisi la
   await pool.query('DELETE FROM daily_reports WHERE id_report = $1', [laporan.id_report]);
 
   assert.equal((await kirim('post', '/admin/pics', admin, PIC_BARU)).status, 201);
+});
+
+const GOFOOD = 'https://gofood.co.id/jakarta/restaurant/sambal-joelid-tebet-timur-1a2b3c';
+
+test('foto dan link GoFood cabang ikut tampil di website', async () => {
+  const idFoto = await simpanFoto();
+  const dibuat = await kirim('post', '/admin/branches', admin, { ...CABANG_BARU, gofood_url: GOFOOD, id_image: idFoto });
+  assert.equal(dibuat.status, 201, dibuat.body.message);
+  assert.equal(dibuat.body.data.image_url, `/api/v1/images/${idFoto}`);
+
+  const { body } = await kirim('get', '/stores');
+  const cabang = body.data.find(({ id_store }) => id_store === 'cabang-tebet-timur');
+  assert.equal(cabang.gofood_url, GOFOOD);
+  assert.equal(cabang.image_url, `/api/v1/images/${idFoto}`);
+  assert.equal('id_image' in cabang, false);
+
+  const { body: daftar } = await kirim('get', '/admin/branches', admin);
+  const diAdmin = daftar.data.find(({ id_store }) => id_store === 'cabang-tebet-timur');
+  assert.equal(diAdmin.gofood_url, GOFOOD);
+  assert.equal(diAdmin.id_image, idFoto);
+});
+
+test('link GoFood dan foto cabang diperiksa', async () => {
+  await kirim('post', '/admin/branches', admin, CABANG_BARU);
+  const path = '/admin/branches/cabang-tebet-timur';
+  for (const salah of ['http://gofood.co.id/jakarta', 'https://gofood.co.id.palsu.example/x', 'javascript:alert(1)']) {
+    assert.equal((await kirim('patch', path, admin, { gofood_url: salah })).status, 400, salah);
+  }
+  const pendek = await kirim('patch', path, admin, { gofood_url: 'https://gofood.link/a/AbC123' });
+  assert.equal(pendek.status, 200, pendek.body.message);
+  assert.equal(pendek.body.data.gofood_url, 'https://gofood.link/a/AbC123');
+  // dikosongkan dengan null (sama seperti link Google Maps)
+  assert.equal((await kirim('patch', path, admin, { gofood_url: null })).body.data.gofood_url, null);
+
+  const tanpaFoto = await kirim('patch', path, admin, { id_image: ID_ACAK });
+  assert.equal(tanpaFoto.status, 400);
+  assert.equal(tanpaFoto.body.message, 'Foto tidak ditemukan. Unggah ulang fotonya.');
+});
+
+test('cabang yang masih punya PIC tidak bisa dihapus', async () => {
+  const res = await kirim('delete', '/admin/branches/cabang-tebet', admin);
+  assert.equal(res.status, 409);
+  assert.equal(res.body.message, 'Pindahkan atau hapus PIC cabang ini dulu.');
+  assert.equal((await pool.query("SELECT 1 FROM stores WHERE id_store = 'cabang-tebet' AND is_listed")).rowCount, 1);
+});
+
+test('cabang yang sudah punya laporan disembunyikan, laporannya tetap ada', async () => {
+  await kirim('post', '/admin/branches', admin, CABANG_BARU);
+  await pool.query(
+    "INSERT INTO daily_reports (id_store, tanggal, isi) VALUES ('cabang-tebet-timur', '2026-12-01', '{}')",
+  );
+
+  const res = await kirim('delete', '/admin/branches/cabang-tebet-timur', admin);
+  assert.equal(res.status, 200, res.body.message);
+  assert.deepEqual(res.body.data, { hidden: true });
+  assert.equal(res.body.message, 'Cabang disembunyikan. Laporan lamanya tetap tersimpan.');
+
+  const { body } = await kirim('get', '/stores');
+  assert.equal(body.data.some(({ id_store }) => id_store === 'cabang-tebet-timur'), false);
+  assert.equal((await pool.query("SELECT 1 FROM daily_reports WHERE id_store = 'cabang-tebet-timur'")).rowCount, 1);
+
+  // dibuka lagi dengan nama yang sama: cabang lama muncul kembali beserta laporannya
+  const lagi = await kirim('post', '/admin/branches', admin, { ...CABANG_BARU, alamat: 'Jl. Tebet Timur Baru' });
+  assert.equal(lagi.status, 201, lagi.body.message);
+  assert.equal(lagi.body.data.id_store, 'cabang-tebet-timur');
+  assert.equal(lagi.body.data.alamat, 'Jl. Tebet Timur Baru');
+});
+
+test('cabang tanpa PIC dan tanpa laporan dihapus sungguhan', async () => {
+  await kirim('post', '/admin/branches', admin, CABANG_BARU);
+  const res = await kirim('delete', '/admin/branches/cabang-tebet-timur', admin);
+  assert.equal(res.status, 200, res.body.message);
+  assert.deepEqual(res.body.data, { hidden: false });
+  assert.equal(res.body.message, 'Cabang dihapus.');
+  assert.equal((await pool.query("SELECT 1 FROM stores WHERE id_store = 'cabang-tebet-timur'")).rowCount, 0);
+  assert.equal((await kirim('delete', '/admin/branches/cabang-tebet-timur', admin)).status, 404);
 });

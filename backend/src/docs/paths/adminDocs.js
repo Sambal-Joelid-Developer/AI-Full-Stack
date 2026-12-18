@@ -47,8 +47,20 @@ const branchFields = {
   nama_cabang: { type: 'string', minLength: 3, example: 'Tebet Timur' },
   alamat: { type: 'string', minLength: 5, example: 'Jl. Tebet Timur Raya' },
   maps_url: { type: 'string', nullable: true, example: 'https://maps.app.goo.gl/contoh' },
+  gofood_url: {
+    type: 'string', nullable: true, description: 'Harus diawali https://gofood.co.id/ atau https://gofood.link/. Kirim null untuk mengosongkan.',
+    example: 'https://gofood.co.id/jakarta/restaurant/sambal-joelid-tebet-timur',
+  },
+  id_image: { type: 'string', format: 'uuid', nullable: true, description: 'ID dari POST /admin/images.' },
 };
-const branch = { type: 'object', properties: { id_store: { type: 'string', example: 'cabang-tebet-timur' }, ...branchFields } };
+const branch = {
+  type: 'object',
+  properties: {
+    id_store: { type: 'string', example: 'cabang-tebet-timur' },
+    ...branchFields,
+    image_url: { type: 'string', nullable: true, example: '/api/v1/images/7b0f1c3e-2a4d-4c8e-9f1a-5d6e7f8a9b0c' },
+  },
+};
 
 const picFields = {
   nama_lengkap: { type: 'string', minLength: 3, example: 'Doni Pratama' },
@@ -136,7 +148,7 @@ const adminDocs = {
       responses: { 200: success('Daftar cabang.', { type: 'array', items: branch }) },
     }),
     post: account('addBranch', 'Tambah cabang', {
-      description: 'Cabang baru langsung tampil di website.',
+      description: 'Cabang baru langsung tampil di website. Nama cabang yang dulu disembunyikan dibuka lagi beserta laporan lamanya.',
       requestBody: body(branchFields, ['nama_cabang', 'alamat']),
       responses: {
         201: success('Cabang dibuat.', branch, 'Cabang ditambahkan.'),
@@ -150,6 +162,17 @@ const adminDocs = {
       parameters: [path('id_store')],
       requestBody: body(branchFields),
       responses: { 200: success('Tersimpan.', branch, 'Info cabang tersimpan.'), 400: invalid, 404: branchNotFound },
+    }),
+    delete: account('deleteBranchById', 'Hapus cabang', {
+      description: 'Cabang yang sudah punya laporan hanya disembunyikan (hidden: true) supaya laporannya tetap ada. Menu cabang ikut terhapus.',
+      parameters: [path('id_store')],
+      responses: {
+        200: success('Dihapus atau disembunyikan.', {
+          type: 'object', properties: { hidden: { type: 'boolean', example: true } },
+        }, 'Cabang disembunyikan. Laporan lamanya tetap tersimpan.'),
+        404: branchNotFound,
+        409: fail('Cabang masih punya PIC.', 'Pindahkan atau hapus PIC cabang ini dulu.'),
+      },
     }),
   },
   '/admin/pics': {

@@ -48,10 +48,19 @@ const mapsUrl = Joi.string().trim().max(1000).allow('', null).empty('').label('L
   .pattern(/^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.(com|co\.id)\/maps)(\/|\?|$)/)
   .messages({ 'string.pattern.base': 'Link Google Maps harus diawali https://maps.app.goo.gl/ atau https://www.google.com/maps.' });
 
+// Link toko di GoFood, dibuka pelanggan dari kartu cabang. Hanya domain resmi GoFood.
+const gofoodUrl = Joi.string().trim().max(1000).allow('', null).empty('').label('Link GoFood')
+  .pattern(/^https:\/\/(gofood\.co\.id|gofood\.link)(\/|\?|$)/)
+  .messages({ 'string.pattern.base': 'Link GoFood harus diawali https://gofood.co.id/ atau https://gofood.link/.' });
+const branchImage = Joi.string().guid().allow(null).label('Foto cabang');
+
 export const createBranchSchema = schema({
   nama_cabang: branchName.required(), alamat: address.required(), maps_url: mapsUrl.default(null),
+  gofood_url: gofoodUrl.default(null), id_image: branchImage.default(null),
 });
-export const updateBranchSchema = schema({ nama_cabang: branchName, alamat: address, maps_url: mapsUrl }).min(1);
+export const updateBranchSchema = schema({
+  nama_cabang: branchName, alamat: address, maps_url: mapsUrl, gofood_url: gofoodUrl, id_image: branchImage,
+}).min(1);
 
 const waText = Joi.string().trim().max(4096).required().label('Isi pesan');
 export const replySchema = schema({ isi: waText });

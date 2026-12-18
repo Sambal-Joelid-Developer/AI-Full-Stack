@@ -18,6 +18,12 @@ export const editBranch = async (req, res) => {
   res.json({ status: 'success', message: 'Info cabang tersimpan.', data });
 };
 
+export const deleteBranchById = async (req, res) => {
+  const data = await accountService.removeBranch(req.params.id_store);
+  const message = data.hidden ? 'Cabang disembunyikan. Laporan lamanya tetap tersimpan.' : 'Cabang dihapus.';
+  res.json({ status: 'success', message, data });
+};
+
 export const showPics = async (_req, res) => {
   res.json({ status: 'success', data: await accountService.getPics() });
 };

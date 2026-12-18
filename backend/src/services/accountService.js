@@ -1,9 +1,12 @@
 import bcrypt from 'bcryptjs';
-import { createBranch, findBranch, listBranches, updateBranch } from '../models/storeModel.js';
+import {
+  branchHasReports, createBranch, deleteBranch, findBranch, hideBranch, listBranches, updateBranch,
+} from '../models/storeModel.js';
 import {
   createUser, deletePic, findPic, findPicByStore, findUserByEmail, listPics, updatePic, updateUserPassword,
 } from '../models/userModel.js';
 import { httpError } from '../utils/httpError.js';
+import { imageUrl } from '../utils/imageType.js';
 import { isUuid } from '../utils/validate.js';
 
 const getBranch = async (idStore) => {
@@ -35,15 +38,43 @@ const toStoreId = (name) => (
   `cabang-${name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')}`.slice(0, 50)
 );
 
-export const getBranches = () => listBranches();
-
-export const registerBranch = async (value) => {
-  const branch = await createBranch({ id_store: toStoreId(value.nama_cabang), ...value });
-  if (!branch) throw httpError(409, 'Nama cabang ini sudah dipakai.');
-  return branch;
+const withImage = (branch) => ({ ...branch, image_url: imageUrl(branch.id_image) });
+// Foto yang ditunjuk tidak ada di tabel images.
+const catchMissingPhoto = (error) => {
+  if (error.code === '23503' && error.constraint?.includes('id_image')) throw httpError(400, 'Foto tidak ditemukan. Unggah ulang fotonya.');
+  throw error;
 };
 
-export const changeBranch = async (idStore, value) => updateBranch({ ...await getBranch(idStore), ...value });
+export const getBranches = async () => (await listBranches()).map(withImage);
+
+export const registerBranch = async (value) => {
+  const branch = await createBranch({ id_store: toStoreId(value.nama_cabang), ...value }).catch(catchMissingPhoto);
+  if (!branch) throw httpError(409, 'Nama cabang ini sudah dipakai.');
+  return withImage(branch);
+};
+
+export const changeBranch = async (idStore, value) => (
+  withImage(await updateBranch({ ...await getBranch(idStore), ...value }).catch(catchMissingPhoto))
+);
+
+// PIC harus dipindah/dihapus dulu. Cabang yang punya laporan cuma disembunyikan supaya laporannya tidak hilang.
+export const removeBranch = async (idStore) => {
+  const { id_store } = await getBranch(idStore);
+  if (await findPicByStore(id_store)) throw httpError(409, 'Pindahkan atau hapus PIC cabang ini dulu.');
+  if (await branchHasReports(id_store)) {
+    await hideBranch(id_store);
+    return { hidden: true };
+  }
+  try {
+    await deleteBranch(id_store);
+    return { hidden: false };
+  } catch (error) {
+    // laporan pertama masuk tepat saat dihapus: sembunyikan saja
+    if (error.code !== '23503') throw error;
+    await hideBranch(id_store);
+    return { hidden: true };
+  }
+};
 
 export const getPics = () => listPics();
 

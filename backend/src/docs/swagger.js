@@ -234,6 +234,8 @@ const swaggerDocument = {
             type: 'string', format: 'uri', nullable: true,
             description: 'URL Google Maps untuk menampilkan peta cabang di dalam halaman.',
           },
+          gofood_url: { type: 'string', format: 'uri', nullable: true, description: 'Link toko cabang ini di GoFood.' },
+          image_url: { type: 'string', nullable: true, description: 'Foto cabang, atau null kalau belum ada.' },
         },
       },
       FailResponse: {
