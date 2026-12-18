@@ -228,14 +228,20 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .section-heading h2 { @apply m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] font-extrabold; color: var(--joelid-ink); font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.05em; line-height: 1.15; text-wrap: balance; }
 :where(.joelid-site) .section-heading > p:not(.section-eyebrow) { @apply max-w-[520px] text-[16px]; margin: 18px 0 0; color: #5f6e62; line-height: 1.7; }
 :where(.joelid-site) .menu-top-actions { @apply flex items-center gap-4.5 pb-[5px]; }
+/* pilihan cabang di atas menu: harga ikut cabang yang dipilih */
+:where(.joelid-site) .menu-branch-picker { @apply gap-3; }
+:where(.joelid-site) .menu-branch-picker label { @apply text-[14px] font-bold whitespace-nowrap; color: #5b665b; }
+:where(.joelid-site) .menu-branch-picker select { @apply min-h-11 min-w-0 max-w-[260px] rounded-full pl-4.5 pr-10 text-[15px] font-extrabold; border: 1px solid #d9d3c1; color: var(--joelid-green-dark); background: #fffef9 url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='14' fill='none' viewBox='0 0 24 24'%3E%3Cpath stroke='%23087437' stroke-linecap='round' stroke-linejoin='round' stroke-width='2.6' d='m6 9 6 6 6-6'/%3E%3C/svg%3E") no-repeat right 16px center; appearance: none; }
+:where(.joelid-site) .menu-branch-picker select:hover { border-color: var(--color-green-joelid, #087437); }
+:where(.joelid-site) .menu-branch-picker select:focus-visible { outline: 3px solid rgba(8, 116, 55, .35); outline-offset: 2px; }
 :where(.joelid-site) .text-link { @apply inline-flex items-center gap-[9px] text-[var(--color-green-joelid,#087437)] text-[14px] font-extrabold whitespace-nowrap; }
 :where(.joelid-site) .text-link:hover { color: var(--joelid-green-deep); }
-:where(.joelid-site) .selected-count { @apply py-2 px-3.5 rounded-full text-[var(--color-green-joelid,#087437)] text-[13px] font-extrabold whitespace-nowrap; background: #e7f2e9; }
 :where(.joelid-site) .category-tabs { @apply flex flex-wrap gap-2.5; margin: 32px 0 26px; }
 :where(.joelid-site) .category-tab { @apply min-h-10.5 py-0 px-5 rounded-full bg-transparent text-[14px] font-bold; border: 1px solid #d9d3c1; color: #5b665b; transition: all .18s ease; }
 :where(.joelid-site) .category-tab:hover { @apply border-[var(--color-green-joelid,#087437)] text-[var(--color-green-joelid,#087437)]; }
 :where(.joelid-site) .category-tab.is-active { @apply border-[var(--color-green-joelid,#087437)] text-white bg-[var(--color-green-joelid,#087437)]; }
-:where(.joelid-site) .menu-grid { @apply grid grid-cols-3 gap-4.5; }
+:where(.joelid-site) .menu-grid { @apply grid grid-cols-3 gap-4.5; transition: opacity .2s ease; }
+:where(.joelid-site) .menu-grid[aria-busy="true"] { opacity: .5; }
 :where(.joelid-site) .menu-card {
   @apply relative flex items-center gap-4 min-h-[128px] p-4 rounded-[18px];
   border: 1px solid var(--joelid-border); background: #fffef9; box-shadow: 0 5px 16px rgba(43, 58, 37, .035); transition: transform .2s ease, box-shadow .2s ease;
@@ -246,13 +252,15 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 /* foto asli sudah bulat & transparan di luar lingkaran, jadi tidak perlu latar; diberi bingkai putih seperti di papan menu */
 :where(.joelid-site) .menu-dish-icon.menu-dish-icon--photo { @apply overflow-hidden; background: none; box-shadow: 0 0 0 3px #fff, 0 6px 14px rgba(40, 30, 10, .14); }
 :where(.joelid-site) .menu-dish-icon--photo img { @apply block w-full h-full object-cover; }
-:where(.joelid-site) .menu-card-copy { @apply min-w-0 pr-7; }
+:where(.joelid-site) .menu-card-copy { @apply min-w-0; }
 :where(.joelid-site) .menu-card-category { @apply text-[12px] font-semibold; color: #819083; }
 :where(.joelid-site) .menu-card h3 { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[17px] font-extrabold; margin: 3px 0 2px; color: #243a2b; letter-spacing: -.025em; }
 :where(.joelid-site) .menu-card-copy p { @apply m-0 text-[13px]; color: #7b867b; }
 :where(.joelid-site) .menu-price { @apply block mt-1.5 text-[var(--color-red-cabai,#d91f1f)] text-[15px] font-extrabold; }
-:where(.joelid-site) .menu-add-button { @apply absolute right-[15px] grid w-8.5 h-8.5 place-items-center border-0 rounded-[10px] text-white bg-[var(--color-red-cabai,#d91f1f)]; top: 50%; transform: translateY(-50%); transition: background .2s ease, transform .2s ease; }
-:where(.joelid-site) .menu-add-button:hover { background: #b81515; transform: translateY(-50%) scale(1.06); }
+/* habis di cabang ini: foto dipudarkan, harga abu-abu, diberi tanda */
+:where(.joelid-site) .menu-card.is-sold-out .menu-dish-icon { filter: grayscale(.85); opacity: .65; }
+:where(.joelid-site) .menu-card.is-sold-out .menu-price { color: #8d978d; }
+:where(.joelid-site) .menu-sold-out { @apply inline-flex mt-1.5 py-0.5 px-2.5 rounded-full text-[12px] font-bold; color: #8a4b00; background: #fdecc8; }
 :where(.joelid-site) .section-footnote { @apply text-[14px]; margin: 18px 0 0; color: #7b867b; }
 
 /* Transisi saat filter kategori / "Lihat semua" diklik (utils/viewTransition.js).
@@ -463,8 +471,8 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .menu-card h3 { @apply text-[15px]; }
   :where(.joelid-site) .menu-card-copy p { @apply text-[12px]; }
   :where(.joelid-site) .menu-price { @apply mt-1 text-[14px]; }
-  :where(.joelid-site) .menu-add-button { @apply top-3.5 right-[13px] w-[29px] h-[29px]; transform: none; }
-  :where(.joelid-site) .menu-add-button:hover { transform: scale(1.06); }
+  :where(.joelid-site) .menu-branch-picker { @apply flex-col items-stretch gap-2; }
+  :where(.joelid-site) .menu-branch-picker select { @apply max-w-none w-full; }
   :where(.joelid-site) .section-footnote { @apply text-[13px]; line-height: 1.6; }
   :where(.joelid-site) .history-layout, :where(.joelid-site) .about-layout, :where(.joelid-site) .branch-layout, :where(.joelid-site) .faq-layout { @apply gap-8.5; grid-template-columns: 1fr; }
   :where(.joelid-site) .history-preview { @apply min-h-[270px] p-5.5; }
@@ -522,7 +530,6 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .hero-actions .button { @apply w-fit; }
   :where(.joelid-site) .menu-grid { @apply gap-2; }
   :where(.joelid-site) .menu-card { @apply p-[11px]; }
-  :where(.joelid-site) .menu-add-button { @apply top-2.5 right-2.5; }
   :where(.joelid-site) .branch-results { grid-template-columns: 1fr; }
 }
 
@@ -552,8 +559,8 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .buddy-spot { @apply absolute block w-0 h-0 pointer-events-none; }
   :where(.joelid-site) .menu-section-top, :where(.joelid-site) .history-preview, :where(.joelid-site) .about-copy,
   :where(.joelid-site) .branch-intro, :where(.joelid-site) .faq-list, :where(.joelid-site) .site-footer { @apply relative; }
-  /* berdiri di samping judul menu */
-  :where(.joelid-site) .buddy-spot--menu { right: 34%; bottom: 0; }
+  /* berdiri di antara judul menu dan pilihan cabang */
+  :where(.joelid-site) .buddy-spot--menu { right: 50%; bottom: 0; }
   /* duduk di tepi atas kartu riwayat yang masih kosong */
   :where(.joelid-site) .buddy-spot--riwayat { top: 0; left: 50%; }
   /* berdiri di ujung kolom cerita, menunjuk ke foto */

@@ -1,9 +1,9 @@
-import { useState } from "react";
-import { MenuDishIcon, PlusIcon } from "./LandingIcons";
+import { useId, useState } from "react";
+import { MenuDishIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 import { runViewTransition } from "../../../utils/viewTransition";
-import { menuPhoto } from "../../../data/menuPhotos";
+import { CATEGORY_EMOJI, dishPhoto } from "../../../data/menuPhotos";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -11,18 +11,18 @@ const rupiah = new Intl.NumberFormat("id-ID", {
   maximumFractionDigits: 0,
 });
 
-const categoryIcons = { Nasi: "🍚", Lauk: "🍗", Sayur: "🥬", Mie: "🍜", Minuman: "🥤" };
 const INITIAL_ITEM_COUNT = 6;
 
-// Data menu diambil sekali di LandingPage karena hero juga memakainya.
-export default function MenuSection({ menu, showNotice }) {
-  const { activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry } = menu;
+// Data menu diambil di LandingPage karena hero juga memakainya.
+// Harga & menu yang habis beda tiap cabang, jadi pengunjung memilih cabangnya dulu.
+export default function MenuSection({ menu, branches = [], onPickBranch }) {
+  const { activeCategory, setActiveCategory, menuCategories, filteredMenu, store, status, switching, retry } = menu;
   const [expanded, setExpanded] = useState(false);
+  const pickerId = useId();
   const visibleMenu = expanded ? filteredMenu : filteredMenu.slice(0, INITIAL_ITEM_COUNT);
 
-  function handleAddItem(item) {
-    addMenuItem(item.id);
-    showNotice(`${item.name} ditambahkan ke daftar pilihan.`);
+  function pickBranch(event) {
+    onPickBranch(event.target.value);
     emitBuddy("cheer");
   }
 
@@ -31,9 +31,14 @@ export default function MenuSection({ menu, showNotice }) {
       <div className="content-container">
         <div className="menu-section-top">
           <SectionHeading eyebrow="Menu" title="Menu Sambal Joelid" />
-          <div className="menu-top-actions">
-            {selectedCount > 0 && <span className="selected-count">{selectedCount} pilihan</span>}
-          </div>
+          {branches.length > 1 && (
+            <div className="menu-top-actions menu-branch-picker">
+              <label htmlFor={pickerId}>Menu dan harga di cabang</label>
+              <select id={pickerId} value={store} onChange={pickBranch}>
+                {branches.map(({ id_store, nama_cabang }) => <option key={id_store} value={id_store}>{nama_cabang}</option>)}
+              </select>
+            </div>
+          )}
           <BuddySpot name="menu" />
         </div>
 
@@ -64,24 +69,21 @@ export default function MenuSection({ menu, showNotice }) {
           <p className="section-footnote" role="status">Belum ada menu yang ditampilkan.</p>
         )}
 
-        <div className="menu-grid" id="menu-list">
+        <div className="menu-grid" id="menu-list" aria-busy={switching || undefined}>
           {visibleMenu.map((item) => (
             // nama transisi unik per kartu, supaya kartu yang sama meluncur ke posisi barunya
-            <article className="menu-card" key={item.id} style={{ viewTransitionName: `menu-card-${item.id}` }}>
-              <MenuDishIcon emoji={categoryIcons[item.category] ?? "🍽️"} photo={menuPhoto(item.name)} />
+            <article
+              className={`menu-card${item.available === false ? " is-sold-out" : ""}`}
+              key={item.id}
+              style={{ viewTransitionName: `menu-card-${item.id}` }}
+            >
+              <MenuDishIcon emoji={CATEGORY_EMOJI[item.category] ?? "🍽️"} photo={dishPhoto(item)} />
               <div className="menu-card-copy">
                 <span className="menu-card-category">{item.category}</span>
                 <h3>{item.name}</h3>
                 <span className="menu-price">{rupiah.format(item.price)}</span>
+                {item.available === false && <span className="menu-sold-out">Sedang habis</span>}
               </div>
-              <button
-                className="menu-add-button"
-                type="button"
-                aria-label={`Tambah ${item.name} ke daftar pilihan`}
-                onClick={() => handleAddItem(item)}
-              >
-                <PlusIcon />
-              </button>
             </article>
           ))}
         </div>

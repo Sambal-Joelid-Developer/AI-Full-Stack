@@ -3,42 +3,43 @@ import { fetchMenu } from "../services/api.service";
 
 const ALL_MENU_CATEGORY = "Semua";
 
-export default function useMenu() {
+// Menu & harga satu cabang. storeId kosong = cabang bawaan dari server (cabang pertama di website).
+export default function useMenu(storeId = "") {
   const [activeCategory, setActiveCategory] = useState(ALL_MENU_CATEGORY);
-  const [quantities, setQuantities] = useState({});
-  const [menuItems, setMenuItems] = useState([]);
+  const [menu, setMenu] = useState({ items: [], store: "" });
   const [status, setStatus] = useState("loading");
   const [attempt, setAttempt] = useState(0);
-  const menuCategories = [ALL_MENU_CATEGORY, ...new Set(menuItems.map((item) => item.category))];
 
   useEffect(() => {
     const controller = new AbortController();
-    fetchMenu({ signal: controller.signal })
-      .then((items) => {
+    fetchMenu({ signal: controller.signal, store: storeId })
+      .then((result) => {
         if (controller.signal.aborted) return;
-        setMenuItems(items);
+        setMenu(result);
         setStatus("ready");
       })
       .catch(() => {
         if (!controller.signal.aborted) setStatus("error");
       });
     return () => controller.abort();
-  }, [attempt]);
+  }, [attempt, storeId]);
 
   function retry() {
     setStatus("loading");
     setAttempt((previous) => previous + 1);
   }
 
-  const filteredMenu = activeCategory === ALL_MENU_CATEGORY
+  const menuItems = menu.items;
+  const menuCategories = [ALL_MENU_CATEGORY, ...new Set(menuItems.map((item) => item.category))];
+  // cabang lain bisa tidak punya kategori yang sedang dipilih
+  const shownCategory = menuCategories.includes(activeCategory) ? activeCategory : ALL_MENU_CATEGORY;
+  const filteredMenu = shownCategory === ALL_MENU_CATEGORY
     ? menuItems
-    : menuItems.filter((item) => item.category === activeCategory);
-  const selectedCount = Object.values(quantities).reduce((total, quantity) => total + quantity, 0);
+    : menuItems.filter((item) => item.category === shownCategory);
+  // menu cabang lama masih tampil selama menu cabang baru dimuat
+  const switching = Boolean(storeId) && status === "ready" && menu.store !== storeId;
 
-  // Pilihan menu hanya disimpan selama halaman terbuka.
-  function addMenuItem(id) {
-    setQuantities((previous) => ({ ...previous, [id]: (previous[id] ?? 0) + 1 }));
-  }
-
-  return { menuItems, activeCategory, setActiveCategory, menuCategories, filteredMenu, selectedCount, addMenuItem, status, retry };
+  return {
+    menuItems, store: menu.store, activeCategory: shownCategory, setActiveCategory, menuCategories, filteredMenu, status, switching, retry,
+  };
 }

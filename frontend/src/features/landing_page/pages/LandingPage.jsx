@@ -1,3 +1,4 @@
+import { useState } from "react";
 import LandingHero from "../components/LandingHero";
 import MenuSection from "../components/MenuSection";
 import BranchSection from "../components/BranchSection";
@@ -14,14 +15,15 @@ import useMenu from "../../../hooks/useMenu";
 export default function LandingPage() {
   const { notice, showNotice, dismissNotice } = useLandingNotice();
   const { branches, status, retry } = useBranches();
-  const menu = useMenu();
+  const [menuStore, setMenuStore] = useState("");
+  const menu = useMenu(menuStore);
 
   return (
     <div className="joelid-site">
       <LandingHero branchCount={branches.length} menuItems={menu.menuItems} />
 
       <main>
-        <MenuSection menu={menu} showNotice={showNotice} />
+        <MenuSection menu={menu} branches={branches} onPickBranch={setMenuStore} />
         <HistorySection showNotice={showNotice} />
         <AboutSection branchCount={branches.length} />
         <StepsSection />
