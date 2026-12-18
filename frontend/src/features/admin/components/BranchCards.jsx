@@ -7,7 +7,7 @@ export default function BranchCards({ branches, statuses, onEdit, onShowPics }) 
     <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
       {branches.map((branch) => (
         <li key={branch.id_store}>
-          <article className="flex h-full flex-col rounded-2xl border border-dash-line bg-dash-card p-5 shadow-[0_1px_2px_rgb(31_36_33/.04)]">
+          <article className="flex h-full flex-col rounded-2xl border border-dash-line bg-dash-card p-5 shadow-ledge">
             <div className="flex items-start justify-between gap-3">
               <h3 className="text-base font-semibold text-dash-ink">{branch.nama_cabang}</h3>
               {statuses?.[branch.id_store] && <ReportStatusPill status={statuses[branch.id_store]} />}
@@ -21,7 +21,7 @@ export default function BranchCards({ branches, statuses, onEdit, onShowPics }) 
               {branch.jumlah_pic ? `${branch.jumlah_pic} PIC aktif` : "Belum ada PIC"}
             </p>
             <div className="mt-auto flex flex-wrap gap-2 pt-5">
-              <Button size="sm" variant="accent" icon={Pencil} onClick={() => onEdit(branch)}>
+              <Button size="sm" variant="primary" icon={Pencil} onClick={() => onEdit(branch)}>
                 Ubah{" "}<span className="sr-only">{branch.nama_cabang}</span>
               </Button>
               <Button size="sm" onClick={() => onShowPics(branch.id_store)}>

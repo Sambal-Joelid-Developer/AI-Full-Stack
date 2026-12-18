@@ -1,6 +1,7 @@
 import { useId } from "react";
 
-const fieldBase = "min-w-0 rounded-xl border border-dash-line bg-dash-head/70 px-3.5 text-sm text-dash-ink placeholder:text-dash-muted/80 focus:border-dash-green focus:bg-white focus:outline-none focus-visible:ring-2 focus-visible:ring-dash-green/25 aria-invalid:border-dash-danger disabled:opacity-60";
+// Sama dengan isian halaman PIC: latar putih, garis abu hijau, saat dipilih garisnya hijau.
+const fieldBase = "min-w-0 rounded-lg border border-dash-field bg-white px-3 text-sm text-dash-ink placeholder:text-dash-muted/80 focus:border-dash-green focus:outline-none focus:ring-3 focus:ring-dash-green/12 aria-invalid:border-dash-danger disabled:opacity-60";
 
 export const inputClass = `min-h-11 w-full ${fieldBase}`;
 // Untuk isian kecil di samping judul halaman (tanggal, pilihan cabang).

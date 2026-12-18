@@ -80,7 +80,7 @@ export default function AdminForecastPage() {
                   <Card
                     title="Rekomendasi besok"
                     description={`Laporan terakhir ${formatLongDate(data.lastReportDate)}. Saran kirim dibulatkan ke atas supaya stok tidak kurang.`}
-                    actions={<Button variant="accent" icon={Copy} onClick={copy}>Salin untuk dikirim ke gudang</Button>}
+                    actions={<Button variant="primary" icon={Copy} onClick={copy}>Salin untuk dikirim ke gudang</Button>}
                     bodyClassName="p-0 pb-2 pt-4"
                   >
                     <RecommendationTable materials={data.materials} />

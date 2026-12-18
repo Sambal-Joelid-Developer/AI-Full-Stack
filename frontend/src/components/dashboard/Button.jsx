@@ -1,20 +1,22 @@
 import { Link } from "react-router-dom";
 
+// Sama dengan tombol halaman PIC: tombol utama hijau berbayangan tebal, tombol kuning untuk aksi di banner hijau.
 const VARIANTS = {
-  accent: "bg-dash-accent text-dash-on-accent hover:brightness-95",
-  outline: "border border-dash-line bg-white text-dash-ink hover:bg-dash-head",
-  green: "border border-dash-green/30 bg-white text-dash-green hover:bg-pill-green-bg",
+  primary: "bg-dash-green text-white shadow-press-green hover:bg-dash-green-dark",
+  accent: "bg-dash-accent text-dash-on-accent shadow-press-yellow hover:brightness-95",
+  outline: "border border-dash-outline bg-white text-dash-green-dark hover:bg-dash-hover",
+  green: "border border-dash-green/35 bg-white text-dash-green hover:bg-pill-green-bg",
   danger: "border border-pill-red/30 bg-pill-red-bg text-pill-red hover:bg-pill-red/15",
-  solidDanger: "bg-dash-danger text-white hover:brightness-95",
-  ghost: "text-dash-muted hover:bg-dash-head hover:text-dash-ink",
+  solidDanger: "bg-dash-danger text-white shadow-[0_3px_0_var(--color-pill-red)] hover:brightness-95",
+  ghost: "text-dash-muted hover:bg-dash-hover hover:text-dash-ink",
 };
 const SIZES = {
   sm: "min-h-8 gap-1.5 rounded-lg px-3 text-[13px]",
-  md: "min-h-10 gap-2 rounded-xl px-4 text-sm",
+  md: "min-h-10 gap-2 rounded-lg px-4 text-[13px]",
 };
 
 function buttonClass(variant = "outline", size = "md") {
-  return `inline-flex shrink-0 items-center justify-center font-semibold whitespace-nowrap transition focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-dash-green disabled:cursor-not-allowed disabled:opacity-55 ${VARIANTS[variant]} ${SIZES[size]}`;
+  return `inline-flex shrink-0 items-center justify-center font-bold whitespace-nowrap transition focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-dash-focus disabled:cursor-not-allowed disabled:opacity-45 disabled:shadow-none ${VARIANTS[variant]} ${SIZES[size]}`;
 }
 
 // Satu bentuk tombol untuk semua halaman dashboard. Pakai to untuk pindah halaman, href untuk link luar.

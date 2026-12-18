@@ -17,12 +17,12 @@ const FAST_REFRESH = 3000;
 const SLOW_REFRESH = 20000;
 
 const NAV_ITEMS = [
-  { to: "/admin/dashboard", label: "Dashboard", icon: LayoutDashboard },
-  { to: "/admin/reports", label: "Daftar Laporan", icon: ClipboardList },
-  { to: "/admin/recap", label: "Rekap Laporan", icon: FileSpreadsheet },
-  { to: "/admin/forecast", label: "Prediksi & Rekomendasi", icon: TrendingUp },
-  { to: "/admin/accounts", label: "Cabang & Akun", icon: Store },
-  { to: INBOX_PATH, label: "WhatsApp", icon: MessageCircle },
+  { to: "/admin/dashboard", label: "Dashboard", hint: "Ringkasan hari ini", icon: LayoutDashboard },
+  { to: "/admin/reports", label: "Daftar Laporan", hint: "Laporan tiap cabang", icon: ClipboardList },
+  { to: "/admin/recap", label: "Rekap Laporan", hint: "Total dan file Excel", icon: FileSpreadsheet },
+  { to: "/admin/forecast", label: "Prediksi & Rekomendasi", hint: "Stok untuk besok", icon: TrendingUp },
+  { to: "/admin/accounts", label: "Cabang & Akun", hint: "Cabang dan akun PIC", icon: Store },
+  { to: INBOX_PATH, label: "WhatsApp", hint: "Chat pelanggan", icon: MessageCircle },
 ];
 
 // Induk semua halaman Admin. Isi inbox diambil di sini supaya angka di menu ikut terbarui di halaman mana pun.
@@ -57,17 +57,21 @@ export default function AdminLayout() {
   return (
     <ToastProvider>
       <div className="dash min-h-dvh bg-dash-bg text-dash-ink lg:flex">
-        <div className="sticky top-0 z-20 flex items-center gap-3 border-b border-dash-line bg-white/95 px-4 py-3 backdrop-blur lg:hidden">
-          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Buka menu" className="relative rounded-lg p-2 hover:bg-dash-head focus-visible:outline-2 focus-visible:outline-dash-green">
+        {/* Di HP bilah atas berwarna sama dengan sidebar PIC versi HP. */}
+        <div className="sticky top-0 z-20 flex items-center gap-3 border-b-[5px] border-dash-accent bg-dash-sidebar px-4 py-3 text-white lg:hidden">
+          <button type="button" onClick={() => setMobileOpen(true)} aria-label="Buka menu" className="relative rounded-lg p-2 hover:bg-white/10 focus-visible:outline-3 focus-visible:outline-dash-focus">
             <Menu aria-hidden="true" className="size-5" />
-            {waiting > 0 && <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-2 rounded-full bg-dash-danger" />}
+            {waiting > 0 && <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-dash-sidebar bg-dash-danger" />}
           </button>
-          <img src="/logo_main.png" alt="" width="32" height="32" className="size-8 rounded-full" />
-          <p className="font-bold">Admin Pusat</p>
+          <img src="/logo_main.png" alt="" width="36" height="36" className="size-9 rounded-full border-2 border-dash-accent object-cover" />
+          <p className="leading-tight">
+            <span className="block font-heading font-extrabold">Sambal Joelid</span>
+            <span className="text-xs text-dash-side-text">Halaman Admin Pusat</span>
+          </p>
         </div>
 
         <AppSidebar
-          roleLabel="ADMIN PUSAT"
+          roleLabel="Admin Pusat"
           groupLabel="Menu Admin"
           items={items}
           userName={adminName}
@@ -79,7 +83,7 @@ export default function AdminLayout() {
           mascot={<SidebarMascot />}
         />
 
-        <main className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+        <main className="min-w-0 flex-1 px-3.5 pt-5 pb-10 sm:px-6 lg:px-[clamp(18px,3vw,44px)] lg:pt-7 lg:pb-15">
           <Outlet context={{ adminName, inbox }} />
         </main>
       </div>

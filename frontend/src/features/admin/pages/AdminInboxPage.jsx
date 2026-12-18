@@ -104,6 +104,7 @@ export default function AdminInboxPage() {
   return (
     <>
       <PageHeader
+        compact
         title="WhatsApp"
         description="Baca dan balas pesan pelanggan dari sini. Pesan baru muncul sendiri tiap beberapa detik."
         actions={inbox.data && (
@@ -123,7 +124,7 @@ export default function AdminInboxPage() {
       {inbox.staleError && <p role="status" className="mb-4 text-sm text-dash-danger">Koneksi terputus. Mencoba lagi…</p>}
 
       <DataState loading={inbox.loading} error={inbox.error} onRetry={inbox.reload}>
-        <div className="grid overflow-hidden rounded-2xl border border-dash-line bg-white shadow-[0_1px_2px_rgb(31_36_33/.04)] lg:h-[max(34rem,calc(100dvh-15rem))] lg:grid-cols-[21.5rem_1fr] xl:grid-cols-[21.5rem_1fr_16rem]">
+        <div className="grid overflow-hidden rounded-2xl border border-dash-line bg-white shadow-ledge lg:h-[max(34rem,calc(100dvh-17rem))] lg:grid-cols-[21.5rem_1fr] xl:grid-cols-[21.5rem_1fr_16rem]">
           <section aria-label="Percakapan" className={`min-h-0 flex-col border-dash-line lg:flex lg:border-r ${selected ? "hidden" : "flex"}`}>
             <div className="grid gap-3 border-b border-dash-line p-3">
               <SearchInput label="Cari nama atau nomor" value={search} onChange={(event) => setSearch(event.target.value)} />

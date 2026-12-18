@@ -32,38 +32,6 @@
   font-display: swap;
 }
 
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/fonts/Poppins/Poppins-400.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 400;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/fonts/Poppins/Poppins-500.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 500;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/fonts/Poppins/Poppins-600.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 600;
-  font-display: swap;
-}
-
-@font-face {
-  font-family: "Poppins";
-  src: url("./assets/fonts/Poppins/Poppins-700.woff2") format("woff2");
-  font-style: normal;
-  font-weight: 700;
-  font-display: swap;
-}
-
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-heading: "Plus Jakarta Sans", sans-serif;
@@ -74,25 +42,35 @@
   --color-grey-nasi: #f4f0df;
   --color-arang: #17301f;
 
-  /* Halaman Admin (gaya dashboard). Semua warna admin diambil dari sini, jangan ditulis langsung di komponen. */
-  --font-dash: "Poppins", "Inter", sans-serif;
-  --color-dash-sidebar: #17402a;
-  --color-dash-accent: #f2c14e;
-  --color-dash-on-accent: #1e2a1e;
-  --color-dash-green: #2e6b3f;
-  --color-dash-danger: #c8372d;
-  --color-dash-bg: #fafaf7;
+  /* Halaman Admin. Warnanya sama dengan halaman PIC (.pic-layout) supaya dua area terasa satu aplikasi.
+     Semua warna admin diambil dari sini, jangan ditulis langsung di komponen. */
+  --color-dash-sidebar: #07532b;
+  --color-dash-side-text: #d5e5d9;
+  --color-dash-accent: #ffd51b;
+  --color-dash-accent-edge: #c9a600;
+  --color-dash-on-accent: #17301f;
+  --color-dash-green: #087437;
+  --color-dash-green-dark: #07532b;
+  --color-dash-banner-edge: #076333;
+  --color-dash-banner-text: #edf7ef;
+  --color-dash-danger: #d91f1f;
+  --color-dash-bg: #fffdf4;
   --color-dash-card: #ffffff;
-  --color-dash-line: #ece8e1;
-  --color-dash-head: #f7f4ee;
-  --color-dash-ink: #1f2421;
-  --color-dash-muted: #6b6f6a;
-  --color-pill-green: #2e7d4f;
-  --color-pill-green-bg: #e8f5ec;
-  --color-pill-yellow: #8a6a00;
-  --color-pill-yellow-bg: #fff6db;
-  --color-pill-red: #c8372d;
-  --color-pill-red-bg: #fdecec;
+  --color-dash-line: #e5e2d6;
+  --color-dash-field: #dadfd6;
+  --color-dash-outline: #cbd5c8;
+  --color-dash-hover: #eef5ed;
+  --color-dash-head: #f0f4e9;
+  --color-dash-foot: #e8f3e9;
+  --color-dash-ink: #17301f;
+  --color-dash-muted: #68736b;
+  --color-dash-focus: #e7b900;
+  --color-pill-green: #087437;
+  --color-pill-green-bg: #e2f2e4;
+  --color-pill-yellow: #805212;
+  --color-pill-yellow-bg: #fff6cb;
+  --color-pill-red: #ae3020;
+  --color-pill-red-bg: #ffe5db;
   --color-pill-grey: #5e625d;
   --color-pill-grey-bg: #f0f0ee;
   --color-pill-blue: #2f5bd3;
@@ -100,6 +78,11 @@
   /* Lolos cek buta warna dan kontras 3:1 di atas putih. */
   --color-chart-actual: #1f8044;
   --color-chart-forecast: #c98600;
+  --shadow-ledge: 0 4px 0 #ece7d6;
+  --shadow-ledge-yellow: 0 4px 0 #c9a600;
+  --shadow-ledge-banner: 0 7px 0 #07532b;
+  --shadow-press-green: 0 3px 0 #07532b;
+  --shadow-press-yellow: 0 3px 0 #c9a600;
 }
 
 :root {
@@ -1838,7 +1821,8 @@ html.intro-lock body { overflow: hidden; }
 
 /* ========== HALAMAN ADMIN ========== */
 
-.dash { font-family: var(--font-dash); }
+.dash { font-family: var(--font-sans); }
+.dash :where(h1, h2, h3) { font-family: var(--font-heading); }
 /* Aturan font: inherit di bagian atas berkas ada di luar layer, jadi kelas ukuran huruf Tailwind (text-sm dan
    sejenisnya) kalah di tombol dan isian. Di halaman Admin aturan itu dibatalkan supaya kelas Tailwind berlaku. */
 .dash :where(button, input, textarea, select) { font: revert-layer; }
@@ -1850,7 +1834,20 @@ html.intro-lock body { overflow: hidden; }
   .dash :where(.grid) > * { min-width: 0; }
 }
 
-.dash-dialog::backdrop { background: rgb(23 64 42 / .45); }
+/* Judul halaman Admin memakai banner hijau berornamen lingkaran, sama dengan banner Closing di halaman PIC. */
+.dash-banner { position: relative; isolation: isolate; overflow: hidden; }
+.dash-banner::before, .dash-banner::after {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  border: 35px solid rgb(255 255 255 / .06);
+  border-radius: 50%;
+  pointer-events: none;
+}
+.dash-banner::before { width: 290px; height: 290px; top: -150px; right: 15%; }
+.dash-banner::after { width: 200px; height: 200px; right: -70px; bottom: -120px; }
+
+.dash-dialog::backdrop { background: rgb(7 83 43 / .45); }
 .dash-dialog[open] { animation: dash-dialog-in .18s ease-out; }
 @keyframes dash-dialog-in { from { opacity: 0; transform: translateY(8px); } }
 

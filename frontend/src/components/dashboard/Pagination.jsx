@@ -28,7 +28,7 @@ export default function Pagination({ label, page, pageCount, onChange, summary }
               aria-current={number === page ? "page" : undefined}
               aria-label={`Halaman ${number}`}
               onClick={() => onChange(number)}
-              className={`${roundButton} ${number === page ? "bg-dash-accent text-dash-on-accent" : "text-dash-ink hover:bg-dash-head"}`}
+              className={`${roundButton} ${number === page ? "bg-dash-accent text-dash-on-accent shadow-press-yellow" : "text-dash-ink hover:bg-dash-head"}`}
             >
               {number}
             </button>

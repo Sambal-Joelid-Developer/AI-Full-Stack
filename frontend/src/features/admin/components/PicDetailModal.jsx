@@ -64,7 +64,7 @@ export default function PicDetailModal({ pic, onChangePassword, onToggleStatus, 
         <Field label="Kata sandi baru" error={passwordError} hint="Minimal 8 karakter. Kirim ke PIC lewat chat pribadi.">
           {(props) => <input {...props} type="text" autoComplete="new-password" value={password} onChange={(event) => setPassword(event.target.value)} className={inputClass} />}
         </Field>
-        <Button type="submit" variant="accent" disabled={busy} className="justify-self-start">Ganti kata sandi</Button>
+        <Button type="submit" variant="primary" disabled={busy} className="justify-self-start">Ganti kata sandi</Button>
       </div>
     </FormModal>
   );

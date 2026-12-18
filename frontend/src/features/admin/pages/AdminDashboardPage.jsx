@@ -185,7 +185,7 @@ export default function AdminDashboardPage() {
                       <span className="text-3xl font-bold tabular">{waiting ?? "—"}</span>
                       <span className="text-[13px] text-dash-muted">percakapan</span>
                     </p>
-                    <Button size="sm" variant="accent" to="/admin/whatsapp">Buka</Button>
+                    <Button size="sm" variant="primary" to="/admin/whatsapp">Buka</Button>
                   </div>
                 </Card>
                 <Card title="Selisih stok" description="Stok fisik yang beda dari hitungan.">

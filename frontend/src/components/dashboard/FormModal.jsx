@@ -31,7 +31,7 @@ export default function FormModal({
       <form onSubmit={handleSubmit} noValidate>
         <header className="flex items-start justify-between gap-4 px-6 pt-6">
           <div>
-            <h2 id={titleId} className="text-lg font-bold">{title}</h2>
+            <h2 id={titleId} className="text-lg font-extrabold">{title}</h2>
             {description && <p className="mt-1 text-sm text-dash-muted">{description}</p>}
           </div>
           <button type="button" aria-label="Tutup" disabled={busy} onClick={() => dialogRef.current.close()} className="-mt-1 -mr-2 rounded-lg p-2 text-dash-muted hover:bg-dash-head focus-visible:outline-2 focus-visible:outline-dash-green">
@@ -46,7 +46,7 @@ export default function FormModal({
           {footer ?? (
             <>
               <Button disabled={busy} onClick={() => dialogRef.current.close()}>Batal</Button>
-              {onSubmit && <Button type="submit" variant="accent" disabled={busy}>{busy ? "Menyimpan…" : submitLabel}</Button>}
+              {onSubmit && <Button type="submit" variant="primary" disabled={busy}>{busy ? "Menyimpan…" : submitLabel}</Button>}
             </>
           )}
         </footer>

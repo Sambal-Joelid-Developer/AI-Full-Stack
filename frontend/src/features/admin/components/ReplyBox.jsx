@@ -64,7 +64,7 @@ export default function ReplyBox({ conversation, onSend }) {
           placeholder={locked ? "Menunggu pelanggan menulis lagi" : "Tulis balasan…"}
           className={`${inputClass} max-h-40 resize-none py-2.5`}
         />
-        <Button type="submit" variant="accent" icon={SendHorizontal} disabled={locked || sending || !text.trim()}>
+        <Button type="submit" variant="primary" icon={SendHorizontal} disabled={locked || sending || !text.trim()}>
           {sending ? "Mengirim…" : "Kirim"}
         </Button>
       </form>

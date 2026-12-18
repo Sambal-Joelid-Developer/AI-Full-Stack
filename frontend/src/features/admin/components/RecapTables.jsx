@@ -19,7 +19,7 @@ const COLUMNS = [
 
 export function RecapTable({ rows, total }) {
   const footer = (
-    <tr className="bg-dash-head/60 font-semibold">
+    <tr className="bg-dash-foot font-bold text-dash-green-dark">
       <td className="px-4 py-3.5">Total</td>
       <td className="px-4 py-3.5 text-right">{`${total.sentReports}/${total.expectedReports}`}</td>
       <td className="px-4 py-3.5 text-right">{formatCount(total.orders)}</td>

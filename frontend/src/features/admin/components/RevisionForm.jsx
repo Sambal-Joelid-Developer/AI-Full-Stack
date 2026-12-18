@@ -42,7 +42,7 @@ export default function RevisionForm({ reportId, onSent }) {
         )}
       </Field>
       {error && <p role="alert" className="text-sm font-medium text-dash-danger">{error}</p>}
-      <Button type="submit" variant="accent" disabled={sending} className="justify-self-end">
+      <Button type="submit" variant="primary" disabled={sending} className="justify-self-end">
         {sending ? "Mengirim…" : "Minta revisi"}
       </Button>
     </form>
