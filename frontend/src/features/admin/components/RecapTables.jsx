@@ -1,0 +1,56 @@
+import DataTable from "../../../components/dashboard/DataTable";
+import { formatCount, formatPercent, formatQuantity, formatRupiah } from "../../../utils/reportFormatters";
+
+const money = (key, header, extra = {}) => ({
+  key, header, align: "right", className: "whitespace-nowrap", render: (row) => formatRupiah(row[key]), ...extra,
+});
+
+const COLUMNS = [
+  { key: "branchName", header: "Cabang", className: "font-semibold" },
+  { key: "reports", header: "Laporan", align: "right", render: ({ sentReports, expectedReports }) => `${sentReports}/${expectedReports}` },
+  { key: "orders", header: "Pesanan", align: "right", render: ({ orders }) => formatCount(orders) },
+  money("direct", "Langsung"),
+  money("ojol", "Ojol sebelum potongan"),
+  money("revenue", "Pemasukan", { className: "font-semibold whitespace-nowrap" }),
+  money("expenses", "Pengeluaran"),
+  money("net", "Bersih"),
+  { key: "share", header: "Porsi", align: "right", render: ({ share }) => formatPercent(share) },
+];
+
+export function RecapTable({ rows, total }) {
+  const footer = (
+    <tr className="bg-dash-head/60 font-semibold">
+      <td className="px-4 py-3.5">Total</td>
+      <td className="px-4 py-3.5 text-right">{`${total.sentReports}/${total.expectedReports}`}</td>
+      <td className="px-4 py-3.5 text-right">{formatCount(total.orders)}</td>
+      {["direct", "ojol", "revenue", "expenses", "net"].map((key) => (
+        <td key={key} className="px-4 py-3.5 text-right whitespace-nowrap">{formatRupiah(total[key])}</td>
+      ))}
+      <td className="px-4 py-3.5 text-right">{total.revenue ? "100%" : "0%"}</td>
+    </tr>
+  );
+
+  return <DataTable label="Rekap per cabang" columns={COLUMNS} rows={rows} rowKey="branchId" minWidth="62rem" footer={footer} />;
+}
+
+const quantity = (key, header) => ({ key, header, align: "right", className: "whitespace-nowrap", render: (row) => formatQuantity(row[key], row.unit) });
+const STOCK_COLUMNS = [
+  { key: "name", header: "Bahan", className: "font-semibold" },
+  quantity("initial", "Stok awal"),
+  quantity("incoming", "Kiriman"),
+  quantity("used", "Terpakai"),
+  quantity("remaining", "Sisa"),
+];
+
+export function StockTables({ stocks }) {
+  return (
+    <div className="grid gap-6 lg:grid-cols-2">
+      {stocks.map(({ branchId, branchName, materials }) => (
+        <div key={branchId} className="grid gap-2">
+          <h3 className="text-sm font-semibold text-dash-ink">{branchName}</h3>
+          <DataTable label={`Stok ${branchName}`} columns={STOCK_COLUMNS} rows={materials.map((item) => ({ ...item, id: `${item.name}|${item.unit}` }))} minWidth="28rem" />
+        </div>
+      ))}
+    </div>
+  );
+}

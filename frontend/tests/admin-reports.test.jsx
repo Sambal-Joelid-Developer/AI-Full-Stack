@@ -1,8 +1,23 @@
-import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
-import { RouterProvider } from "react-router-dom";
-import { beforeEach, expect, test, vi } from "vitest";
+import { fireEvent, screen, waitFor, within } from "@testing-library/react";
+import { beforeEach, expect, test } from "vitest";
 import router from "../src/routes/Router";
-import { loginAs } from "./helpers/session";
+import { bukaAdmin, gagal, pasangApi } from "./helpers/admin";
+
+const CLOSING = {
+  opening: { time: "08:00", staff: "Sari" },
+  stocks: [
+    { id: "lele", name: "Lele", unit: "ekor", initial: 40, note: "", actual: 6, reason: "" },
+    { id: "beras", name: "Beras", unit: "kg", initial: 10, note: "Sisa kemarin basah", actual: 2, reason: "" },
+  ],
+  stockDeliveries: [{ id: "k1", time: "10:15", materialId: "lele", quantity: 30, source: "Gudang pusat" }],
+  noDeliveryToday: false,
+  orders: [
+    { id: "o1", customer: "Pak Andi", type: "Makan di tempat", lele: 2, ayam: 0, bandeng: 0, nasi: 2, payment: "Tunai", amount: 44000 },
+    { id: "o2", customer: "Bu Rina", type: "Bungkus", lele: 1, ayam: 1, bandeng: 0, nasi: 2, payment: "QRIS", amount: 40000 },
+  ],
+  deliveries: [{ id: "gofood", name: "GoFood", orders: 12, sales: 600000, fee: 20 }],
+  expenses: [{ id: "e1", description: "Gas", amount: 60000 }, { id: "e2", description: "Es batu", amount: 37000 }],
+};
 
 const CERVINO = {
   id: "id-cervino", date: "2026-12-15", branchId: "cabang-cervino", branchName: "Cervino", picName: "Sari",
@@ -13,38 +28,40 @@ const RUSUN = {
   ...CERVINO, id: "id-rusun", branchId: "cabang-rusun", branchName: "Rusun", status: "in_progress",
   orderCount: null, revenue: null, expenses: null, submittedAt: null,
 };
-const TEBET = { ...RUSUN, id: "2026-12-15-cabang-tebet", branchId: "cabang-tebet", branchName: "PSPT", picName: null, status: "not_started" };
+const PSPT = { ...RUSUN, id: "2026-12-15-cabang-pspt", branchId: "cabang-pspt", branchName: "PSPT", picName: null, status: "not_started" };
 
 let laporan;
-let permintaan;
+let revisi;
 let tolakRevisi;
 
 beforeEach(() => {
-  laporan = [CERVINO, RUSUN, TEBET].map((item) => ({ ...item }));
-  permintaan = [];
+  laporan = [CERVINO, RUSUN, PSPT].map((item) => ({ ...item }));
+  revisi = [];
   tolakRevisi = null;
-  loginAs("admin_pusat", { nama_lengkap: "Admin Pusat" });
-  vi.stubGlobal("fetch", async (url, { method = "GET", body } = {}) => {
-    const balas = (data) => ({ ok: true, status: 200, json: async () => ({ data }) });
-    if (url.endsWith("/admin/reports")) {
-      return balas({ branches: laporan.map(({ branchId, branchName }) => ({ id: branchId, name: branchName })), reports: laporan });
+  pasangApi(({ method, path, isi }) => {
+    if (path === "/admin/reports") {
+      return { branches: laporan.map(({ branchId, branchName }) => ({ id: branchId, name: branchName })), reports: laporan };
     }
-    const item = laporan.find(({ id }) => url.includes(id));
-    if (method === "PATCH" && tolakRevisi) {
-      return { ok: false, status: 409, json: async () => ({ status: "fail", message: tolakRevisi }) };
-    }
+    const item = laporan.find(({ id }) => path.startsWith(`/admin/reports/${id}`));
+    if (!item) return undefined;
     if (method === "PATCH") {
-      permintaan.push({ url, ...JSON.parse(body) });
-      Object.assign(item, { status: "needs_revision", revisionNote: JSON.parse(body).catatan });
+      if (tolakRevisi) return gagal(409, tolakRevisi);
+      revisi.push({ path, ...isi });
+      Object.assign(item, { status: "needs_revision", revisionNote: isi.catatan });
     }
-    return balas(item);
+    return { ...item, closing: item.status === "not_started" ? null : CLOSING };
   });
 });
 
 async function bukaDaftar() {
-  await act(() => router.navigate("/admin/reports"));
-  render(<RouterProvider router={router} />);
+  await bukaAdmin("/admin/reports");
   return screen.findByRole("table");
+}
+
+async function bukaDetail(cabang) {
+  await bukaDaftar();
+  fireEvent.click(within(baris(cabang)).getByRole("link", { name: /Lihat/ }));
+  return screen.findByRole("heading", { level: 1, name: `Laporan ${cabang}` });
 }
 
 const baris = (cabang) => screen.getByText(cabang, { selector: "td" }).closest("tr");
@@ -54,54 +71,64 @@ test("daftar laporan memakai data dari server", async () => {
   expect(within(baris("Cervino")).getByText("Rp 3.195.000")).toBeTruthy();
   expect(within(baris("PSPT")).getByText("Belum mulai")).toBeTruthy();
   expect(screen.queryByText("Data contoh")).toBeNull();
-  expect(screen.queryByText(/6 cabang/)).toBeNull();
 });
 
 test("laporan yang belum mulai tidak punya isi untuk dibuka", async () => {
   await bukaDaftar();
-  expect(within(baris("PSPT")).queryByRole("button")).toBeNull();
-  expect(within(baris("Rusun")).getByRole("button")).toBeTruthy();
+  expect(within(baris("PSPT")).queryByRole("link")).toBeNull();
+  expect(within(baris("Rusun")).getByRole("link", { name: /Lihat/ })).toBeTruthy();
+});
+
+test("detail laporan menampilkan isi tiap langkah", async () => {
+  await bukaDetail("Cervino");
+  expect(router.state.location.pathname).toBe("/admin/reports/id-cervino");
+
+  const bukaToko = screen.getByRole("heading", { name: "Buka Toko" }).closest("section");
+  expect(within(bukaToko).getByText("Sisa kemarin basah")).toBeTruthy();
+  const kiriman = screen.getByRole("heading", { name: "Kiriman" }).closest("section");
+  expect(within(kiriman).getByText("Gudang pusat")).toBeTruthy();
+  expect(within(kiriman).getByText("Lele")).toBeTruthy();
+  const closing = screen.getByRole("heading", { name: "Closing" }).closest("section");
+  expect(within(closing).getByText("GoFood")).toBeTruthy();
+  expect(within(closing).getByText("Es batu")).toBeTruthy();
+  expect(within(closing).getByText("Pak Andi")).toBeTruthy();
 });
 
 test("admin bisa minta revisi dengan alasan", async () => {
-  await bukaDaftar();
-  fireEvent.click(within(baris("Cervino")).getByRole("button"));
-  const dialog = await screen.findByRole("dialog");
-  const kirim = await within(dialog).findByRole("button", { name: "Minta revisi" });
+  await bukaDetail("Cervino");
+  const kirim = screen.getByRole("button", { name: "Minta revisi" });
 
   fireEvent.click(kirim);
-  expect(within(dialog).getByRole("alert").textContent).toMatch(/apa yang harus diperbaiki/);
-  expect(permintaan).toEqual([]);
+  expect((await screen.findByRole("alert")).textContent).toMatch(/apa yang harus diperbaiki/);
+  expect(revisi).toEqual([]);
 
-  fireEvent.change(within(dialog).getByLabelText("Yang harus diperbaiki"), { target: { value: " Nota gas belum cocok " } });
+  fireEvent.change(screen.getByLabelText(/Yang harus diperbaiki/), { target: { value: " Nota gas belum cocok " } });
   fireEvent.click(kirim);
-  expect(await within(dialog).findByText("Nota gas belum cocok")).toBeTruthy();
-  expect(within(dialog).getByText("Perlu revisi")).toBeTruthy();
-  expect(within(dialog).queryByRole("button", { name: "Minta revisi" })).toBeNull();
-  expect(permintaan).toEqual([{ url: "/api/v1/admin/reports/id-cervino/revision", catatan: "Nota gas belum cocok" }]);
-  await waitFor(() => expect(screen.getByRole("button", { name: "Perlu revisi · 1" })).toBeTruthy());
+  expect(await screen.findByText("Nota gas belum cocok")).toBeTruthy();
+  expect(screen.getAllByText("Perlu revisi").length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: "Minta revisi" })).toBeNull();
+  expect(revisi).toEqual([{ path: "/admin/reports/id-cervino/revision", catatan: "Nota gas belum cocok" }]);
+
+  fireEvent.click(screen.getByRole("link", { name: /Kembali/ }));
+  await waitFor(() => expect(screen.getByRole("button", { name: "Perlu revisi 1" })).toBeTruthy());
 });
 
 test("penolakan dari server tampil dan alasannya tidak hilang", async () => {
   tolakRevisi = "Revisi cuma bisa diminta untuk laporan yang sudah terkirim.";
-  await bukaDaftar();
-  fireEvent.click(within(baris("Cervino")).getByRole("button"));
-  const dialog = await screen.findByRole("dialog");
-  const alasan = await within(dialog).findByLabelText("Yang harus diperbaiki");
+  await bukaDetail("Cervino");
+  const alasan = screen.getByLabelText(/Yang harus diperbaiki/);
 
   fireEvent.change(alasan, { target: { value: "Nota gas belum cocok" } });
-  fireEvent.click(within(dialog).getByRole("button", { name: "Minta revisi" }));
-  expect((await within(dialog).findByRole("alert")).textContent).toBe(tolakRevisi);
+  fireEvent.click(screen.getByRole("button", { name: "Minta revisi" }));
+  expect((await screen.findByRole("alert")).textContent).toBe(tolakRevisi);
   expect(alasan.value).toBe("Nota gas belum cocok");
-  expect(within(dialog).getByRole("button", { name: "Minta revisi" }).disabled).toBe(false);
+  expect(screen.getByRole("button", { name: "Minta revisi" }).disabled).toBe(false);
 });
 
 test("laporan yang belum terkirim tidak bisa dimintai revisi", async () => {
-  await bukaDaftar();
-  fireEvent.click(within(baris("Rusun")).getByRole("button"));
-  const dialog = await screen.findByRole("dialog");
-  await within(dialog).findByText("Sedang diisi");
-  expect(within(dialog).queryByRole("button", { name: "Minta revisi" })).toBeNull();
+  await bukaDetail("Rusun");
+  expect(screen.getAllByText("Sedang diisi").length).toBeGreaterThan(0);
+  expect(screen.queryByRole("button", { name: "Minta revisi" })).toBeNull();
 });
 
 test("menu admin tidak menampilkan antrean pendaftaran PIC", async () => {

@@ -1,44 +1,13 @@
-import { useEffect, useState } from "react";
-import { getAdminReport, getAdminReports } from "../services/adminReportsService";
+import { useState } from "react";
+import { getAdminReports } from "../services/adminReportsService";
+import useApi from "./useApi";
 
 const PAGE_SIZE = 10;
 const EMPTY_FILTERS = { from: "", to: "", branchId: "", search: "" };
 const EMPTY_DATA = { branches: [], reports: [] };
 
-function useReportResource(load, id) {
-  const [result, setResult] = useState(null);
-  const [attempt, setAttempt] = useState(0);
-
-  useEffect(() => {
-    const controller = new AbortController();
-    const { signal } = controller;
-
-    load({ id, signal }).then(
-      (data) => {
-        if (!signal.aborted) setResult({ id, attempt, data });
-      },
-      (error) => {
-        if (!signal.aborted) setResult({ id, attempt, error: error.message });
-      },
-    );
-
-    return () => controller.abort();
-  }, [id, attempt, load]);
-
-  // Abaikan hasil dari pilihan atau percobaan sebelumnya.
-  const current = result?.id === id && result?.attempt === attempt ? result : null;
-
-  return {
-    data: current?.data,
-    error: current?.error,
-    loading: current === null,
-    retry: () => setAttempt((previous) => previous + 1),
-    updateData: (change) => setResult((previous) => ({ ...previous, data: change(previous.data) })),
-  };
-}
-
 export function useAdminReports() {
-  const resource = useReportResource(getAdminReports);
+  const resource = useApi(getAdminReports);
   const [filters, setFilters] = useState(EMPTY_FILTERS);
   const [status, setStatus] = useState("all");
   const [page, setPage] = useState(1);
@@ -86,7 +55,7 @@ export function useAdminReports() {
   }
 
   function replaceReport(report) {
-    resource.updateData((data) => ({
+    resource.update((data) => ({
       ...data,
       reports: data.reports.map((item) => (item.id === report.id ? report : item)),
     }));
@@ -106,8 +75,4 @@ export function useAdminReports() {
     visibleReports: matchingReports.slice(start, start + PAGE_SIZE),
     pagination: { start, total, page: currentPage, pageCount, pageSize: PAGE_SIZE, setPage },
   };
-}
-
-export function useAdminReport(id) {
-  return useReportResource(getAdminReport, id);
 }

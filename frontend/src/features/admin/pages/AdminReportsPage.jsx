@@ -1,51 +1,50 @@
-import { useState } from "react";
-import AdminLayout from "../components/AdminLayout";
-import { AdminReportTable, ReportPagination } from "../components/AdminReportTable";
-import ReportDetailDialog from "../components/ReportDetailDialog";
-import ReportFeedback from "../components/ReportFeedback";
-import { ReportFilters, ReportStatusFilters } from "../components/ReportFilters";
+import { FileSpreadsheet } from "lucide-react";
+import Button from "../../../components/dashboard/Button";
+import Card from "../../../components/dashboard/Card";
+import { DataState, EmptyState } from "../../../components/dashboard/Feedback";
+import PageHeader from "../../../components/dashboard/PageHeader";
+import Pagination from "../../../components/dashboard/Pagination";
 import { useAdminReports } from "../../../hooks/useAdminReports";
-
-function getAdminName() {
-  const user = JSON.parse(localStorage.getItem("sj_user"));
-  const name = typeof user?.nama_lengkap === "string" ? user.nama_lengkap.trim() : "";
-
-  return name || "Admin Pusat";
-}
+import { AdminReportTable } from "../components/AdminReportTable";
+import { ReportFilters, ReportStatusTabs } from "../components/ReportFilters";
 
 export default function AdminReportsPage() {
-  const [reportId, setReportId] = useState(null);
-  const [adminName] = useState(getAdminName);
   const {
-    loading, error, retry, filters, branches, invalidRange, changeFilter,
-    resetFilters, status, counts, changeStatus, replaceReport, visibleReports, pagination,
+    loading, error, reload, filters, branches, invalidRange, changeFilter,
+    resetFilters, status, counts, changeStatus, visibleReports, pagination,
   } = useAdminReports();
+  const { start, total, page, pageCount, pageSize, setPage } = pagination;
 
   return (
-    <AdminLayout adminName={adminName}>
-      <header className="relative isolate flex min-h-[clamp(10.75rem,16.9vw,15.25rem)] flex-wrap items-center justify-between gap-3 overflow-hidden rounded-xl border border-arang/20 bg-green-joelid px-[clamp(1rem,2.3vw,2rem)] py-5 text-white shadow-[0_6px_0_var(--color-yellow-500)]">
-        <div aria-hidden="true" className="pointer-events-none absolute -top-[70%] left-[43%] -z-10 aspect-square w-[30%] rounded-full border-[clamp(1rem,2.6vw,2.375rem)] border-yellow-joelid/15" />
-        <div aria-hidden="true" className="pointer-events-none absolute -right-[8%] -bottom-[60%] -z-10 aspect-square w-[22%] rounded-full border-[clamp(0.75rem,2.1vw,1.875rem)] border-yellow-joelid/10" />
-        <div>
-          <h1 className="font-heading text-[clamp(1.5rem,3vw,2.75rem)] font-extrabold leading-tight">Daftar Laporan</h1>
-          <p className="mt-2 text-white/90">Semua laporan harian yang dikirim PIC dari tiap cabang.</p>
-        </div>
-      </header>
-
-      <ReportFilters filters={filters} branches={branches} invalidRange={invalidRange} onChange={changeFilter} onReset={resetFilters} />
-
-      <ReportStatusFilters status={status} counts={loading || error ? null : counts} onChange={changeStatus} />
-
-      {loading || error || visibleReports.length === 0 ? (
-        <ReportFeedback loading={loading} error={error} onRetry={retry} emptyMessage={invalidRange ? "Periksa rentang tanggal pada saringan laporan." : undefined} />
-      ) : (
-        <>
-          <AdminReportTable reports={visibleReports} onOpen={setReportId} />
-          <ReportPagination pagination={pagination} />
-        </>
-      )}
-
-      {reportId && <ReportDetailDialog key={reportId} reportId={reportId} onChange={replaceReport} onClose={() => setReportId(null)} />}
-    </AdminLayout>
+    <>
+      <PageHeader
+        title="Daftar Laporan"
+        description="Semua laporan harian dari PIC tiap cabang. Buka laporannya untuk melihat isi tiap langkah atau meminta revisi."
+        actions={<Button to="/admin/recap" icon={FileSpreadsheet}>Rekap dan Excel</Button>}
+      />
+      <Card bodyClassName="grid gap-5 p-5">
+        <ReportFilters filters={filters} branches={branches} invalidRange={invalidRange} onChange={changeFilter} onReset={resetFilters} />
+        <ReportStatusTabs status={status} counts={loading || error ? null : counts} onChange={changeStatus} />
+        <DataState
+          loading={loading}
+          error={error}
+          onRetry={reload}
+          empty={visibleReports.length === 0 && (
+            <EmptyState title="Belum ada laporan yang cocok">
+              {invalidRange ? "Periksa rentang tanggal pada saringan." : "Coba ubah saringan, atau tunggu PIC mengirim laporan hari ini."}
+            </EmptyState>
+          )}
+        >
+          <AdminReportTable reports={visibleReports} />
+          <Pagination
+            label="Halaman daftar laporan"
+            page={page}
+            pageCount={pageCount}
+            onChange={setPage}
+            summary={`Menampilkan ${start + 1} sampai ${Math.min(start + pageSize, total)} dari ${total} laporan`}
+          />
+        </DataState>
+      </Card>
+    </>
   );
 }
