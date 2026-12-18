@@ -1,6 +1,16 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
-import { beforeEach, expect, test } from "vitest";
+import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import { bukaAdmin, gagal, pasangApi, permintaan } from "./helpers/admin";
+
+// Mengecilkan foto butuh canvas sungguhan; di tes cukup dianggap sudah jadi WebP.
+vi.mock("../src/utils/imageUpload", () => ({
+  shrinkImage: vi.fn(async () => new Blob(["foto"], { type: "image/webp" })),
+}));
+
+const FOTO_ID = "7b0f1c3e-2a4d-4c8e-9f1a-5d6e7f8a9b0c";
+const GOFOOD = "https://gofood.co.id/jakarta/restaurant/sambal-joelid-rusun-1a2b";
+
+afterEach(() => vi.restoreAllMocks());
 
 let cabang;
 let pic;
@@ -28,6 +38,15 @@ beforeEach(() => {
       cabang.push(baru);
       return baru;
     }
+    const toko = cabang.find(({ id_store }) => path === `/admin/branches/${id_store}`);
+    if (toko && method === "PATCH") return Object.assign(toko, isi, isi.id_image ? { image_url: `/api/v1/images/${isi.id_image}` } : {});
+    if (toko && method === "DELETE") {
+      if (toko.jumlah_pic) return gagal(409, "Pindahkan atau hapus PIC cabang ini dulu.");
+      cabang = cabang.filter((item) => item !== toko);
+      // Rusun dianggap sudah punya laporan, jadi hanya disembunyikan
+      return { hidden: toko.id_store === "cabang-rusun" };
+    }
+    if (path === "/admin/images") return { id_image: FOTO_ID, url: `/api/v1/images/${FOTO_ID}` };
     if (path === "/admin/pics" && method === "GET") return pic;
     if (path === "/admin/pics" && method === "POST") {
       if (pic.some(({ email }) => email === isi.email)) return gagal(409, "Email ini sudah dipakai akun lain.");
@@ -90,7 +109,7 @@ test("cabang baru dicek dulu sebelum dikirim", async () => {
   fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
   expect(await screen.findByRole("heading", { name: "Kalibata", level: 3 })).toBeTruthy();
   expect(permintaan(catatan, "POST", "/admin/branches")[0].isi).toEqual({
-    nama_cabang: "Kalibata", alamat: "Jl. Kalibata Raya 5", maps_url: null,
+    nama_cabang: "Kalibata", alamat: "Jl. Kalibata Raya 5", maps_url: null, gofood_url: null, id_image: null,
   });
 });
 
@@ -177,4 +196,51 @@ test("akun PIC bisa dihapus setelah dikonfirmasi", async () => {
   expect(permintaan(catatan, "DELETE", `/admin/pics/11111111-1111-4111-8111-111111111111`)).toHaveLength(1);
   expect(screen.queryByRole("dialog")).toBeNull();
   expect(screen.queryByText("Sari Wulandari")).toBeNull();
+});
+
+test("cabang bisa diberi foto dan link GoFood", async () => {
+  vi.spyOn(URL, "createObjectURL").mockReturnValue("blob:pratinjau");
+  vi.spyOn(URL, "revokeObjectURL").mockImplementation(() => {});
+  await bukaAdmin("/admin/accounts");
+  fireEvent.click(await screen.findByRole("button", { name: "Ubah Rusun" }));
+  const form = await screen.findByRole("dialog");
+
+  fireEvent.change(within(form).getByLabelText(/Link GoFood/), { target: { value: "http://gofood.co.id/jakarta" } });
+  fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
+  expect(await within(form).findByText(/Link GoFood harus diawali https:\/\/gofood.co.id/)).toBeTruthy();
+  expect(permintaan(catatan, "PATCH", "/admin/branches/cabang-rusun")).toEqual([]);
+
+  fireEvent.change(within(form).getByLabelText(/Link GoFood/), { target: { value: GOFOOD } });
+  fireEvent.change(within(form).getByLabelText(/Foto cabang/), { target: { files: [new File(["isi"], "rusun.jpg", { type: "image/jpeg" })] } });
+  fireEvent.click(within(form).getByRole("button", { name: "Simpan" }));
+
+  await waitFor(() => expect(permintaan(catatan, "PATCH", "/admin/branches/cabang-rusun")[0]?.isi).toEqual({
+    nama_cabang: "Rusun", alamat: "Rusun Tebet Blok B", maps_url: "https://maps.app.goo.gl/abc", gofood_url: GOFOOD, id_image: FOTO_ID,
+  }));
+  expect(permintaan(catatan, "POST", "/admin/images")[0].isi.type).toBe("image/webp");
+  const rusun = (await screen.findByText("Cabang Rusun diperbarui.")) && screen.getByRole("heading", { name: "Rusun", level: 3 }).closest("article");
+  expect(within(rusun).getByText("Link GoFood terpasang")).toBeTruthy();
+  expect(rusun.querySelector("img").getAttribute("src")).toBe(`/api/v1/images/${FOTO_ID}`);
+});
+
+test("cabang yang masih punya PIC tidak bisa dihapus", async () => {
+  await bukaAdmin("/admin/accounts");
+  fireEvent.click(await screen.findByRole("button", { name: "Ubah Cervino" }));
+  const form = await screen.findByRole("dialog");
+  expect(within(form).getByRole("button", { name: "Hapus cabang" }).disabled).toBe(true);
+  expect(within(form).getByText(/Hapus atau pindahkan PIC cabang ini dulu/)).toBeTruthy();
+});
+
+test("hapus cabang harus dikonfirmasi dan pesannya mengikuti jawaban server", async () => {
+  await bukaAdmin("/admin/accounts");
+  fireEvent.click(await screen.findByRole("button", { name: "Ubah Rusun" }));
+  const form = await screen.findByRole("dialog");
+  fireEvent.click(within(form).getByRole("button", { name: "Hapus cabang" }));
+  expect(within(form).getByText(/laporannya tetap tersimpan/)).toBeTruthy();
+  expect(permintaan(catatan, "DELETE", "/admin/branches/cabang-rusun")).toEqual([]);
+
+  fireEvent.click(within(form).getByRole("button", { name: "Ya, hapus cabang" }));
+  expect(await screen.findByText("Cabang Rusun disembunyikan. Laporan lamanya tetap tersimpan.")).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Rusun", level: 3 })).toBeNull();
+  expect(screen.queryByRole("dialog")).toBeNull();
 });

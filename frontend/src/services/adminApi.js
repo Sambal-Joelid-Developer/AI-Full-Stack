@@ -1,3 +1,5 @@
+import { shrinkImage } from "../utils/imageUpload";
+
 const API_BASE_URL = (import.meta.env.VITE_API_URL || "/api/v1").replace(/\/+$/, "");
 
 const toQuery = (params = {}) => {
@@ -41,6 +43,8 @@ export const getForecast = ({ signal, branchId }) => adminRequest("/admin/foreca
 export const getBranches = ({ signal } = {}) => adminRequest("/admin/branches", { signal });
 export const createBranch = (body) => adminRequest("/admin/branches", { method: "POST", body });
 export const updateBranch = (id, body) => adminRequest(`/admin/branches/${encodeURIComponent(id)}`, { method: "PATCH", body });
+// Cabang yang sudah punya laporan hanya disembunyikan server: { hidden: true }.
+export const deleteBranch = (id) => adminRequest(`/admin/branches/${encodeURIComponent(id)}`, { method: "DELETE" });
 
 export const getPics = ({ signal } = {}) => adminRequest("/admin/pics", { signal });
 export const createPic = (body) => adminRequest("/admin/pics", { method: "POST", body });
@@ -58,7 +62,13 @@ export const deleteMenu = (id) => adminRequest(menuPath(id), { method: "DELETE" 
 export const setMenuPrice = (id, store, body) => adminRequest(menuPath(id, store), { method: "PUT", body });
 export const removeMenuFromStore = (id, store) => adminRequest(menuPath(id, store), { method: "DELETE" });
 export const copyMenu = (from, to) => adminRequest("/admin/menu/copy", { method: "POST", body: { from, to } });
-export const uploadImage = (file) => adminRequest("/admin/images", { method: "POST", file });
+const uploadImage = (file) => adminRequest("/admin/images", { method: "POST", file });
+
+// Foto dikecilkan dulu di browser, baru diunggah. Hasilnya ID foto untuk disimpan di menu atau cabang.
+export async function uploadPhoto(file) {
+  const { id_image: idImage } = await uploadImage(await shrinkImage(file));
+  return idImage;
+}
 
 export const getInbox = ({ signal } = {}) => adminRequest("/admin/whatsapp", { signal });
 export const getMessages = ({ signal, id }) => adminRequest(`/admin/whatsapp/${encodeURIComponent(id)}/messages`, { signal });

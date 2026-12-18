@@ -11,21 +11,13 @@ import Tabs from "../../../components/dashboard/Tabs";
 import useApi from "../../../hooks/useApi";
 import useToast from "../../../hooks/useToast";
 import {
-  copyMenu, createMenu, deleteMenu, getAdminMenu, getBranches, removeMenuFromStore, setMenuPrice, updateMenu, uploadImage,
+  copyMenu, createMenu, deleteMenu, getAdminMenu, getBranches, removeMenuFromStore, setMenuPrice, updateMenu, uploadPhoto,
 } from "../../../services/adminApi";
 import { MENU_CATEGORIES } from "../../../data/menuPhotos";
-import { shrinkImage } from "../../../utils/imageUpload";
 import { formatRupiah } from "../../../utils/reportFormatters";
 import MenuEditModal from "../components/MenuEditModal";
 import MenuFormModal from "../components/MenuFormModal";
 import MenuThumb from "../components/MenuThumb";
-
-// Foto dikecilkan dulu di browser, baru diunggah. Hasilnya id foto untuk disimpan di menu.
-async function sendPhoto(file) {
-  if (!file) return undefined;
-  const { id_image: idImage } = await uploadImage(await shrinkImage(file));
-  return idImage;
-}
 
 function CopyMenu({ branches, store, onCopy }) {
   const [from, setFrom] = useState("");
@@ -77,8 +69,8 @@ export default function AdminMenuPage() {
   }
 
   async function addItem({ file, ...values }) {
-    const idImage = await sendPhoto(file);
-    await createMenu({ ...values, id_image: idImage ?? null });
+    const idImage = file ? await uploadPhoto(file) : null;
+    await createMenu({ ...values, id_image: idImage });
     done(`${values.name} ditambahkan.`);
   }
 
@@ -86,7 +78,7 @@ export default function AdminMenuPage() {
     const changes = {};
     if (name !== item.name) changes.name = name;
     if (category !== item.category) changes.category = category;
-    if (file) changes.id_image = await sendPhoto(file);
+    if (file) changes.id_image = await uploadPhoto(file);
     else if (photoRemoved) changes.id_image = null;
     if (Object.keys(changes).length) await updateMenu(item.id, changes);
     if (price !== item.price || available !== item.available) await setMenuPrice(item.id, store, { price, available });

@@ -2,6 +2,7 @@
 // entah salahnya ketahuan di browser atau di server.
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE = /^08[0-9]{8,12}$/;
+const GOFOOD = /^https:\/\/(gofood\.co\.id|gofood\.link)(\/|\?|$)/;
 const MAPS = /^https:\/\/(maps\.app\.goo\.gl|goo\.gl\/maps|(www\.)?google\.(com|co\.id)\/maps)(\/|\?|$)/;
 
 function text(value, label, min) {
@@ -32,6 +33,12 @@ function mapsUrl(value) {
   return "Link Google Maps harus diawali https://maps.app.goo.gl/ atau https://www.google.com/maps.";
 }
 
+function gofoodUrl(value) {
+  const clean = value.trim();
+  if (!clean || GOFOOD.test(clean)) return null;
+  return "Link GoFood harus diawali https://gofood.co.id/ atau https://gofood.link/.";
+}
+
 const onlyErrors = (errors) => Object.fromEntries(Object.entries(errors).filter(([, message]) => message));
 
 export const checkPic = (values) => onlyErrors({
@@ -45,6 +52,7 @@ export const checkBranch = (values) => onlyErrors({
   nama_cabang: text(values.nama_cabang, "Nama cabang", 3),
   alamat: text(values.alamat, "Alamat", 5),
   maps_url: mapsUrl(values.maps_url),
+  gofood_url: gofoodUrl(values.gofood_url),
 });
 
 export const checkSimulation = (values) => onlyErrors({

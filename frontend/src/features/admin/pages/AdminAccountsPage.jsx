@@ -11,7 +11,8 @@ import Tabs from "../../../components/dashboard/Tabs";
 import useApi from "../../../hooks/useApi";
 import useToast from "../../../hooks/useToast";
 import {
-  createBranch, createPic, deletePic, getBranches, getDashboard, getPics, resetPicPassword, updateBranch, updatePic,
+  createBranch, createPic, deleteBranch, deletePic, getBranches, getDashboard, getPics, resetPicPassword, updateBranch, updatePic,
+  uploadPhoto,
 } from "../../../services/adminApi";
 import BranchCards from "../components/BranchCards";
 import BranchFormModal from "../components/BranchFormModal";
@@ -47,17 +48,30 @@ export default function AdminAccountsPage() {
   // Jumlah PIC aktif di kartu cabang ikut berubah kalau PIC dipindah atau dinonaktifkan.
   const refreshBranches = () => branches.reload();
 
-  async function saveBranch(values) {
+  async function saveBranch({ file, photoRemoved, ...values }) {
+    // foto cuma dikirim kalau diganti atau dihapus
+    let idImage;
+    if (file) idImage = await uploadPhoto(file);
+    else if (photoRemoved) idImage = null;
+
     if (modal.branch) {
-      const saved = await updateBranch(modal.branch.id_store, values);
+      const saved = await updateBranch(modal.branch.id_store, idImage === undefined ? values : { ...values, id_image: idImage });
       branches.update((list) => list.map((item) => (item.id_store === saved.id_store ? { ...item, ...saved } : item)));
       toast(`Cabang ${saved.nama_cabang} diperbarui.`);
     } else {
-      const saved = await createBranch(values);
+      const saved = await createBranch({ ...values, id_image: idImage ?? null });
       branches.update((list) => [...list, { jumlah_pic: 0, ...saved }]);
       toast(`Cabang ${saved.nama_cabang} ditambahkan.`);
     }
     setModal(null);
+  }
+
+  async function removeBranch() {
+    const { id_store, nama_cabang } = modal.branch;
+    const { hidden } = await deleteBranch(id_store);
+    setModal(null);
+    branches.update((list) => list.filter((item) => item.id_store !== id_store));
+    toast(hidden ? `Cabang ${nama_cabang} disembunyikan. Laporan lamanya tetap tersimpan.` : `Cabang ${nama_cabang} dihapus.`);
   }
 
   async function savePic(values) {
@@ -180,7 +194,7 @@ export default function AdminAccountsPage() {
         </Card>
       )}
 
-      {modal?.type === "branch" && <BranchFormModal branch={modal.branch} onSave={saveBranch} onClose={() => setModal(null)} />}
+      {modal?.type === "branch" && <BranchFormModal branch={modal.branch} onSave={saveBranch} onDelete={removeBranch} onClose={() => setModal(null)} />}
       {modal?.type === "newPic" && (
         <PicFormModal branches={branchList.filter(({ jumlah_pic }) => !jumlah_pic)} onSave={savePic} onClose={() => setModal(null)} />
       )}
