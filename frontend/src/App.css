@@ -220,50 +220,6 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .hero-art-note span { @apply text-[13px] font-semibold; color: #657365; }
 @keyframes hero-note-in { from { opacity: 0; transform: translateY(6px); } }
 
-/* 02b. SPANDUK BERJALAN (components/SpandukBand.jsx)
-   Dua pita kain menyilang di batas hero, seperti spanduk warung tenda. Isinya jalan pakai transform saja
-   (ringan di HP); kalau browser mendukung scroll-driven animation, kemiringan pita ikut berubah saat di-scroll. */
-:where(.joelid-site) .spanduk-band { @apply relative z-2 pointer-events-none; height: 176px; margin-top: -76px; }
-:where(.joelid-site) .spanduk-strip {
-  @apply absolute flex items-center overflow-hidden;
-  left: -6%; width: 112%; height: 66px;
-  box-shadow: 0 14px 26px rgba(0, 40, 18, .2);
-}
-/* jahitan di tepi kain */
-:where(.joelid-site) .spanduk-strip::before, :where(.joelid-site) .spanduk-strip::after {
-  @apply absolute left-0 right-0; content: ""; border-top: 2px dashed currentColor; opacity: .35;
-}
-:where(.joelid-site) .spanduk-strip::before { top: 6px; }
-:where(.joelid-site) .spanduk-strip::after { bottom: 6px; }
-:where(.joelid-site) .spanduk-strip--slogan { top: 20px; color: #fff; background: var(--joelid-red); transform: rotate(2deg); }
-:where(.joelid-site) .spanduk-strip--menu { top: 74px; color: var(--joelid-ink); background: var(--joelid-yellow); transform: rotate(-2.4deg); }
-:where(.joelid-site) .spanduk-track { @apply flex w-max; animation: spanduk-jalan 44s linear infinite; will-change: transform; }
-:where(.joelid-site) .spanduk-strip--slogan .spanduk-track { animation-duration: 38s; animation-direction: reverse; }
-:where(.joelid-site) .spanduk-run { @apply flex shrink-0; }
-:where(.joelid-site) .spanduk-item {
-  @apply inline-flex items-center whitespace-nowrap font-extrabold;
-  gap: .4em; padding-right: .9em; font-family: var(--joelid-heading); font-size: 26px; letter-spacing: -.02em;
-}
-:where(.joelid-site) .spanduk-item b { color: var(--joelid-red); }
-/* pemisah antar tulisan: siluet cabai */
-:where(.joelid-site) .spanduk-item::after {
-  @apply shrink-0; content: ""; width: 1.15em; height: 1.15em; margin-left: .5em; background: var(--joelid-red);
-  -webkit-mask: var(--spanduk-cabai) center / contain no-repeat; mask: var(--spanduk-cabai) center / contain no-repeat;
-}
-:where(.joelid-site) .spanduk-strip--slogan .spanduk-item::after { background: var(--joelid-yellow); }
-.joelid-site {
-  --spanduk-cabai: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M11 13C15 9 21 11 24 16c4 6 7 12 11 19-7-2-15-8-20-13-4-3-6-6-4-9z'/%3E%3Cpath d='M11 13c-2-3-3-6-2-9' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E");
-}
-:where(.joelid-site) .spanduk-band + .menu-section { padding-top: 44px; }
-@keyframes spanduk-jalan { to { transform: translate3d(-50%, 0, 0); } }
-@supports (animation-timeline: view()) {
-  :where(.joelid-site) .spanduk-strip { animation: linear both; animation-timeline: view(); animation-range: entry 0% exit 100%; }
-  :where(.joelid-site) .spanduk-strip--slogan { animation-name: spanduk-ayun-slogan; }
-  :where(.joelid-site) .spanduk-strip--menu { animation-name: spanduk-ayun-menu; }
-}
-@keyframes spanduk-ayun-slogan { from { transform: rotate(4deg); } to { transform: rotate(.5deg); } }
-@keyframes spanduk-ayun-menu { from { transform: rotate(-4.5deg); } to { transform: rotate(-1deg); } }
-
 /* 03. MENU & CATEGORY FILTER */
 :where(.joelid-site) .menu-section { padding: 96px 0 82px; background: var(--joelid-cream); }
 :where(.joelid-site) .menu-section-top { @apply flex items-end justify-between gap-6; }
@@ -462,12 +418,6 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 
 @media (max-width: 760px) {
   :where(.joelid-site) .content-container, :where(.joelid-site) .hero-container { width: min(100% - 40px, 560px); }
-  :where(.joelid-site) .spanduk-band { height: 124px; margin-top: -48px; }
-  :where(.joelid-site) .spanduk-strip { height: 48px; }
-  :where(.joelid-site) .spanduk-strip--slogan { top: 12px; }
-  :where(.joelid-site) .spanduk-strip--menu { top: 54px; }
-  :where(.joelid-site) .spanduk-item { font-size: 18px; }
-  :where(.joelid-site) .spanduk-band + .menu-section { padding-top: 30px; }
   :where(.joelid-site) .hero-section { min-height: auto; border-radius: 0 0 28px 28px; }
   :where(.joelid-site) .hero-grid { background-size: 48px 48px; }
   html:has(.joelid-site) { scroll-padding-top: 92px; }
@@ -577,8 +527,6 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) *, :where(.joelid-site) *::before, :where(.joelid-site) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
   /* langkah ke cabang langsung terisi, tanpa menunggu jeda berurutan */
   :where(.joelid-site) .visit-step-number, :where(.joelid-site) .visit-step::after { transition-delay: 0s !important; }
-  /* spanduk berhenti di tempat, kemiringannya tetap */
-  :where(.joelid-site) .spanduk-track, :where(.joelid-site) .spanduk-strip { animation: none !important; }
 }
 
 /* 10. MASKOT CABAI YANG IKUT SCROLL (components/ScrollBuddy.jsx) */
