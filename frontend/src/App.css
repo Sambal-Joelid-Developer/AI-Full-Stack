@@ -296,6 +296,15 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .menu-add-button:hover { background: #b81515; transform: translateY(-50%) scale(1.06); }
 :where(.joelid-site) .section-footnote { @apply text-[14px]; margin: 18px 0 0; color: #7b867b; }
 
+/* Transisi saat filter kategori / "Lihat semua" diklik (utils/viewTransition.js).
+   Kartu yang tetap ada meluncur ke tempat barunya, kartu baru muncul dari bawah, sisanya halaman tidak ikut memudar. */
+::view-transition-group(*) { animation-duration: .42s; animation-timing-function: cubic-bezier(.22, .8, .24, 1); }
+::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+::view-transition-new(*):only-child { animation: menu-card-masuk .36s cubic-bezier(.22, .8, .24, 1) .06s both; }
+::view-transition-old(*):only-child { animation: menu-card-keluar .18s ease both; }
+@keyframes menu-card-masuk { from { opacity: 0; transform: translateY(14px) scale(.96); } }
+@keyframes menu-card-keluar { to { opacity: 0; transform: scale(.96); } }
+
 /* 04. CUSTOMER ORDER HISTORY */
 :where(.joelid-site) .history-section { @apply py-23 px-0 bg-[var(--color-grey-nasi,#f4f0df)]; }
 :where(.joelid-site) .history-layout { @apply grid items-center gap-[100px]; grid-template-columns: 1fr 1fr; }

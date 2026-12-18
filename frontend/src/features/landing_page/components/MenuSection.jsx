@@ -2,6 +2,7 @@ import { useState } from "react";
 import { MenuDishIcon, PlusIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
+import { runViewTransition } from "../../../utils/viewTransition";
 
 const rupiah = new Intl.NumberFormat("id-ID", {
   style: "currency",
@@ -42,10 +43,10 @@ export default function MenuSection({ menu, showNotice }) {
               key={category}
               type="button"
               aria-pressed={activeCategory === category}
-              onClick={() => {
+              onClick={() => runViewTransition(() => {
                 setActiveCategory(category);
                 setExpanded(false);
-              }}
+              })}
             >
               {category}
             </button>
@@ -64,7 +65,8 @@ export default function MenuSection({ menu, showNotice }) {
 
         <div className="menu-grid" id="menu-list">
           {visibleMenu.map((item) => (
-            <article className="menu-card" key={item.id}>
+            // nama transisi unik per kartu, supaya kartu yang sama meluncur ke posisi barunya
+            <article className="menu-card" key={item.id} style={{ viewTransitionName: `menu-card-${item.id}` }}>
               <MenuDishIcon emoji={categoryIcons[item.category] ?? "🍽️"} />
               <div className="menu-card-copy">
                 <span className="menu-card-category">{item.category}</span>
@@ -89,7 +91,7 @@ export default function MenuSection({ menu, showNotice }) {
               type="button"
               aria-controls="menu-list"
               aria-expanded={expanded}
-              onClick={() => setExpanded((value) => !value)}
+              onClick={() => runViewTransition(() => setExpanded((value) => !value))}
             >
               {expanded ? "Tampilkan lebih sedikit" : `Lihat semua (${filteredMenu.length})`}
             </button>
