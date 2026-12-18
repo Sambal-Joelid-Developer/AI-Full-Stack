@@ -225,7 +225,7 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .menu-section-top { @apply flex items-end justify-between gap-6; }
 :where(.joelid-site) .section-heading { @apply max-w-[560px]; }
 :where(.joelid-site) .section-eyebrow { @apply inline-flex w-fit py-1.5 px-3.5 rounded-full text-[13px] font-bold; margin: 0 0 16px; color: var(--joelid-green-dark); background: #e2efd8; }
-:where(.joelid-site) .section-heading h2 { @apply m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] font-extrabold; color: var(--joelid-ink); font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.05em; line-height: 1.15; }
+:where(.joelid-site) .section-heading h2 { @apply m-0 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] font-extrabold; color: var(--joelid-ink); font-size: clamp(30px, 3.4vw, 44px); letter-spacing: -.05em; line-height: 1.15; text-wrap: balance; }
 :where(.joelid-site) .section-heading > p:not(.section-eyebrow) { @apply max-w-[520px] text-[16px]; margin: 18px 0 0; color: #5f6e62; line-height: 1.7; }
 :where(.joelid-site) .menu-top-actions { @apply flex items-center gap-4.5 pb-[5px]; }
 :where(.joelid-site) .text-link { @apply inline-flex items-center gap-[9px] text-[var(--color-green-joelid,#087437)] text-[14px] font-extrabold whitespace-nowrap; }
@@ -295,6 +295,28 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .about-chip-icon { @apply grid w-10.5 h-10.5 place-items-center rounded-xl text-[var(--color-green-joelid,#087437)]; background: #e2efd8; }
 :where(.joelid-site) .about-chip strong { @apply block [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[17px] font-extrabold leading-tight; }
 :where(.joelid-site) .about-chip small { @apply block mt-0.5 text-[13px] font-semibold; color: #657365; }
+
+/* 05b. LANGKAH KE CABANG (components/StepsSection.jsx)
+   Lingkaran nomor terisi satu per satu, garis ke lingkaran berikutnya menyusul. Jedanya dihitung dari --step. */
+:where(.joelid-site) .steps-section { padding: 104px 0 100px; background: var(--joelid-cream); }
+:where(.joelid-site) .steps-heading { @apply mx-auto max-w-[720px] text-center; }
+:where(.joelid-site) .visit-steps { --gap: 32px; @apply grid grid-cols-3 p-0 list-none; gap: var(--gap); margin: 56px 0 0; }
+:where(.joelid-site) .visit-step { @apply relative flex flex-col items-center text-center; }
+:where(.joelid-site) .visit-step-number {
+  @apply relative z-1 grid w-16 h-16 place-items-center rounded-full [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[24px] font-extrabold;
+  color: var(--joelid-green); background: #fffef8; border: 2px solid #b7d2b8; transform: scale(.9);
+  transition: background .3s ease, color .3s ease, border-color .3s ease, transform .4s cubic-bezier(.34, 1.56, .64, 1);
+  transition-delay: calc(.15s + var(--step) * .6s);
+}
+:where(.joelid-site) .visit-steps.is-shown .visit-step-number { color: #fff; background: var(--joelid-green); border-color: var(--joelid-green); transform: scale(1); }
+/* garis ke lingkaran berikutnya: ::before jalur pucatnya, ::after isiannya */
+:where(.joelid-site) .visit-step:not(:last-child)::before,
+:where(.joelid-site) .visit-step:not(:last-child)::after { @apply absolute h-[3px] rounded-full; content: ""; top: 30.5px; left: calc(50% + 44px); width: calc(100% + var(--gap) - 88px); background: #dfe9d6; }
+:where(.joelid-site) .visit-step:not(:last-child)::after { background: var(--joelid-green); transform: scaleX(0); transform-origin: left; transition: transform .4s ease-in-out; transition-delay: calc(.42s + var(--step) * .6s); }
+:where(.joelid-site) .visit-steps.is-shown .visit-step:not(:last-child)::after { transform: scaleX(1); }
+:where(.joelid-site) .visit-step h3 { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[20px] font-extrabold; margin: 22px 0 8px; color: var(--joelid-ink); letter-spacing: -.03em; }
+:where(.joelid-site) .visit-step p { @apply max-w-[300px] m-0 text-[15px]; color: #5f6e62; line-height: 1.65; }
+:where(.joelid-site) .visit-step .text-link { @apply mt-3.5; }
 
 /* 06. BRANCH LIST */
 :where(.joelid-site) .branch-section { @apply bg-[var(--color-grey-nasi,#f4f0df)]; padding: 92px 0 88px; }
@@ -434,6 +456,17 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .section-footnote { @apply text-[13px]; line-height: 1.6; }
   :where(.joelid-site) .history-layout, :where(.joelid-site) .about-layout, :where(.joelid-site) .branch-layout, :where(.joelid-site) .faq-layout { @apply gap-8.5; grid-template-columns: 1fr; }
   :where(.joelid-site) .history-preview { @apply min-h-[270px] p-5.5; }
+  :where(.joelid-site) .steps-section { padding: 68px 0; }
+  :where(.joelid-site) .steps-heading { @apply text-left; }
+  :where(.joelid-site) .visit-steps { --gap: 28px; @apply grid-cols-1; margin-top: 34px; }
+  :where(.joelid-site) .visit-step { @apply grid items-start text-left; grid-template-columns: 56px 1fr; column-gap: 18px; }
+  :where(.joelid-site) .visit-step-number { @apply w-14 h-14 text-[21px]; grid-row: span 3; }
+  :where(.joelid-site) .visit-step h3 { @apply text-[18px]; margin: 13px 0 6px; }
+  :where(.joelid-site) .visit-step p, :where(.joelid-site) .visit-step .text-link { grid-column: 2; justify-self: start; }
+  :where(.joelid-site) .visit-step:not(:last-child)::before,
+  :where(.joelid-site) .visit-step:not(:last-child)::after { top: 64px; left: 26.5px; width: 3px; height: calc(100% + var(--gap) - 72px); }
+  :where(.joelid-site) .visit-step:not(:last-child)::after { transform: scaleY(0); transform-origin: top; }
+  :where(.joelid-site) .visit-steps.is-shown .visit-step:not(:last-child)::after { transform: scaleY(1); }
   :where(.joelid-site) .history-empty-icon { @apply mt-7.5; }
   :where(.joelid-site) .about-visual { order: 0; }
   :where(.joelid-site) .about-chip--quote { @apply max-w-[200px] py-2.5 px-3.5 text-[14px]; top: -14px; right: -6px; }
@@ -483,6 +516,8 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 
 @media (prefers-reduced-motion: reduce) {
   :where(.joelid-site) *, :where(.joelid-site) *::before, :where(.joelid-site) *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+  /* langkah ke cabang langsung terisi, tanpa menunggu jeda berurutan */
+  :where(.joelid-site) .visit-step-number, :where(.joelid-site) .visit-step::after { transition-delay: 0s !important; }
 }
 
 /* 10. MASKOT CABAI YANG IKUT SCROLL (components/ScrollBuddy.jsx) */

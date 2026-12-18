@@ -1,6 +1,7 @@
 import LandingHero from "../components/LandingHero";
 import MenuSection from "../components/MenuSection";
 import BranchSection from "../components/BranchSection";
+import StepsSection from "../components/StepsSection";
 import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
 import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
@@ -23,6 +24,7 @@ export default function LandingPage() {
         <MenuSection menu={menu} showNotice={showNotice} />
         <HistorySection showNotice={showNotice} />
         <AboutSection branchCount={branches.length} />
+        <StepsSection />
         <BranchSection branches={branches} status={status} retry={retry} showNotice={showNotice} />
         <FaqSection />
         <HelpSection showNotice={showNotice} />
