@@ -18,6 +18,7 @@ import pete from "../assets/images/menu/pete.webp";
 import telurBarendo from "../assets/images/menu/telur-barendo.webp";
 import tempeTahu from "../assets/images/menu/tempe-tahu.webp";
 import terongGoreng from "../assets/images/menu/terong-goreng.webp";
+import { apiAssetUrl } from "../utils/apiAsset";
 
 const PHOTOS = {
   ayam,
@@ -43,3 +44,12 @@ const PHOTOS = {
 export function menuPhoto(name) {
   return PHOTOS[String(name ?? "").trim().toLowerCase()] ?? null;
 }
+
+// Foto yang dipakai di kartu menu: unggahan admin dulu, lalu foto bawaan dari papan menu, kalau tidak ada null (emoji).
+export function dishPhoto(item) {
+  return apiAssetUrl(item?.image_url) ?? menuPhoto(item?.name);
+}
+
+// Ikon cadangan per kategori untuk menu yang belum punya foto.
+export const CATEGORY_EMOJI = { Nasi: "🍚", Lauk: "🍗", Sayur: "🥬", Mie: "🍜", Minuman: "🥤" };
+export const MENU_CATEGORIES = Object.keys(CATEGORY_EMOJI);

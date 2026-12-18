@@ -19,7 +19,8 @@ export function pasangApi(jawab) {
       method,
       path: alamat.pathname.replace(/^\/api\/v1/, ""),
       query: Object.fromEntries(alamat.searchParams),
-      isi: body ? JSON.parse(body) : undefined,
+      // foto dikirim mentah (Blob), selain itu JSON
+      isi: typeof body === "string" ? JSON.parse(body) : body,
     };
     catatan.push(permintaan);
 

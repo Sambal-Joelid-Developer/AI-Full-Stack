@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ClipboardList, FileSpreadsheet, LayoutDashboard, Menu, MessageCircle, Store, TrendingUp,
+  ClipboardList, FileSpreadsheet, LayoutDashboard, Menu, MessageCircle, Store, TrendingUp, UtensilsCrossed,
 } from "lucide-react";
 import AppSidebar from "../../../components/dashboard/AppSidebar";
 import ToastProvider from "../../../components/dashboard/Toast";
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { to: "/admin/reports", label: "Daftar Laporan", hint: "Laporan tiap cabang", icon: ClipboardList },
   { to: "/admin/recap", label: "Rekap Laporan", hint: "Total dan file Excel", icon: FileSpreadsheet },
   { to: "/admin/forecast", label: "Prediksi & Rekomendasi", hint: "Stok untuk besok", icon: TrendingUp },
+  { to: "/admin/menu", label: "Menu Cabang", hint: "Menu & harga tiap cabang", icon: UtensilsCrossed },
   { to: "/admin/accounts", label: "Cabang & Akun", hint: "Cabang dan akun PIC", icon: Store },
   { to: INBOX_PATH, label: "WhatsApp", hint: "Chat pelanggan", icon: MessageCircle },
 ];

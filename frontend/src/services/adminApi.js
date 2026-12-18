@@ -6,15 +6,17 @@ const toQuery = (params = {}) => {
 };
 
 // Semua permintaan halaman Admin lewat sini, jadi pesan gagalnya seragam.
-async function send(path, { method = "GET", body, signal, params } = {}) {
+// file: foto (Blob) yang dikirim mentah, bukan JSON.
+async function send(path, { method = "GET", body, file, signal, params } = {}) {
   const token = localStorage.getItem("sj_token");
   if (!token) throw new Error("Sesi login tidak tersedia. Silakan masuk kembali.");
 
   const headers = { Authorization: `Bearer ${token}` };
   if (body) headers["Content-Type"] = "application/json";
+  if (file) headers["Content-Type"] = file.type;
 
   const response = await fetch(`${API_BASE_URL}${path}${toQuery(params)}`, {
-    method, headers, signal, body: body && JSON.stringify(body),
+    method, headers, signal, body: file ?? (body && JSON.stringify(body)),
   }).catch(() => {
     signal?.throwIfAborted();
     throw new Error("Tidak bisa terhubung ke server. Cek koneksi internet, lalu coba lagi.");
@@ -47,6 +49,16 @@ export const deletePic = (id) => adminRequest(`/admin/pics/${encodeURIComponent(
 export const resetPicPassword = (id, password) => adminRequest(`/admin/pics/${encodeURIComponent(id)}/password`, {
   method: "POST", body: { password },
 });
+
+const menuPath = (id, store) => `/admin/menu/${encodeURIComponent(id)}${store ? `/stores/${encodeURIComponent(store)}` : ""}`;
+export const getAdminMenu = ({ signal, store }) => adminRequest("/admin/menu", { signal, params: { store } });
+export const createMenu = (body) => adminRequest("/admin/menu", { method: "POST", body });
+export const updateMenu = (id, body) => adminRequest(menuPath(id), { method: "PATCH", body });
+export const deleteMenu = (id) => adminRequest(menuPath(id), { method: "DELETE" });
+export const setMenuPrice = (id, store, body) => adminRequest(menuPath(id, store), { method: "PUT", body });
+export const removeMenuFromStore = (id, store) => adminRequest(menuPath(id, store), { method: "DELETE" });
+export const copyMenu = (from, to) => adminRequest("/admin/menu/copy", { method: "POST", body: { from, to } });
+export const uploadImage = (file) => adminRequest("/admin/images", { method: "POST", file });
 
 export const getInbox = ({ signal } = {}) => adminRequest("/admin/whatsapp", { signal });
 export const getMessages = ({ signal, id }) => adminRequest(`/admin/whatsapp/${encodeURIComponent(id)}/messages`, { signal });
