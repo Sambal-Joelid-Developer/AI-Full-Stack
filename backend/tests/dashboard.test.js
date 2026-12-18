@@ -60,7 +60,7 @@ test('dashboard tanpa laporan menampilkan nol dan semua cabang belum mulai', asy
   });
   assert.equal(data.topExpense, null);
   assert.deepEqual(data.branches.map(({ name, status }) => [name, status]), [
-    ['Cervino', 'not_started'], ['Kantin Graha Mandiri', 'not_started'], ['Rusun', 'not_started'], ['PSPT', 'not_started'],
+    ['Cervino', 'not_started'], ['Sambal Joelid 2 Central Kitchen', 'not_started'], ['Rusun', 'not_started'], ['PSPT', 'not_started'],
   ]);
   assert.equal(data.week.length, 7);
   assert.equal(data.week.at(-1).date, HARI_INI);

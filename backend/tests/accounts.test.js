@@ -118,7 +118,7 @@ test('akun selain PIC tidak bisa disentuh dari sini', async () => {
 test('daftar cabang berisi jumlah PIC dan cuma cabang yang tampil di website', async () => {
   const { body } = await kirim('get', '/admin/branches', admin);
   assert.deepEqual(body.data.map(({ nama_cabang, jumlah_pic }) => [nama_cabang, jumlah_pic]), [
-    ['Cervino', 0], ['Kantin Graha Mandiri', 0], ['Rusun', 0], ['PSPT', 1],
+    ['Cervino', 0], ['Sambal Joelid 2 Central Kitchen', 0], ['Rusun', 0], ['PSPT', 1],
   ]);
 });
 
