@@ -1784,6 +1784,9 @@ html.intro-lock body { overflow: hidden; }
   background-size: 80px 80px;
 }
 .intro-stage { pointer-events: none; }
+/* Ukuran kanvas mengikuti panggung. Tanpa ini kanvas tampil seukuran pikselnya, jadi di layar Retina dan HP
+   (devicePixelRatio 2-3) kanvas melebar dua-tiga kali dan cabai yang mestinya di tengah terdorong ke kanan bawah. */
+.intro-stage canvas { display: block; width: 100%; height: 100%; }
 
 .intro-word {
   position: absolute;
