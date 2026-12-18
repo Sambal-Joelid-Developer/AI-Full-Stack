@@ -2,7 +2,7 @@ import { fileURLToPath } from 'node:url';
 import express from 'express';
 import cors from 'cors';
 import swaggerUi from 'swagger-ui-express';
-import routes from './routes/index.js';
+import routes from './routes/apiRoutes.js';
 import whatsappRoutes from './routes/whatsappRoutes.js';
 import swaggerDocument from './docs/swagger.js';
 

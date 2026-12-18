@@ -37,7 +37,7 @@ backend/
 │   │   ├── storeModel.js           # Query SQL tabel stores
 │   │   └── userModel.js            # Query SQL tabel users
 │   ├── routes/
-│   │   ├── index.js                # Penggabung seluruh rute di bawah prefix /api/v1
+│   │   ├── apiRoutes.js            # Penggabung seluruh rute di bawah prefix /api/v1
 │   │   ├── authRoutes.js           # Rute /api/v1/auth/*
 │   │   └── storeRoutes.js          # Rute /api/v1/stores/*
 │   ├── services/
@@ -196,5 +196,5 @@ Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard
 2. Service (src/services/): Tambahkan logika bisnis dan kalkulasi.
 3. Validator (src/utils/): Definisikan aturan validasi payload menggunakan Joi.
 4. Controller (src/controllers/): Tangani request/response HTTP dan kode status error.
-5. Route (src/routes/): Daftarkan endpoint baru dan sambungkan ke src/routes/index.js.
+5. Route (src/routes/): Daftarkan endpoint baru dan sambungkan ke src/routes/apiRoutes.js.
 6. Docs (src/docs/paths/): Tulis dokumentasi endpoint baru, lalu gabungkan ke `paths` di src/docs/swagger.js.
