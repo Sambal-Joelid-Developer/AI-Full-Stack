@@ -748,7 +748,8 @@ textarea.pic-input { @apply resize-y min-h-17.5; }
 }
 
 /* 09. KARTU PEMASUKAN Tunai, QRIS, dan Transfer. */
-.pic-income-grid { @apply grid grid-cols-3 gap-[15px] mt-5; }
+/* Kartu Tunai, QRIS, dan Transfer berjajar selama muat; baru ditumpuk kalau layar terlalu sempit. */
+.pic-income-grid { @apply grid gap-[15px] mt-5; grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr)); }
 .pic-income-card {
   @apply flex flex-col gap-[9px] p-5 rounded-xl;
   border: 1px solid #d9e6d6; background: #f1f7ec;
@@ -802,9 +803,6 @@ textarea.pic-input { @apply resize-y min-h-17.5; }
   }
   .pic-section-navigation {
     @apply grid-cols-2;
-  }
-  .pic-income-grid {
-    grid-template-columns: 1fr;
   }
 }
 
