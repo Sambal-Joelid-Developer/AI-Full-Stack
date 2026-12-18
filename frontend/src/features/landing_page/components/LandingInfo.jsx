@@ -1,4 +1,4 @@
-import { ArrowRightIcon, HistoryIcon } from "./LandingIcons";
+import { ArrowRightIcon, HistoryIcon, PinIcon } from "./LandingIcons";
 import { BuddySpot, SectionHeading } from "./LandingParts";
 import { storyTimeline } from "../../../data/aboutData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
@@ -44,6 +44,7 @@ export function HistorySection({ showNotice }) {
 export function AboutSection({ branchCount }) {
   return (
     <section className="about-section section-shell" id="tentang">
+      <div className="band-grid" aria-hidden="true" />
       <div className="content-container about-layout">
         <div className="about-copy">
           <SectionHeading
@@ -74,18 +75,17 @@ export function AboutSection({ branchCount }) {
             height="1600"
             loading="lazy"
           />
-          <div className="about-stats">
-            {branchCount > 0 && (
-              <div className="about-stat about-stat--yellow">
-                <strong>{branchCount}</strong>
-                <span>Cabang</span>
-              </div>
-            )}
-            <div className="about-stat about-stat--green">
-              <strong>Joelid</strong>
-              <span>Pedasnya bikin balik lagi</span>
-            </div>
-          </div>
+          {/* slogan ini tertulis di mural pada foto */}
+          <p className="about-chip about-chip--quote">Pedesnya kelewatan dan bikin nagih!</p>
+          {branchCount > 0 && (
+            <a className="about-chip about-chip--branches" href="#cabang">
+              <span className="about-chip-icon"><PinIcon size={18} /></span>
+              <span>
+                <strong>{branchCount} cabang</strong>
+                <small>Lihat lokasinya</small>
+              </span>
+            </a>
+          )}
         </div>
       </div>
     </section>

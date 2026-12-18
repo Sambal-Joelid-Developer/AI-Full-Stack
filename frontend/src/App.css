@@ -149,7 +149,7 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 
 /* 02. HERO, NAVBAR & BUTTONS */
 :where(.joelid-site) .hero-section { @apply relative min-h-[880px] overflow-hidden text-white; background: #006b36; border-radius: 0 0 44px 44px; }
-:where(.joelid-site) .hero-grid {
+:where(.joelid-site) .hero-grid, :where(.joelid-site) .band-grid {
   @apply absolute inset-0 pointer-events-none;
   opacity: .18;
   background-image: linear-gradient(to right, rgba(255,255,255,.24) 1px, transparent 1px), linear-gradient(to bottom, rgba(255,255,255,.24) 1px, transparent 1px);
@@ -264,28 +264,37 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
 :where(.joelid-site) .history-preview > strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[17px]; }
 :where(.joelid-site) .history-preview > p { @apply max-w-[290px] text-[14px]; margin: 8px 0 18px; color: #6d796e; line-height: 1.65; }
 
-/* 05. ABOUT / BRAND STORY */
-:where(.joelid-site) .about-section { padding: 92px 0 98px; background: var(--joelid-cream); }
-:where(.joelid-site) .about-layout { @apply grid items-center gap-[100px]; grid-template-columns: 1fr 1fr; }
-:where(.joelid-site) .story-timeline { @apply flex flex-col gap-5 p-0 list-none; margin: 26px 0 0; }
+/* 05. ABOUT / BRAND STORY
+   Pita hijau penuh di tengah halaman dengan susunan dibalik (foto di kiri), supaya iramanya selang-seling:
+   hero hijau, menu dan riwayat terang, tentang hijau, lalu terang lagi. */
+:where(.joelid-site) .about-section { @apply relative overflow-hidden text-white; padding: 104px 0 116px; background: #006b36; }
+:where(.joelid-site) .about-layout { @apply relative z-1 grid items-center gap-[100px]; grid-template-columns: 1fr 1fr; }
+:where(.joelid-site) .about-section .section-eyebrow { color: var(--joelid-yellow); background: rgba(255,255,255,.12); }
+:where(.joelid-site) .about-section .section-heading h2 { @apply text-white; }
+:where(.joelid-site) .about-section .section-heading > p:not(.section-eyebrow) { color: rgba(255,255,255,.8); }
+:where(.joelid-site) .story-timeline { @apply flex flex-col gap-5 p-0 list-none; margin: 28px 0 0; }
 :where(.joelid-site) .story-timeline li { @apply relative flex gap-3.5 min-h-11; }
-:where(.joelid-site) .story-timeline li:not(:last-child)::after { @apply absolute top-4 left-[5px] w-[1px]; bottom: -21px; content: ""; background: #b7d2b8; }
-:where(.joelid-site) .timeline-dot { @apply relative z-1 w-[11px] h-[11px] mt-0.5 rounded-[50%] bg-[var(--color-green-joelid,#087437)]; flex: 0 0 11px; border: 3px solid #fff; box-shadow: 0 0 0 1px var(--joelid-green); }
-:where(.joelid-site) .story-timeline strong { @apply block mb-1 text-[var(--color-green-joelid,#087437)] text-[14px] font-extrabold; }
-:where(.joelid-site) .story-timeline p { @apply m-0 text-[15px]; color: #526356; line-height: 1.6; }
-:where(.joelid-site) .about-visual { @apply flex flex-col gap-3.5; }
+:where(.joelid-site) .story-timeline li:not(:last-child)::after { @apply absolute top-4 left-[5px] w-[1px]; bottom: -21px; content: ""; background: rgba(255,255,255,.28); }
+:where(.joelid-site) .timeline-dot { @apply relative z-1 w-[11px] h-[11px] mt-1 rounded-[50%]; flex: 0 0 11px; background: var(--joelid-yellow); border: 3px solid #006b36; box-shadow: 0 0 0 1px var(--joelid-yellow); }
+:where(.joelid-site) .story-timeline strong { @apply block mb-1 text-[14px] font-extrabold; color: var(--joelid-yellow); }
+:where(.joelid-site) .story-timeline p { @apply m-0 text-[15px]; color: rgba(255,255,255,.86); line-height: 1.6; }
+:where(.joelid-site) .about-visual { @apply relative; order: -1; }
 :where(.joelid-site) .about-photo {
-  @apply block w-full h-auto rounded-3xl object-cover;
+  @apply block w-full h-auto rounded-[28px] object-cover;
   aspect-ratio: 5 / 4;
   object-position: 50% 55%;
+  border: 6px solid rgba(255,255,255,.16);
+  box-shadow: 0 30px 70px rgba(0, 36, 16, .25);
 }
-:where(.joelid-site) .about-stat:only-child { grid-column: 1 / -1; }
-:where(.joelid-site) .about-stats { @apply grid gap-3.5; grid-template-columns: 1fr 1fr; }
-:where(.joelid-site) .about-stat { @apply flex flex-col justify-center min-h-23 py-[15px] px-5 rounded-[18px]; }
-:where(.joelid-site) .about-stat--yellow { @apply text-white bg-[var(--color-green-joelid,#087437)]; }
-:where(.joelid-site) .about-stat--green { @apply text-white; background: var(--joelid-green-deep); }
-:where(.joelid-site) .about-stat strong { @apply [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[28px] font-extrabold; line-height: 1; }
-:where(.joelid-site) .about-stat span { @apply mt-2 text-[13px] font-semibold; }
+/* Chip yang menempel di tepi foto */
+:where(.joelid-site) .about-chip { @apply absolute m-0 rounded-2xl; box-shadow: 0 14px 30px rgba(0, 30, 12, .22); }
+/* slogan dari mural di foto, dimiringkan sedikit seperti stiker */
+:where(.joelid-site) .about-chip--quote { @apply max-w-[240px] py-3 px-4.5 [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[16px] font-extrabold; top: -18px; right: -22px; color: #17301f; background: var(--joelid-yellow); line-height: 1.25; transform: rotate(2.5deg); }
+:where(.joelid-site) .about-chip--branches { @apply flex items-center gap-3 py-3 pr-5 pl-3; bottom: -22px; left: -22px; color: var(--joelid-green-dark); background: #fffef8; transition: transform .2s ease; }
+:where(.joelid-site) .about-chip--branches:hover { transform: translateY(-3px); }
+:where(.joelid-site) .about-chip-icon { @apply grid w-10.5 h-10.5 place-items-center rounded-xl text-[var(--color-green-joelid,#087437)]; background: #e2efd8; }
+:where(.joelid-site) .about-chip strong { @apply block [font-family:var(--font-heading,"Plus_Jakarta_Sans",sans-serif)] text-[17px] font-extrabold leading-tight; }
+:where(.joelid-site) .about-chip small { @apply block mt-0.5 text-[13px] font-semibold; color: #657365; }
 
 /* 06. BRANCH LIST */
 :where(.joelid-site) .branch-section { @apply bg-[var(--color-grey-nasi,#f4f0df)]; padding: 92px 0 88px; }
@@ -426,8 +435,9 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .history-layout, :where(.joelid-site) .about-layout, :where(.joelid-site) .branch-layout, :where(.joelid-site) .faq-layout { @apply gap-8.5; grid-template-columns: 1fr; }
   :where(.joelid-site) .history-preview { @apply min-h-[270px] p-5.5; }
   :where(.joelid-site) .history-empty-icon { @apply mt-7.5; }
-  :where(.joelid-site) .about-stat { @apply min-h-20 py-3.5 px-4; }
-  :where(.joelid-site) .about-stat strong { @apply text-[24px]; }
+  :where(.joelid-site) .about-visual { order: 0; }
+  :where(.joelid-site) .about-chip--quote { @apply max-w-[200px] py-2.5 px-3.5 text-[14px]; top: -14px; right: -6px; }
+  :where(.joelid-site) .about-chip--branches { bottom: -18px; left: -6px; }
   :where(.joelid-site) .branch-results { @apply gap-2.5; }
   :where(.joelid-site) .branch-card { @apply p-[13px]; }
   :where(.joelid-site) .branch-card h3 { @apply text-[16px]; }
