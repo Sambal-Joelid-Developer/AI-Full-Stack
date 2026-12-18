@@ -1,14 +1,18 @@
 // ============================================================
-// SEJARAH / TENTANG KAMI — EDIT CERITA USAHA DI FILE INI
-// Ganti timeline placeholder dengan tahun dan cerita resmi.
-// Jangan gunakan tahun/peristiwa yang belum dikonfirmasi tim.
+// Cerita singkat tanpa tanggal atau peristiwa yang belum dikonfirmasi.
 // ============================================================
 
 export const storyTimeline = [
-  { date: "Awal cerita", title: "Perjalanan Sambal Joelid dimulai" },
-  { date: "Bertumbuh", title: "Menu dan cabang terus berkembang" },
+  {
+    date: "Awal cerita",
+    title: "Sambal Joelid hadir dengan pilihan lauk, nasi, dan sambal untuk dinikmati bersama. Dari menu yang sederhana, setiap orang bisa memilih isi piring sesuai selera.",
+  },
+  {
+    date: "Bertumbuh",
+    title: "Kini pilihan menu Sambal Joelid bisa ditemukan di beberapa cabang. Setiap cabang punya lokasi yang bisa dilihat sebelum berkunjung, sehingga lebih mudah menentukan tempat yang ingin didatangi.",
+  },
   {
     date: "Sekarang",
-    title: "Informasi menu dan cabang hadir lebih dekat lewat website",
+    title: "Lewat website ini, kamu bisa melihat menu dan mencari cabang Sambal Joelid. Kalau sudah menemukan lokasi yang pas, petunjuk arah di Google Maps siap membantumu menuju ke sana.",
   },
 ];

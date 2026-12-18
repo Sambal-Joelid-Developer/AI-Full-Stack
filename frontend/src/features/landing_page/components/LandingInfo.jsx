@@ -50,7 +50,7 @@ export function AboutSection({ branchCount }) {
           <SectionHeading
             eyebrow="Tentang kami"
             title="Cerita di balik sambalnya"
-            description="Kenali perjalanan Sambal Joelid, menu favorit, dan cerita di balik sambal khas yang menemani setiap hidangan."
+            description="Dari pilihan menu di meja makan sampai informasi cabang yang bisa kamu cari di sini, kenalan lebih dekat dengan Sambal Joelid."
           />
           <ol className="story-timeline">
             {storyTimeline.map((item) => (
