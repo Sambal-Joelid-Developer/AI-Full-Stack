@@ -179,7 +179,7 @@ function OpeningForm() {
         </div>
 
         <div className="buka-stock-table-wrap">
-          <table className="buka-stock-table">
+          <table className="buka-stock-table pic-table--stack">
             <thead>
               <tr>
                 <th>Bahan</th>
@@ -205,13 +205,13 @@ function OpeningForm() {
                     )}
                   </td>
 
-                  <td className="buka-yesterday-cell">
+                  <td className="buka-yesterday-cell" data-label="Sisa kemarin">
                     {yesterdayStocks[stock.id] === undefined
                       ? "Belum ada"
                       : `${formatNumber(yesterdayStocks[stock.id])} ${stock.unit}`}
                   </td>
 
-                  <td>
+                  <td data-label="Stok awal hari ini">
                     <div className="buka-qty-group">
                       <NumberInput
                         label={`Stok awal ${stock.name}`}
@@ -224,7 +224,7 @@ function OpeningForm() {
                     </div>
                   </td>
 
-                  <td>
+                  <td className="pic-stack-full" data-label="Catatan">
                     <input
                       type="text"
                       aria-label={`Catatan ${stock.name}`}

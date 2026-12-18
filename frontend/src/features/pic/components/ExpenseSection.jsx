@@ -44,7 +44,7 @@ export default function ExpenseSection({ expenses, onChange }) {
       description="Catat pengeluaran operasional cabang hari ini."
     >
       <div className="pic-table-wrapper">
-        <table className="pic-table">
+        <table className="pic-table pic-table--stack">
           <thead>
             <tr>
               <th>Keterangan</th>
@@ -67,7 +67,7 @@ export default function ExpenseSection({ expenses, onChange }) {
 
             {expenses.map((expense) => (
               <tr key={expense.id}>
-                <td>
+                <td className="pic-stack-full" data-label="Keterangan">
                   <input
                     className="pic-input"
                     value={expense.description}
@@ -83,7 +83,7 @@ export default function ExpenseSection({ expenses, onChange }) {
                   />
                 </td>
 
-                <td>
+                <td data-label="Nominal">
                   <NumberInput
                     value={expense.amount}
                     label="Nominal pengeluaran"
@@ -97,7 +97,7 @@ export default function ExpenseSection({ expenses, onChange }) {
                   />
                 </td>
 
-                <td>
+                <td className="pic-stack-end">
                   <button
                     type="button"
                     className="pic-icon-button pic-danger"

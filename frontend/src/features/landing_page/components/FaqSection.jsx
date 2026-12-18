@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { ArrowRightIcon, BuddySpot, SectionHeading } from "./index";
+import { ArrowRightIcon } from "./LandingIcons";
+import { BuddySpot, SectionHeading } from "./LandingParts";
 import { faqs } from "../../../data/faqData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 
@@ -13,11 +14,14 @@ export default function FaqSection() {
           <SectionHeading
             eyebrow="FAQ"
             title={<>Masih ada<br />yang ditanyakan?</>}
-            description="Temukan jawaban singkat seputar pemesanan, riwayat pelanggan, dan cabang Sambal Joelid."
+            description="Temukan jawaban singkat seputar pemesanan, harga, dan cabang Sambal Joelid."
           />
           <div className="faq-help">
             <span>Belum menemukan jawabannya?</span>
-            <a href="#bantuan">Chat via WhatsApp <ArrowRightIcon diagonal size={13} /></a>
+            {/* tulisannya ikut bagian Bantuan: WhatsApp kalau nomornya sudah diisi */}
+            <a href="#bantuan">
+              {import.meta.env.VITE_WHATSAPP_NUMBER ? "Chat via WhatsApp" : "Lihat bantuan"} <ArrowRightIcon diagonal size={13} />
+            </a>
           </div>
         </div>
 

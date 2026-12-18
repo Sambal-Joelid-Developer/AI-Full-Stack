@@ -1,46 +1,19 @@
-const jsonBody = (schema, extra = {}) => ({
-  content: { 'application/json': { schema, ...extra } },
-});
-
-const success = (description, data, message) => ({
-  description,
-  ...jsonBody({
-    type: 'object',
-    properties: {
-      status: { type: 'string', example: 'success' },
-      ...(message && { message: { type: 'string', example: message } }),
-      data,
-    },
-  }),
-});
-
-const fail = (description, message) => ({
-  description,
-  ...jsonBody({ $ref: '#/components/schemas/FailResponse' }, { example: { status: 'fail', message } }),
-});
+import {
+  adminForbidden, fail, jsonBody, security, serverError, success, unauthorized,
+} from '../responses.js';
 
 const invalid = fail('Data tidak lolos validasi Joi.', 'Stok awal tidak boleh kurang dari 0.');
 const notFound = fail('Laporan tidak ada, atau milik cabang lain.', 'Laporan tidak ditemukan.');
-const unauthorized = { $ref: '#/components/responses/Unauthorized' };
-const serverError = {
-  description: 'Kesalahan di server atau database.',
-  ...jsonBody({ $ref: '#/components/schemas/ErrorResponse' }),
-};
 
 const picForbidden = fail(
   'Bukan akun PIC, akun tidak aktif, atau akun belum punya cabang.',
   'Akun ini belum terhubung ke cabang. Minta Admin Pusat mengaturnya.',
-);
-const adminForbidden = fail(
-  'Bukan akun Admin Pusat, atau akun tidak aktif.',
-  'You do not have permission to perform this action',
 );
 const conflict = fail(
   'Laporan sudah dikirim, atau baru diubah dari perangkat lain (versi tidak cocok).',
   'Laporan ini baru diubah dari perangkat lain. Muat ulang dulu supaya isiannya yang terbaru.',
 );
 
-const security = [{ bearerAuth: [] }];
 const reportId = {
   name: 'id_report',
   in: 'path',
@@ -227,7 +200,12 @@ const reportDocs = {
       security,
       parameters: [reportId],
       responses: {
-        200: success('Ringkasan laporan.', { $ref: '#/components/schemas/AdminReport' }),
+        200: success('Ringkasan dan isi laporan.', {
+          allOf: [
+            { $ref: '#/components/schemas/AdminReport' },
+            { type: 'object', properties: { closing: { $ref: '#/components/schemas/ReportContent' } } },
+          ],
+        }),
         401: unauthorized,
         403: adminForbidden,
         404: notFound,

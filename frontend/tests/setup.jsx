@@ -8,6 +8,9 @@ vi.mock("../src/components/mascot/SidebarMascot", () => ({ default: () => null }
 // jsdom tidak punya layar, jadi gulir halaman cukup dicatat.
 window.scrollTo = vi.fn();
 
+// jsdom belum punya matchMedia. Anggap layar biasa yang tidak minta animasi dikurangi.
+window.matchMedia = (query) => ({ matches: false, media: query, addEventListener() {}, removeEventListener() {} });
+
 // jsdom belum bisa membuka <dialog>, jadi buka dan tutupnya ditirukan.
 HTMLDialogElement.prototype.showModal = function showModal() {
   this.open = true;

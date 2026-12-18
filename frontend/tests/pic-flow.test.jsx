@@ -220,3 +220,23 @@ test("tab yang dibiarkan terbuka sampai besok diberi tanda", async () => {
   fireEvent(document, new Event("visibilitychange"));
   expect(await screen.findByText(/bukan laporan hari ini/)).toBeTruthy();
 });
+
+test("pesanan tanpa nama atau tanpa total tidak disimpan dan diberi tahu alasannya", async () => {
+  await bukaLaporan("/pic/closing");
+  fireEvent.click(await screen.findByRole("button", { name: /Tambah pesanan manual/ }));
+  isi("Nama pelanggan", "   ");
+  isi("Total pembayaran", "15000");
+  klik("Simpan pesanan");
+  expect((await screen.findByRole("alert")).textContent).toBe("Nama pelanggan belum diisi.");
+
+  isi("Nama pelanggan", "Bima");
+  isi("Total pembayaran", "");
+  klik("Simpan pesanan");
+  expect(screen.getByRole("alert").textContent).toBe("Total pembayaran belum diisi.");
+  expect(screen.getByText(/Belum ada pesanan/)).toBeTruthy();
+
+  isi("Total pembayaran", "15000");
+  klik("Simpan pesanan");
+  expect(screen.queryByRole("alert")).toBeNull();
+  expect(screen.getByRole("cell", { name: "Bima" })).toBeTruthy();
+});

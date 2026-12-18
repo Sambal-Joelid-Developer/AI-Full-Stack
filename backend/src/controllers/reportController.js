@@ -3,18 +3,11 @@ import { httpError } from '../utils/httpError.js';
 import {
   createReportSchema, reportDateSchema, revisionSchema, saveReportSchema, submitReportSchema,
 } from '../utils/reportValidators.js';
-
-const UUID = /^[\da-f]{8}(-[\da-f]{4}){3}-[\da-f]{12}$/i;
-
-const validate = (schema, data) => {
-  const { error, value } = schema.validate(data);
-  if (error) throw httpError(400, error.details[0].message);
-  return value;
-};
+import { isUuid, validate } from '../utils/validate.js';
 
 // Dipasang di router untuk setiap :id_report. ID yang bentuknya salah pasti tidak ada di database.
 export const checkReportId = (_req, _res, next, idReport) => {
-  next(UUID.test(idReport) ? undefined : httpError(404, 'Laporan tidak ditemukan.'));
+  next(isUuid(idReport) ? undefined : httpError(404, 'Laporan tidak ditemukan.'));
 };
 
 // Error dari fungsi-fungsi di bawah dijawab oleh penangkap error di app.js.

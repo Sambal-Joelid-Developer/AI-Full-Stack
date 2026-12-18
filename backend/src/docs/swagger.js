@@ -2,6 +2,9 @@ import authDocs from './paths/authDocs.js';
 import storeDocs from './paths/storeDocs.js';
 import menuDocs from './paths/menuDocs.js';
 import reportDocs from './paths/reportDocs.js';
+import adminDocs from './paths/adminDocs.js';
+import whatsappDocs from './paths/whatsappDocs.js';
+import imageDocs from './paths/imageDocs.js';
 
 const swaggerDocument = {
   openapi: '3.0.3',
@@ -16,14 +19,21 @@ const swaggerDocument = {
   tags: [
     { name: 'Auth', description: 'Daftar akun, login, dan profil pengguna' },
     { name: 'Stores', description: 'Data cabang Sambal Joelid' },
-    { name: 'Menu', description: 'Katalog menu Sambal Joelid' },
+    { name: 'Menu', description: 'Menu dan harga per cabang Sambal Joelid' },
     { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
+    { name: 'Dashboard & Rekap', description: 'Angka gabungan semua cabang dan prediksi stok untuk Admin Pusat' },
+    { name: 'Cabang & Akun', description: 'Cabang dan akun PIC, diatur Admin Pusat' },
+    { name: 'WhatsApp', description: 'Inbox WhatsApp Admin Pusat dan webhook dari Meta' },
+    { name: 'Foto', description: 'Foto menu dan cabang yang diunggah Admin Pusat' },
   ],
   paths: {
     ...authDocs,
     ...storeDocs,
     ...menuDocs,
     ...reportDocs,
+    ...adminDocs,
+    ...whatsappDocs,
+    ...imageDocs,
   },
   components: {
     securitySchemes: {
@@ -37,12 +47,14 @@ const swaggerDocument = {
     schemas: {
       MenuItem: {
         type: 'object',
-        required: ['id', 'name', 'category', 'price'],
+        required: ['id', 'name', 'category', 'price', 'available', 'image_url'],
         properties: {
           id: { type: 'string', example: '1' },
           name: { type: 'string', example: 'Nasi Putih' },
           category: { type: 'string', example: 'Nasi' },
-          price: { type: 'integer', minimum: 0, example: 5000 },
+          price: { type: 'integer', minimum: 0, example: 5000, description: 'Harga di cabang itu.' },
+          available: { type: 'boolean', example: true, description: 'false = sedang habis di cabang itu.' },
+          image_url: { type: 'string', nullable: true, example: null, description: 'Alamat foto dari /images/{id}, atau null.' },
         },
       },
       Role: {
@@ -222,6 +234,8 @@ const swaggerDocument = {
             type: 'string', format: 'uri', nullable: true,
             description: 'URL Google Maps untuk menampilkan peta cabang di dalam halaman.',
           },
+          gofood_url: { type: 'string', format: 'uri', nullable: true, description: 'Link toko cabang ini di GoFood.' },
+          image_url: { type: 'string', nullable: true, description: 'Foto cabang, atau null kalau belum ada.' },
         },
       },
       FailResponse: {

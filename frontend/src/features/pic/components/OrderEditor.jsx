@@ -2,9 +2,9 @@ import { X } from "lucide-react";
 import { ORDER_TYPES, PAYMENT_METHODS, PRODUCTS } from "../../../data/closingData";
 import { NumberInput } from "./ClosingFields";
 
-export default function OrderEditor({ editor, onChange, onClose, onSave }) {
+export default function OrderEditor({ editor, error, onChange, onClose, onSave }) {
   return (
-    <form className="pic-editor" onSubmit={onSave}>
+    <form className="pic-editor" onSubmit={onSave} noValidate>
       <div className="pic-editor-heading">
         <h3>
           {editor.id
@@ -28,7 +28,6 @@ export default function OrderEditor({ editor, onChange, onClose, onSave }) {
 
           <input
             className="pic-input"
-            required
             value={editor.customer}
             onChange={(event) =>
               onChange(
@@ -94,13 +93,14 @@ export default function OrderEditor({ editor, onChange, onClose, onSave }) {
           <NumberInput
             value={editor.amount}
             label="Total pembayaran"
-            required
             onChange={(value) =>
               onChange("amount", value)
             }
           />
         </label>
       </div>
+
+      {error && <p className="kirim-warning-text mb-3" role="alert">{error}</p>}
 
       <button
         type="submit"

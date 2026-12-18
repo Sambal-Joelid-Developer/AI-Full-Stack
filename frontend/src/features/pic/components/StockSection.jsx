@@ -22,7 +22,7 @@ export default function StockSection({ draft, onChange }) {
       description="Isi kolom kuning berdasarkan hasil perhitungan stok fisik."
     >
       <div className="pic-table-wrapper">
-        <table className="pic-table">
+        <table className="pic-table pic-table--stack">
           <thead>
             <tr>
               <th>Bahan</th>
@@ -42,22 +42,22 @@ export default function StockSection({ draft, onChange }) {
                   <strong>{stock.name}</strong>
                 </td>
 
-                <td>{isBlank(stock.initial) ? "—" : formatNumber(stock.initial)}</td>
-                <td>+{formatNumber(incoming)}</td>
+                <td data-label="Stok awal">{isBlank(stock.initial) ? "—" : formatNumber(stock.initial)}</td>
+                <td data-label="+ Kiriman">+{formatNumber(incoming)}</td>
 
-                <td>
+                <td data-label="− Terpakai">
                   {used === null
                     ? "—"
                     : formatNumber(used)}
                 </td>
 
-                <td>
+                <td data-label="Seharusnya sisa">
                   {expected === null
                     ? "—"
                     : `${formatNumber(expected)} ${stock.unit}`}
                 </td>
 
-                <td>
+                <td data-label="Stok akhir (hitung fisik)">
                   <div className="pic-stock-input">
                     <NumberInput
                       value={stock.actual}
@@ -78,7 +78,7 @@ export default function StockSection({ draft, onChange }) {
                   </div>
                 </td>
 
-                <td>
+                <td data-label="Selisih">
                   {difference === null ? (
                     "—"
                   ) : difference === 0 ? (

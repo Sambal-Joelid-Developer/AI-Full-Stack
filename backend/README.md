@@ -37,7 +37,7 @@ backend/
 │   │   ├── storeModel.js           # Query SQL tabel stores
 │   │   └── userModel.js            # Query SQL tabel users
 │   ├── routes/
-│   │   ├── index.js                # Penggabung seluruh rute di bawah prefix /api/v1
+│   │   ├── apiRoutes.js            # Penggabung seluruh rute di bawah prefix /api/v1
 │   │   ├── authRoutes.js           # Rute /api/v1/auth/*
 │   │   └── storeRoutes.js          # Rute /api/v1/stores/*
 │   ├── services/
@@ -113,13 +113,50 @@ Memakai tabel `daily_reports` dari `migrations/008_daily_reports.sql`, yang suda
 | `PATCH /reports/:id_report/closing` | PIC | Menyimpan isi laporan. |
 | `POST /reports/:id_report/submit` | PIC | Mengirim laporan. Server mengecek kelengkapan dan menghitung total. |
 | `GET /admin/reports` | Admin | Daftar laporan semua cabang 90 hari terakhir. |
-| `GET /admin/reports/:id_report` | Admin | Ringkasan satu laporan. |
+| `GET /admin/reports/:id_report` | Admin | Ringkasan dan isi satu laporan. |
 | `PATCH /admin/reports/:id_report/revision` | Admin | Membuka kunci laporan supaya PIC bisa memperbaikinya. |
 
 - Cabang PIC selalu dibaca dari akunnya di database, tidak pernah dari request. Laporan cabang lain dijawab 404.
 - Laporan terkunci setelah dikirim dan baru terbuka lagi kalau Admin meminta revisi.
 - `versi` mencegah isian dari dua perangkat saling menimpa. Kalau versinya tertinggal, API menjawab 409 dan halaman PIC meminta muat ulang.
 - Hari operasional berganti jam 4 pagi WIB, karena Closing sering selesai lewat tengah malam.
+
+---
+
+## Halaman Admin
+
+| Endpoint | Kegunaan |
+| --- | --- |
+| `GET /admin/dashboard?date=` | Angka satu hari, tren 7 hari, dan status laporan tiap cabang. |
+| `GET /admin/recap?from=&to=&branchId=` | Rekap uang dan stok. Rentangnya maksimal 92 hari. |
+| `GET /admin/recap/excel` | Rekap yang sama dalam bentuk Excel (Ringkasan, Harian, Stok). |
+| `GET /admin/forecast?branchId=` | Prediksi stok 7 hari dari rata-rata pemakaian 28 hari. Butuh minimal 7 laporan. |
+| `GET, POST /admin/branches` dan `PATCH /admin/branches/:id_store` | Daftar, tambah, dan ubah cabang. |
+| `GET, POST /admin/pics` dan `PATCH /admin/pics/:id_user` | Daftar, buat, pindah cabang, dan nonaktifkan akun PIC. |
+| `POST /admin/pics/:id_user/password` | Ganti kata sandi PIC. |
+
+- Dashboard, Rekap, dan Excel memakai satu fungsi hitung, `sumReports` di `src/utils/recapSummary.js`.
+- Yang dihitung cuma laporan berstatus terkirim. Laporan yang sedang direvisi keluar dari hitungan sampai dikirim ulang.
+
+---
+
+## WhatsApp
+
+Menu WhatsApp di halaman Admin memakai WhatsApp Cloud API dari Meta. Tabelnya ada di `migrations/009_whatsapp.sql`.
+
+Selama env di bawah belum lengkap, inbox berjalan dalam mode simulasi: pesan masuk bisa dicoba dari halaman Admin dan tidak ada yang dikirim ke WhatsApp. Percakapan simulasi otomatis hilang dari daftar begitu nomornya tersambung.
+
+| Env | Isi |
+| --- | --- |
+| `WA_PHONE_NUMBER_ID` | Phone number ID dari Meta App Dashboard, menu WhatsApp, API Setup. |
+| `WA_ACCESS_TOKEN` | Token permanen dari System User dengan izin `whatsapp_business_messaging` dan `whatsapp_business_management`. |
+| `WA_APP_SECRET` | App Secret aplikasi Meta. Dipakai memeriksa tanda tangan webhook. |
+| `WA_VERIFY_TOKEN` | Kata acak buatan sendiri, diisi sama persis di pengaturan webhook Meta. |
+
+Webhook di Meta diarahkan ke `https://<alamat-backend>/api/v1/whatsapp/webhook` dan berlangganan field `messages`.
+
+- Pesan bebas cuma bisa dikirim sampai 24 jam setelah pesan terakhir pelanggan. Ini aturan WhatsApp.
+- Nomor yang masih dipakai di aplikasi WhatsApp tidak bisa didaftarkan sebelum akunnya dihapus dari aplikasi itu.
 
 ---
 
@@ -133,6 +170,25 @@ Tes memakai Postgres sementara di memori (PGlite) dengan skema dari folder `migr
 
 ---
 
+## Deploy ke Vercel
+
+Backend dan frontend dipasang sebagai dua proyek Vercel dari repo yang sama. Urutannya backend dulu, karena alamatnya dipakai saat frontend di-build.
+
+| Proyek | Root Directory | Environment Variables |
+| --- | --- | --- |
+| Backend | `backend` | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, dan env `WA_*` kalau nomor WhatsApp sudah ada |
+| Frontend | `frontend` | `VITE_API_URL` |
+
+- `FRONTEND_URL` diisi alamat frontend, contoh `https://nama-frontend.vercel.app`. Kalau frontend punya lebih dari satu alamat (misalnya domain vercel.app dan domain sendiri), tulis semuanya dipisah koma. Kalau salah, browser menolak semua panggilan API (CORS).
+- `VITE_API_URL` diisi alamat backend lengkap dengan `/api/v1`, contoh `https://nama-backend.vercel.app/api/v1`. Nilainya ikut tertanam saat build, jadi frontend harus di-deploy ulang kalau diganti.
+- `DATABASE_URL` memakai alamat Neon yang ada `-pooler`-nya.
+- Fungsi backend ditaruh di Singapura (`sin1`) supaya dekat dengan database Neon.
+- Migrasi tidak jalan otomatis saat deploy.
+
+Cek hasilnya di `/api-docs` dan `/api/v1/stores` pada alamat backend.
+
+---
+
 ## Penambahan Fitur Baru
 Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard Admin, atau Pemesanan Customer), ikuti alur layer berikut:
 
@@ -140,5 +196,5 @@ Saat menambahkan modul baru (misalnya Laporan Harian PIC, Rekapitulasi Dashboard
 2. Service (src/services/): Tambahkan logika bisnis dan kalkulasi.
 3. Validator (src/utils/): Definisikan aturan validasi payload menggunakan Joi.
 4. Controller (src/controllers/): Tangani request/response HTTP dan kode status error.
-5. Route (src/routes/): Daftarkan endpoint baru dan sambungkan ke src/routes/index.js.
+5. Route (src/routes/): Daftarkan endpoint baru dan sambungkan ke src/routes/apiRoutes.js.
 6. Docs (src/docs/paths/): Tulis dokumentasi endpoint baru, lalu gabungkan ke `paths` di src/docs/swagger.js.

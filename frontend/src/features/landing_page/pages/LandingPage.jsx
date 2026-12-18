@@ -1,34 +1,35 @@
+import { useState } from "react";
 import LandingHero from "../components/LandingHero";
 import MenuSection from "../components/MenuSection";
 import BranchSection from "../components/BranchSection";
+import StepsSection from "../components/StepsSection";
 import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
-import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
-import { Toast } from "../components";
+import { AboutSection, HelpSection } from "../components/LandingInfo";
 import ScrollBuddy from "../components/ScrollBuddy";
-import useLandingNotice from "../../../hooks/useLandingNotice";
 import useBranches from "../../../hooks/useBranches";
+import useMenu from "../../../hooks/useMenu";
 
 export default function LandingPage() {
-  const { notice, showNotice, dismissNotice } = useLandingNotice();
   const { branches, status, retry } = useBranches();
+  const [menuStore, setMenuStore] = useState("");
+  const menu = useMenu(menuStore);
 
   return (
-    <div className="joelid-site" id="beranda">
-      <LandingHero branchCount={branches.length} />
+    <div className="joelid-site">
+      <LandingHero branchCount={branches.length} menuItems={menu.menuItems} />
 
       <main>
-        <MenuSection showNotice={showNotice} />
-        <HistorySection showNotice={showNotice} />
+        <MenuSection menu={menu} branches={branches} onPickBranch={setMenuStore} />
         <AboutSection branchCount={branches.length} />
-        <BranchSection branches={branches} status={status} retry={retry} showNotice={showNotice} />
+        <StepsSection />
+        <BranchSection branches={branches} status={status} retry={retry} />
         <FaqSection />
-        <HelpSection showNotice={showNotice} />
+        <HelpSection />
       </main>
 
       <LandingFooter />
       <ScrollBuddy />
-      <Toast message={notice} onClose={dismissNotice} />
     </div>
   );
 }
