@@ -1,12 +1,20 @@
 import { useState } from "react";
 import { Plus, Trash2 } from "lucide-react";
 import { EMPTY_ORDER, PRODUCTS } from "../../../data/closingData";
-import { calculateOrderTotals, formatRupiah, sumBy, toNumber } from "../../../utils/closingCalculations";
+import { calculateOrderTotals, formatRupiah, isBlank, sumBy, toNumber } from "../../../utils/closingCalculations";
 import { SectionCard } from "./ClosingFields";
 import OrderEditor from "./OrderEditor";
 
+// Pesannya sama gayanya dengan form Kiriman, jadi tidak bergantung pada pesan bawaan browser.
+function getOrderError({ customer, amount }) {
+  if (!customer.trim()) return "Nama pelanggan belum diisi.";
+  if (isBlank(amount)) return "Total pembayaran belum diisi.";
+  return "";
+}
+
 export default function OrdersSection({ orders, onChange }) {
   const [editor, setEditor] = useState(null);
+  const [editorError, setEditorError] = useState("");
 
   const totals = calculateOrderTotals(orders);
   const income = sumBy(orders, "amount");
@@ -18,21 +26,30 @@ export default function OrdersSection({ orders, onChange }) {
     }));
   }
 
+  function openEditor(order) {
+    setEditor(order);
+    setEditorError("");
+  }
+
   function removeOrder(id) {
     onChange(orders.filter((order) => order.id !== id));
-    if (editor?.id === id) setEditor(null);
+    if (editor?.id === id) openEditor(null);
   }
 
   function saveOrder(event) {
     event.preventDefault();
+
+    const error = getOrderError(editor);
+    if (error) {
+      setEditorError(error);
+      return;
+    }
 
     const order = {
       ...editor,
       customer: editor.customer.trim(),
       amount: toNumber(editor.amount),
     };
-
-    if (!order.customer) return;
 
     // Konversi jumlah setiap produk menjadi angka.
     PRODUCTS.forEach(({ key }) => {
@@ -53,7 +70,7 @@ export default function OrdersSection({ orders, onChange }) {
       ]);
     }
 
-    setEditor(null);
+    openEditor(null);
   }
 
   return (
@@ -114,7 +131,7 @@ export default function OrdersSection({ orders, onChange }) {
                     <button
                       type="button"
                       className="pic-button pic-button-outline"
-                      onClick={() => setEditor({ ...order })}
+                      onClick={() => openEditor({ ...order })}
                     >
                       Ubah
                     </button>
@@ -156,7 +173,7 @@ export default function OrdersSection({ orders, onChange }) {
       <button
         type="button"
         className="pic-button pic-button-green"
-        onClick={() => setEditor({ ...EMPTY_ORDER })}
+        onClick={() => openEditor({ ...EMPTY_ORDER })}
       >
         <Plus size={18} />
         Tambah pesanan manual
@@ -165,8 +182,9 @@ export default function OrdersSection({ orders, onChange }) {
       {editor && (
         <OrderEditor
           editor={editor}
+          error={editorError}
           onChange={updateEditor}
-          onClose={() => setEditor(null)}
+          onClose={() => openEditor(null)}
           onSave={saveOrder}
         />
       )}
