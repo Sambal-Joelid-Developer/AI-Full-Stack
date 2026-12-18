@@ -1,6 +1,7 @@
 import { NavLink } from "react-router-dom";
 import { LogOut, PanelLeftClose, PanelLeftOpen, X } from "lucide-react";
 import { getInitials } from "../../utils/initials";
+import logoUrl from "../../assets/icons/logo_main.png";
 
 const focusRing = "focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-dash-focus";
 const footerButton = `flex min-h-10 items-center gap-2.5 rounded-lg p-2.5 text-[13px] text-white hover:bg-white/10 ${focusRing}`;
@@ -27,7 +28,7 @@ export default function AppSidebar({
         </button>
 
         <div className={`mb-6 flex items-center gap-2.5 ${narrow ? "justify-center" : ""}`}>
-          <img src="/logo_main.png" alt="" width="44" height="44" className="size-11 shrink-0 rounded-full border-2 border-dash-accent object-cover" />
+          <img src={logoUrl} alt="" width="44" height="44" className="size-11 shrink-0 rounded-full border-2 border-dash-accent object-cover" />
           {!narrow && (
             <div className="min-w-0">
               <p className="font-heading text-[19px] leading-tight font-extrabold">Sambal Joelid</p>

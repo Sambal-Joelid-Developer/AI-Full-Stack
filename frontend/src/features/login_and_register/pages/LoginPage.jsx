@@ -4,6 +4,7 @@ import { Eye, EyeOff, ClipboardList, BarChart3, Sparkles, AlertCircle } from 'lu
 import { loginUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
 import { saveSession } from '../../../utils/session';
+import logoUrl from '../../../assets/icons/logo_main.png';
 
 export default function LoginPage() {
   const navigate = useNavigate();
@@ -44,7 +45,7 @@ export default function LoginPage() {
 
         <div className="relative z-10 flex items-center gap-3">
           <img
-            src="/logo_main.png"
+            src={logoUrl}
             alt="Logo Sambal Joelid"
             className="w-12 h-12 rounded-full bg-yellow-joelid p-1 object-contain shadow-md"
           />

@@ -1,6 +1,8 @@
 // Komponen presentasional khusus landing page.
 // Edit bentuk/ikon di sini. Teks FAQ dan cerita usaha ada di src/data, menu dan cabang diambil dari API.
 
+import logoUrl from "../../../assets/icons/logo_main.png";
+
 export function BrandMark({ compact = false, light = false }) {
   return (
     <a
@@ -8,7 +10,7 @@ export function BrandMark({ compact = false, light = false }) {
       href="#beranda"
       aria-label="Sambal Joelid — kembali ke beranda"
     >
-      <img src="/logo_main.png" alt="" />
+      <img src={logoUrl} alt="" />
       {!compact && <span>Sambal Joelid</span>}
     </a>
   );

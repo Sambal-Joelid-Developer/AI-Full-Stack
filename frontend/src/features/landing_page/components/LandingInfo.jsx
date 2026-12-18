@@ -1,6 +1,7 @@
 import { ArrowRightIcon, BuddySpot, HistoryIcon, SectionHeading } from "./index";
 import { storyTimeline } from "../../../data/aboutData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
+import aboutPhotoUrl from "../../../assets/images/tentang-joelid.jpeg";
 
 export function HistorySection({ showNotice }) {
   return (
@@ -66,7 +67,7 @@ export function AboutSection({ branchCount }) {
         <div className="about-visual">
           <img
             className="about-photo"
-            src="/tentang-joelid.jpeg"
+            src={aboutPhotoUrl}
             alt="Tujuh orang berkumpul di meja makan di depan mural Sambal Joelid"
             width="900"
             height="1600"

@@ -3,6 +3,7 @@ import { Link, useNavigate } from 'react-router-dom';
 import { AlertCircle, CheckCircle2, Eye, EyeOff } from 'lucide-react';
 import { registerUser } from '../../../services/api.service.js';
 import AuthMascot from '../../../components/mascot/AuthMascot';
+import logoUrl from '../../../assets/icons/logo_main.png';
 
 export default function RegisterPage() {
   const navigate = useNavigate();
@@ -84,7 +85,7 @@ export default function RegisterPage() {
 
         <div className="relative z-10 flex items-center gap-3">
           <img
-            src="/logo_main.png"
+            src={logoUrl}
             alt="Logo Sambal Joelid"
             className="w-12 h-12 rounded-full bg-yellow-joelid p-1 object-contain shadow-md"
           />

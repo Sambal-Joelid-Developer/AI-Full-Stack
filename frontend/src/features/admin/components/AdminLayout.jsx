@@ -9,6 +9,7 @@ import SidebarMascot from "../../../components/mascot/SidebarMascot";
 import useApi from "../../../hooks/useApi";
 import { getInbox } from "../../../services/adminApi";
 import { clearSession, getSession } from "../../../utils/session";
+import logoUrl from "../../../assets/icons/logo_main.png";
 
 const COLLAPSED_KEY = "sj_sidebar_collapsed";
 const INBOX_PATH = "/admin/whatsapp";
@@ -63,7 +64,7 @@ export default function AdminLayout() {
             <Menu aria-hidden="true" className="size-5" />
             {waiting > 0 && <span aria-hidden="true" className="absolute top-1.5 right-1.5 size-2.5 rounded-full border-2 border-dash-sidebar bg-dash-danger" />}
           </button>
-          <img src="/logo_main.png" alt="" width="36" height="36" className="size-9 rounded-full border-2 border-dash-accent object-cover" />
+          <img src={logoUrl} alt="" width="36" height="36" className="size-9 rounded-full border-2 border-dash-accent object-cover" />
           <p className="leading-tight">
             <span className="block font-heading font-extrabold">Sambal Joelid</span>
             <span className="text-xs text-dash-side-text">Halaman Admin Pusat</span>

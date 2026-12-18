@@ -7,6 +7,7 @@ import { REPORT_STEPS } from "../../../data/reportSteps";
 import useClosingReport from "../../../hooks/useClosingReport";
 import { PicReportContext } from "../../../hooks/usePicReport";
 import { formatReportDate } from "../../../utils/reportDate";
+import logoUrl from "../../../assets/icons/logo_main.png";
 
 const SEND_STEP = 4;
 
@@ -42,7 +43,7 @@ export default function PicLayout() {
       <aside className="pic-sidebar">
         {/* Identitas aplikasi */}
         <div className="pic-brand">
-          <img src="/logo_main.png" alt="Sambal Joelid" />
+          <img src={logoUrl} alt="Sambal Joelid" />
 
           <div>
             <h2>Sambal Joelid</h2>
