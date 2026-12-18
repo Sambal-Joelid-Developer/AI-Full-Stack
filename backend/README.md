@@ -179,7 +179,7 @@ Backend dan frontend dipasang sebagai dua proyek Vercel dari repo yang sama. Uru
 | Backend | `backend` | `DATABASE_URL`, `JWT_SECRET`, `FRONTEND_URL`, dan env `WA_*` kalau nomor WhatsApp sudah ada |
 | Frontend | `frontend` | `VITE_API_URL` |
 
-- `FRONTEND_URL` diisi alamat frontend tanpa garis miring di akhir, contoh `https://nama-frontend.vercel.app`. Kalau salah, browser menolak semua panggilan API (CORS).
+- `FRONTEND_URL` diisi alamat frontend, contoh `https://nama-frontend.vercel.app`. Kalau frontend punya lebih dari satu alamat (misalnya domain vercel.app dan domain sendiri), tulis semuanya dipisah koma. Kalau salah, browser menolak semua panggilan API (CORS).
 - `VITE_API_URL` diisi alamat backend lengkap dengan `/api/v1`, contoh `https://nama-backend.vercel.app/api/v1`. Nilainya ikut tertanam saat build, jadi frontend harus di-deploy ulang kalau diganti.
 - `DATABASE_URL` memakai alamat Neon yang ada `-pooler`-nya.
 - Fungsi backend ditaruh di Singapura (`sin1`) supaya dekat dengan database Neon.
