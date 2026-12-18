@@ -162,7 +162,7 @@ const adminDocs = {
         201: success('Akun dibuat dan langsung bisa login.', pic, 'Akun PIC dibuat.'),
         400: invalid,
         404: branchNotFound,
-        409: fail('Email sudah dipakai.', 'Email ini sudah dipakai akun lain.'),
+        409: fail('Email sudah dipakai, atau cabang sudah punya PIC (satu cabang satu PIC).', 'Cabang ini sudah punya PIC. Ubah atau hapus PIC yang ada.'),
       },
     }),
   },
@@ -171,7 +171,17 @@ const adminDocs = {
       description: 'Berlaku seketika, tanpa menunggu token PIC habis.',
       parameters: [picId],
       requestBody: body({ ...picFields, status }),
-      responses: { 200: success('Tersimpan.', pic, 'Akun PIC tersimpan.'), 400: invalid, 404: picNotFound },
+      responses: {
+        200: success('Tersimpan.', pic, 'Akun PIC tersimpan.'),
+        400: invalid,
+        404: picNotFound,
+        409: fail('Cabang tujuan sudah punya PIC.', 'Cabang ini sudah punya PIC. Ubah atau hapus PIC yang ada.'),
+      },
+    }),
+    delete: account('deletePicAccount', 'Hapus akun PIC', {
+      description: 'Laporan dan chat yang pernah diisi PIC ini tetap tersimpan.',
+      parameters: [picId],
+      responses: { 200: { description: 'Akun PIC dihapus.' }, 404: picNotFound },
     }),
   },
   '/admin/pics/{id_user}/password': {

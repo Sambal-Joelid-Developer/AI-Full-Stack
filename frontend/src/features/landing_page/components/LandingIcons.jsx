@@ -109,7 +109,16 @@ export function HistoryIcon({ size = 28 }) {
   );
 }
 
-export function MenuDishIcon({ emoji }) {
+// photo = foto asli menu (data/menuPhotos.js); kalau belum ada, pakai emoji kategori.
+// alt kosong karena nama menu sudah ada di judul kartu.
+export function MenuDishIcon({ emoji, photo }) {
+  if (photo) {
+    return (
+      <span className="menu-dish-icon menu-dish-icon--photo">
+        <img src={photo} alt="" width="70" height="70" loading="lazy" decoding="async" />
+      </span>
+    );
+  }
   return (
     <span className="menu-dish-icon" aria-hidden="true">
       <span>{emoji}</span>

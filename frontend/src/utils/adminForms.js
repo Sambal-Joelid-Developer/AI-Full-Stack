@@ -59,3 +59,19 @@ export function checkRecapRange({ from, to }, maxDays = 92) {
   const days = (Date.parse(to) - Date.parse(from)) / 86_400_000 + 1;
   return days > maxDays ? `Rentang rekap maksimal ${maxDays} hari.` : null;
 }
+
+// Harga ditulis angka saja (keyboard angka di HP). Titik ribuan boleh ikut diketik.
+export function readPrice(value) {
+  const clean = String(value ?? "").replace(/\./g, "").trim();
+  return /^\d{1,8}$/.test(clean) ? Number(clean) : null;
+}
+
+export function checkPrice(value) {
+  if (!String(value ?? "").trim()) return "Harga wajib diisi.";
+  return readPrice(value) === null ? "Harga harus angka bulat, tanpa Rp." : null;
+}
+
+export const checkMenu = (values) => onlyErrors({
+  name: text(values.name, "Nama menu", 2),
+  category: values.category ? null : "Pilih kategori.",
+});

@@ -20,7 +20,7 @@ const PIC_BARU = {
 const CABANG_BARU = { nama_cabang: 'Tebet Timur', alamat: 'Jl. Tebet Timur Raya', maps_url: 'https://maps.app.goo.gl/contoh' };
 
 beforeEach(async () => {
-  await pool.query("DELETE FROM users WHERE email = 'doni@example.com'");
+  await pool.query("DELETE FROM users WHERE email IN ('doni@example.com', 'lain@example.com')");
   await pool.query("DELETE FROM stores WHERE nama_cabang LIKE 'Tebet Timur%'");
 });
 
@@ -30,7 +30,7 @@ test('cabang dan akun PIC cuma bisa diatur admin', async () => {
   const endpoint = [
     ['get', '/admin/branches'], ['post', '/admin/branches'], ['patch', '/admin/branches/cabang-tebet'],
     ['get', '/admin/pics'], ['post', '/admin/pics'], ['patch', `/admin/pics/${pic.id_user}`],
-    ['post', `/admin/pics/${pic.id_user}/password`],
+    ['post', `/admin/pics/${pic.id_user}/password`], ['delete', `/admin/pics/${pic.id_user}`],
   ];
   for (const [method, path] of endpoint) {
     assert.equal((await kirim(method, path)).status, 401, `${method} ${path}`);
@@ -112,6 +112,7 @@ test('akun selain PIC tidak bisa disentuh dari sini', async () => {
   for (const id of [admin.id_user, customer.id_user, ID_ACAK, 'bukan-uuid']) {
     assert.equal((await kirim('patch', `/admin/pics/${id}`, admin, { status: 'inactive' })).status, 404, id);
     assert.equal((await kirim('post', `/admin/pics/${id}/password`, admin, { password: 'sandi-pengganti' })).status, 404, id);
+    assert.equal((await kirim('delete', `/admin/pics/${id}`, admin)).status, 404, id);
   }
 });
 
@@ -144,4 +145,57 @@ test('info cabang bisa diubah dan isiannya diperiksa', async () => {
   assert.equal((await kirim('patch', path, admin, { maps_url: 'https://situs-lain.example/x' })).status, 400);
   assert.equal((await kirim('patch', path, admin, { nama_cabang: '' })).status, 400);
   assert.equal((await kirim('patch', '/admin/branches/tidak-ada', admin, { nama_cabang: 'Baru' })).status, 404);
+});
+
+const SUDAH_ADA_PIC = 'Cabang ini sudah punya PIC. Ubah atau hapus PIC yang ada.';
+
+test('satu cabang cuma boleh punya satu PIC', async () => {
+  const ditolak = await kirim('post', '/admin/pics', admin, { ...PIC_BARU, id_store: 'cabang-tebet' });
+  assert.equal(ditolak.status, 409);
+  assert.equal(ditolak.body.message, SUDAH_ADA_PIC);
+  assert.equal((await pool.query("SELECT 1 FROM users WHERE email = 'doni@example.com'")).rowCount, 0);
+
+  const { body: { data } } = await kirim('post', '/admin/pics', admin, PIC_BARU);
+  const pindah = await kirim('patch', `/admin/pics/${data.id_user}`, admin, { id_store: 'cabang-tebet' });
+  assert.equal(pindah.status, 409);
+  assert.equal(pindah.body.message, SUDAH_ADA_PIC);
+
+  // PIC yang memang sudah di cabang itu tetap bisa diubah
+  const sari = await kirim('patch', `/admin/pics/${pic.id_user}`, admin, { id_store: 'cabang-tebet', nama_lengkap: 'Sari' });
+  assert.equal(sari.status, 200, sari.body.message);
+});
+
+test('PIC nonaktif tetap menempati cabangnya dan ikut terhitung', async () => {
+  const { body: { data } } = await kirim('post', '/admin/pics', admin, { ...PIC_BARU, id_store: 'cabang-rusun' });
+  await kirim('patch', `/admin/pics/${data.id_user}`, admin, { status: 'inactive' });
+
+  const lagi = await kirim('post', '/admin/pics', admin, { ...PIC_BARU, email: 'lain@example.com', id_store: 'cabang-rusun' });
+  assert.equal(lagi.status, 409);
+  const { body } = await kirim('get', '/admin/branches', admin);
+  assert.equal(body.data.find((cabang) => cabang.id_store === 'cabang-rusun').jumlah_pic, 1);
+});
+
+test('database ikut menolak PIC kedua di cabang yang sama', async () => {
+  await assert.rejects(buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-tebet' }), { code: '23505' });
+});
+
+test('admin bisa menghapus PIC; laporannya tetap ada dan cabangnya bisa diisi lagi', async () => {
+  const { body: { data } } = await kirim('post', '/admin/pics', admin, PIC_BARU);
+  const { rows: [laporan] } = await pool.query(
+    `INSERT INTO daily_reports (id_store, tanggal, id_user, isi) VALUES ('cabang-cervino', '2026-01-02', $1, '{}')
+     RETURNING id_report`,
+    [data.id_user],
+  );
+
+  const hapus = await kirim('delete', `/admin/pics/${data.id_user}`, admin);
+  assert.equal(hapus.status, 200, hapus.body.message);
+  assert.equal(hapus.body.message, 'Akun PIC dihapus.');
+  const { body } = await kirim('get', '/admin/pics', admin);
+  assert.equal(body.data.some((akun) => akun.id_user === data.id_user), false);
+
+  const sisa = await pool.query('SELECT id_user FROM daily_reports WHERE id_report = $1', [laporan.id_report]);
+  assert.deepEqual(sisa.rows, [{ id_user: null }]);
+  await pool.query('DELETE FROM daily_reports WHERE id_report = $1', [laporan.id_report]);
+
+  assert.equal((await kirim('post', '/admin/pics', admin, PIC_BARU)).status, 201);
 });

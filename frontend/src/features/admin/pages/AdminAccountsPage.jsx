@@ -11,7 +11,7 @@ import Tabs from "../../../components/dashboard/Tabs";
 import useApi from "../../../hooks/useApi";
 import useToast from "../../../hooks/useToast";
 import {
-  createBranch, createPic, getBranches, getDashboard, getPics, resetPicPassword, updateBranch, updatePic,
+  createBranch, createPic, deletePic, getBranches, getDashboard, getPics, resetPicPassword, updateBranch, updatePic,
 } from "../../../services/adminApi";
 import BranchCards from "../components/BranchCards";
 import BranchFormModal from "../components/BranchFormModal";
@@ -89,6 +89,15 @@ export default function AdminAccountsPage() {
     toast(saved.status === "active"
       ? `Akun ${saved.nama_lengkap} aktif lagi.`
       : `Akun ${saved.nama_lengkap} dinonaktifkan dan tidak bisa masuk lagi.`);
+  }
+
+  async function removePic() {
+    const { id_user, nama_lengkap } = openPic;
+    await deletePic(id_user);
+    setModal(null);
+    pics.update((list) => list.filter((pic) => pic.id_user !== id_user));
+    refreshBranches();
+    toast(`Akun ${nama_lengkap} dihapus.`);
   }
 
   async function changePassword(password) {
@@ -172,9 +181,11 @@ export default function AdminAccountsPage() {
       )}
 
       {modal?.type === "branch" && <BranchFormModal branch={modal.branch} onSave={saveBranch} onClose={() => setModal(null)} />}
-      {modal?.type === "newPic" && <PicFormModal branches={branchList} onSave={savePic} onClose={() => setModal(null)} />}
+      {modal?.type === "newPic" && (
+        <PicFormModal branches={branchList.filter(({ jumlah_pic }) => !jumlah_pic)} onSave={savePic} onClose={() => setModal(null)} />
+      )}
       {openPic && (
-        <PicDetailModal key={openPic.id_user} pic={openPic} onChangePassword={changePassword} onToggleStatus={toggleStatus} onClose={() => setModal(null)} />
+        <PicDetailModal key={openPic.id_user} pic={openPic} onChangePassword={changePassword} onToggleStatus={toggleStatus} onDelete={removePic} onClose={() => setModal(null)} />
       )}
     </>
   );

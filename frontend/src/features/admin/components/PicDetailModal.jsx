@@ -6,7 +6,8 @@ import { checkPassword } from "../../../utils/adminForms";
 import { formatPhone, whatsappLink } from "../../../utils/phone";
 import { PicStatus } from "./PicTable";
 
-export default function PicDetailModal({ pic, onChangePassword, onToggleStatus, onClose }) {
+export default function PicDetailModal({ pic, onChangePassword, onToggleStatus, onDelete, onClose }) {
+  const [confirmDelete, setConfirmDelete] = useState(false);
   const [password, setPassword] = useState("");
   const [passwordError, setPasswordError] = useState(null);
   const [error, setError] = useState(null);
@@ -42,11 +43,18 @@ export default function PicDetailModal({ pic, onChangePassword, onToggleStatus, 
       error={error}
       onSubmit={changePassword}
       onClose={onClose}
-      footer={(
+      footer={confirmDelete ? (
+        <>
+          <p className="mr-auto text-sm text-pill-red">Hapus akun {pic.nama_lengkap}? Laporan yang sudah dikirim tetap tersimpan.</p>
+          <Button disabled={busy} onClick={() => setConfirmDelete(false)}>Batal</Button>
+          <Button variant="danger" disabled={busy} onClick={() => run(onDelete)}>Ya, hapus akun</Button>
+        </>
+      ) : (
         <>
           <Button variant={active ? "danger" : "green"} disabled={busy} onClick={() => run(onToggleStatus)} className="mr-auto">
             {active ? "Nonaktifkan akun" : "Aktifkan lagi"}
           </Button>
+          <Button variant="danger" disabled={busy} onClick={() => setConfirmDelete(true)}>Hapus akun</Button>
           <Button disabled={busy} onClick={onClose}>Tutup</Button>
         </>
       )}

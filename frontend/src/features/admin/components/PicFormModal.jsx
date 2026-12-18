@@ -47,7 +47,8 @@ export default function PicFormModal({ branches, onSave, onClose }) {
           {(props) => <input {...props} {...input("no_whatsapp")} type="tel" inputMode="numeric" placeholder="08…" className={inputClass} />}
         </Field>
       </div>
-      <Field label="Cabang" hint="Boleh ditentukan nanti dari tabel.">
+      {/* branches sudah disaring halaman: cuma cabang yang belum punya PIC */}
+      <Field label="Cabang" hint={branches.length ? "Boleh ditentukan nanti dari tabel." : "Semua cabang sudah punya PIC. Akun ini bisa dipasang nanti."}>
         {(props) => (
           <select {...props} {...input("id_store")} className={inputClass}>
             <option value="">Belum ditentukan</option>

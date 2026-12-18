@@ -3,12 +3,16 @@ import {
   checkReportId, getAdminReport, listAdminReports, requestRevision,
 } from '../controllers/reportController.js';
 import {
-  addBranch, addPic, editBranch, editPic, resetPicPassword, showBranches, showPics,
+  addBranch, addPic, deletePicAccount, editBranch, editPic, resetPicPassword, showBranches, showPics,
 } from '../controllers/accountController.js';
 import { downloadRecap, showDashboard, showForecast, showRecap } from '../controllers/recapController.js';
 import {
   editConversation, markRead, sendReply, showInbox, showMessages, simulateIncoming,
 } from '../controllers/whatsappController.js';
+import { readPhoto, uploadImage } from '../controllers/imageController.js';
+import {
+  addMenuItem, copyMenu, deleteMenuItem, editMenuItem, setMenuPrice, showAdminMenu, unlistMenuItem,
+} from '../controllers/menuController.js';
 import { authorizeRoles, loadAccount, verifyToken } from '../middlewares/authMiddleware.js';
 
 const router = Router();
@@ -31,7 +35,18 @@ router.patch('/branches/:id_store', editBranch);
 router.get('/pics', showPics);
 router.post('/pics', addPic);
 router.patch('/pics/:id_user', editPic);
+router.delete('/pics/:id_user', deletePicAccount);
 router.post('/pics/:id_user/password', resetPicPassword);
+
+router.post('/images', readPhoto, uploadImage);
+
+router.get('/menu', showAdminMenu);
+router.post('/menu', addMenuItem);
+router.post('/menu/copy', copyMenu);
+router.patch('/menu/:id', editMenuItem);
+router.delete('/menu/:id', deleteMenuItem);
+router.put('/menu/:id/stores/:id_store', setMenuPrice);
+router.delete('/menu/:id/stores/:id_store', unlistMenuItem);
 
 router.get('/whatsapp', showInbox);
 router.post('/whatsapp/simulation', simulateIncoming);

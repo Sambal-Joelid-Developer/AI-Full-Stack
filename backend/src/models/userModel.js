@@ -78,3 +78,18 @@ export const updatePic = async ({ id_user, nama_lengkap, no_whatsapp, id_store, 
     [id_user, nama_lengkap, no_whatsapp, id_store, status]
   );
 };
+
+// PIC lain yang sudah memegang cabang ini (selain akun yang sedang diedit).
+export const findPicByStore = async (idStore, exceptUserId = null) => {
+  const result = await pool.query(
+    `SELECT id_user FROM users
+     WHERE role = 'pic_cabang' AND id_store = $1 AND id_user IS DISTINCT FROM $2`,
+    [idStore, exceptUserId]
+  );
+  return result.rows[0] ?? null;
+};
+
+// Laporan & chat yang pernah diisi PIC ini tetap ada; kolom id_user-nya jadi kosong (ON DELETE SET NULL).
+export const deletePic = async (idUser) => {
+  await pool.query("DELETE FROM users WHERE id_user = $1 AND role = 'pic_cabang'", [idUser]);
+};
