@@ -32,6 +32,38 @@
   font-display: swap;
 }
 
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/Poppins/Poppins-400.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/Poppins/Poppins-500.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/Poppins/Poppins-600.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 600;
+  font-display: swap;
+}
+
+@font-face {
+  font-family: "Poppins";
+  src: url("./assets/fonts/Poppins/Poppins-700.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+}
+
 @theme {
   --font-sans: "Inter", sans-serif;
   --font-heading: "Plus Jakarta Sans", sans-serif;
@@ -41,6 +73,33 @@
   --color-orange-sambal: #d91f1f;
   --color-grey-nasi: #f4f0df;
   --color-arang: #17301f;
+
+  /* Halaman Admin (gaya dashboard). Semua warna admin diambil dari sini, jangan ditulis langsung di komponen. */
+  --font-dash: "Poppins", "Inter", sans-serif;
+  --color-dash-sidebar: #17402a;
+  --color-dash-accent: #f2c14e;
+  --color-dash-on-accent: #1e2a1e;
+  --color-dash-green: #2e6b3f;
+  --color-dash-danger: #c8372d;
+  --color-dash-bg: #fafaf7;
+  --color-dash-card: #ffffff;
+  --color-dash-line: #ece8e1;
+  --color-dash-head: #f7f4ee;
+  --color-dash-ink: #1f2421;
+  --color-dash-muted: #6b6f6a;
+  --color-pill-green: #2e7d4f;
+  --color-pill-green-bg: #e8f5ec;
+  --color-pill-yellow: #8a6a00;
+  --color-pill-yellow-bg: #fff6db;
+  --color-pill-red: #c8372d;
+  --color-pill-red-bg: #fdecec;
+  --color-pill-grey: #5e625d;
+  --color-pill-grey-bg: #f0f0ee;
+  --color-pill-blue: #2f5bd3;
+  --color-pill-blue-bg: #e8f0fe;
+  /* Lolos cek buta warna dan kontras 3:1 di atas putih. */
+  --color-chart-actual: #1f8044;
+  --color-chart-forecast: #c98600;
 }
 
 :root {
@@ -1775,4 +1834,29 @@ html.intro-lock body { overflow: hidden; }
   22% { transform: translateY(.1em) scaleY(.84); }
   55% { transform: translateY(-.05em) scaleY(1.05); }
   100% { transform: translateY(0) scaleY(1); }
+}
+
+/* ========== HALAMAN ADMIN ========== */
+
+.dash { font-family: var(--font-dash); }
+/* Aturan font: inherit di bagian atas berkas ada di luar layer, jadi kelas ukuran huruf Tailwind (text-sm dan
+   sejenisnya) kalah di tombol dan isian. Di halaman Admin aturan itu dibatalkan supaya kelas Tailwind berlaku. */
+.dash :where(button, input, textarea, select) { font: revert-layer; }
+/* Angka di tabel dan kartu sejajar per digit. */
+.dash :where(td, .tabular) { font-variant-numeric: tabular-nums; }
+
+@layer components {
+  /* Anak grid boleh menyusut, jadi tabel atau tab yang lebar menggulir di tempatnya, bukan melebarkan halaman di HP. */
+  .dash :where(.grid) > * { min-width: 0; }
+}
+
+.dash-dialog::backdrop { background: rgb(23 64 42 / .45); }
+.dash-dialog[open] { animation: dash-dialog-in .18s ease-out; }
+@keyframes dash-dialog-in { from { opacity: 0; transform: translateY(8px); } }
+
+.dash-toast { animation: dash-toast-in .2s ease-out; }
+@keyframes dash-toast-in { from { opacity: 0; transform: translateY(-6px); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .dash-dialog[open], .dash-toast { animation: none; }
 }
