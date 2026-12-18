@@ -26,7 +26,7 @@ export default function BranchSection({ branches, status, retry, showNotice }) {
         <div className="branch-layout">
           <div className="branch-intro">
             <SectionHeading
-              eyebrow="CABANG"
+              eyebrow="Cabang"
               title={branches.length ? `${branches.length} cabang Sambal Joelid` : "Temukan cabang kami"}
               description="Pilih cabang untuk melihat lokasi dan petunjuk arah di Google Maps."
             />

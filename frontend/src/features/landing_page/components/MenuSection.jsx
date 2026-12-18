@@ -28,7 +28,7 @@ export default function MenuSection({ menu, showNotice }) {
     <section className="menu-section section-shell" id="menu">
       <div className="content-container">
         <div className="menu-section-top">
-          <SectionHeading eyebrow="MENU" title="Menu Sambal Joelid" />
+          <SectionHeading eyebrow="Menu" title="Menu Sambal Joelid" />
           <div className="menu-top-actions">
             {selectedCount > 0 && <span className="selected-count">{selectedCount} pilihan</span>}
           </div>

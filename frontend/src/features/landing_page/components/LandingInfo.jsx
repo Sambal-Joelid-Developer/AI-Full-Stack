@@ -10,7 +10,7 @@ export function HistorySection({ showNotice }) {
       <div className="content-container history-layout">
         <div className="history-copy">
           <SectionHeading
-            eyebrow="RIWAYAT PELANGGAN"
+            eyebrow="Riwayat pelanggan"
             title={<>Pesanan kemarin,<br />gampang dicari lagi.</>}
             description="Lihat kembali menu, cabang, dan detail pesananmu dalam satu tempat. Tidak perlu mengingat-ingat pesanan favoritmu."
           />
@@ -47,7 +47,7 @@ export function AboutSection({ branchCount }) {
       <div className="content-container about-layout">
         <div className="about-copy">
           <SectionHeading
-            eyebrow="TENTANG KAMI"
+            eyebrow="Tentang kami"
             title="Cerita di balik sambalnya"
             description="Kenali perjalanan Sambal Joelid, menu favorit, dan cerita di balik sambal khas yang menemani setiap hidangan."
           />
