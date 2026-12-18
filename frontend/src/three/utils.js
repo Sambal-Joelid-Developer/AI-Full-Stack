@@ -35,3 +35,9 @@ export function stepSpring(spring, target, stiffness, damping, dt) {
   }
   return spring.value;
 }
+
+// Seberapa jauh kotak scene sudah ter-scroll dari posisi awalnya (restTop = jarak kotak dari atas halaman),
+// dihitung per satu tinggi layar: 0 = belum bergeser, 1 = sudah naik satu layar penuh.
+export function scrollProgress(rect, viewportHeight, restTop = rect.top) {
+  return clamp((restTop - rect.top) / viewportHeight, 0, 1);
+}

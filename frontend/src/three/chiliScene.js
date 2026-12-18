@@ -2,13 +2,14 @@ import * as THREE from "three";
 import { RoomEnvironment } from "three/addons/environments/RoomEnvironment.js";
 import { CHILI_PRESETS, createChili } from "./chiliModel";
 import { createCobek, createSambal, createSplash, createStoneMaterials, createUlekan, SAMBAL_LEVEL } from "./cobekModel";
-import { clamp, easeInOutCubic, seededRandom, stepSpring } from "./utils";
+import { clamp, easeInOutCubic, scrollProgress, seededRandom, stepSpring } from "./utils";
 
 // Scene hero: cabai besar melayang di atas cobek berisi sambal.
 // - Saat pertama terlihat, cabai meloncat keluar dari sambal ("balik lagi") lalu melayang.
 // - Klik/tap/Enter: cabai ancang-ancang, menyelam ke sambal, sambal muncrat, ulekan mengulek,
 //   lalu cabai meloncat keluar lagi sambil berputar.
 // - Kursor masuk: cabai gemetar kepedasan. Digeser: seluruh cobek ikut berputar.
+// - Halaman di-scroll: cobek pelan-pelan berputar dan kamera naik melihat ke dalam sambal.
 // - Berhenti render saat tidak terlihat; prefers-reduced-motion mematikan semua animasi otomatis.
 
 const HERO_SCALE = 0.66;
@@ -20,6 +21,14 @@ const FULL_TURN = Math.PI * 2;
 const GRIND_LIFT = 0.3;
 const GRIND_RETURN = 0.35;
 const GRIND_DURATION = 1.7;
+// Saat hero di-scroll satu layar penuh: cobek berputar segini (radian), kamera naik & mendekat segini
+const SCROLL_TURN = 1.1;
+const SCROLL_RISE = 1.6;
+const SCROLL_CLOSER = 0.8;
+// titik pandang ikut turun sedikit supaya cobek tidak melorot menutupi tulisan di bawahnya
+const SCROLL_LOOK_DOWN = 0.45;
+const CAMERA_REST = new THREE.Vector3(0, 3.4, 7.6);
+const CAMERA_TARGET = new THREE.Vector3(0, 0.64, 0);
 const UP = new THREE.Vector3(0, 1, 0);
 
 const ULEKAN_REST = {
@@ -98,8 +107,8 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
   scene.add(keyLight, keyLight.target, rimLight, fillLight);
 
   const camera = new THREE.PerspectiveCamera(30, 1, 0.1, 50);
-  camera.position.set(0, 3.4, 7.6);
-  camera.lookAt(0, 0.64, 0);
+  camera.position.copy(CAMERA_REST);
+  camera.lookAt(CAMERA_TARGET);
 
   // Semua benda ada di "stage" supaya bisa diputar bersama saat digeser
   const stage = new THREE.Group();
@@ -208,7 +217,10 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
     downX: 0,
     downY: 0,
     lastPointerX: 0,
+    scroll: 0,
   };
+  // restTop = jarak kotak scene dari atas halaman; dirty = perlu baca ulang posisi kotak di frame berikutnya
+  const scrollState = { target: 0, restTop: 0, dirty: true };
   const splashOrigin = new THREE.Vector3(0, SAMBAL_LEVEL + 0.03, 0);
   let clock = 0;
   let running = false;
@@ -411,6 +423,14 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
       const follow = 1 - 0.92 ** frames;
       view.tiltY += (view.pointerX * 0.4 - view.tiltY) * follow;
       view.tiltX += (view.pointerY * 0.25 - view.tiltX) * follow;
+      // posisi kotak cuma dibaca kalau memang habis di-scroll, bukan tiap frame
+      if (scrollState.dirty) {
+        scrollState.dirty = false;
+        scrollState.target = scrollProgress(container.getBoundingClientRect(), window.innerHeight, scrollState.restTop);
+      }
+      view.scroll += (scrollState.target - view.scroll) * (1 - 0.88 ** frames);
+      camera.position.set(0, CAMERA_REST.y + view.scroll * SCROLL_RISE, CAMERA_REST.z - view.scroll * SCROLL_CLOSER);
+      camera.lookAt(CAMERA_TARGET.x, CAMERA_TARGET.y - view.scroll * SCROLL_LOOK_DOWN, CAMERA_TARGET.z);
     }
 
     updateHero(dt);
@@ -419,7 +439,7 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
     splash.update(dt);
     sambal.update(clock);
     applyHeroTransform();
-    stage.rotation.y = view.spin + view.tiltY * 0.15;
+    stage.rotation.y = view.spin + view.tiltY * 0.15 + view.scroll * SCROLL_TURN;
 
     renderer.render(scene, camera);
   };
@@ -437,7 +457,17 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
     cancelAnimationFrame(frame);
   };
 
+  // Diukur ulang setiap ukuran berubah, karena tata letak hero ikut berubah
+  const measureRest = () => {
+    scrollState.restTop = container.getBoundingClientRect().top + window.scrollY;
+    scrollState.dirty = true;
+  };
+  const markScrolled = () => {
+    scrollState.dirty = true;
+  };
+
   const resize = () => {
+    measureRest();
     const width = container.clientWidth;
     const height = container.clientHeight;
     if (!width || !height) return;
@@ -504,6 +534,8 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
   visibilityObserver.observe(container);
 
   window.addEventListener("pointermove", handleWindowPointerMove);
+  window.addEventListener("scroll", markScrolled, { passive: true });
+  window.addEventListener("resize", measureRest);
   document.documentElement.addEventListener("pointerleave", resetPointer);
   container.addEventListener("pointerenter", handlePointerEnter);
   container.addEventListener("pointerdown", handlePointerDown);
@@ -521,6 +553,8 @@ export function createChiliScene(container, { reducedMotion = false, held = fals
       resizeObserver.disconnect();
       visibilityObserver.disconnect();
       window.removeEventListener("pointermove", handleWindowPointerMove);
+      window.removeEventListener("scroll", markScrolled);
+      window.removeEventListener("resize", measureRest);
       document.documentElement.removeEventListener("pointerleave", resetPointer);
       container.removeEventListener("pointerenter", handlePointerEnter);
       container.removeEventListener("pointerdown", handlePointerDown);
