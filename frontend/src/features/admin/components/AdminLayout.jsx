@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { Outlet, useLocation, useNavigate } from "react-router-dom";
 import {
-  ClipboardList, FileSpreadsheet, LayoutDashboard, Menu, Store, TrendingUp,
+  ClipboardList, FileSpreadsheet, LayoutDashboard, Menu, MessageCircle, Store, TrendingUp,
 } from "lucide-react";
 import AppSidebar from "../../../components/dashboard/AppSidebar";
 import ToastProvider from "../../../components/dashboard/Toast";
@@ -22,6 +22,7 @@ const NAV_ITEMS = [
   { to: "/admin/recap", label: "Rekap Laporan", icon: FileSpreadsheet },
   { to: "/admin/forecast", label: "Prediksi & Rekomendasi", icon: TrendingUp },
   { to: "/admin/accounts", label: "Cabang & Akun", icon: Store },
+  { to: INBOX_PATH, label: "WhatsApp", icon: MessageCircle },
 ];
 
 // Induk semua halaman Admin. Isi inbox diambil di sini supaya angka di menu ikut terbarui di halaman mana pun.

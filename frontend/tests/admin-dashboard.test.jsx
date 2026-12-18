@@ -75,10 +75,11 @@ test("PIC cabang yang belum kirim bisa diingatkan lewat WhatsApp", async () => {
   expect(within(barisCabang("PSPT")).getByText("Belum ada PIC")).toBeTruthy();
 });
 
-test("jumlah chat yang perlu dibalas tampil di dashboard", async () => {
+test("jumlah chat yang perlu dibalas tampil di dashboard dan di menu", async () => {
   await bukaAdmin("/admin/dashboard");
   const kartu = (await screen.findByRole("heading", { name: "Perlu dibalas di WhatsApp" })).closest("section");
   await waitFor(() => expect(within(kartu).getByText("2")).toBeTruthy());
+  expect(screen.getByRole("link", { name: /WhatsApp, perlu dibalas: 2/ })).toBeTruthy();
 });
 
 test("selisih stok dan prediksi stok ikut tampil", async () => {

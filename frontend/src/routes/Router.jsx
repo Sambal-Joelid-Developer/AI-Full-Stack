@@ -62,6 +62,7 @@ const router = createBrowserRouter([
       { path: "recap", lazy: adminPage(() => import("../features/admin/pages/AdminRecapPage")) },
       { path: "forecast", lazy: adminPage(() => import("../features/admin/pages/AdminForecastPage")) },
       { path: "accounts", lazy: adminPage(() => import("../features/admin/pages/AdminAccountsPage")) },
+      { path: "whatsapp", lazy: adminPage(() => import("../features/admin/pages/AdminInboxPage")) },
     ],
   },
   {
