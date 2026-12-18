@@ -48,3 +48,44 @@ test("nama lauk diketik satu per satu setelah tirai pembuka selesai", () => {
   act(() => vi.advanceTimersByTime(4000));
   expect(ketikan()).toBe("bandeng presto");
 });
+
+test("tombol masuk memakai bahasa yang sama dengan halaman masuk", () => {
+  renderHero();
+  expect(screen.getByRole("link", { name: "Masuk" }).getAttribute("href")).toBe("/login");
+});
+
+const navLinks = () => within(screen.getByRole("navigation", { name: "Navigasi utama" }));
+
+test("urutan link navigasi sama dengan urutan section di halaman", () => {
+  const { container } = renderHero();
+  const labels = [...container.querySelectorAll("#landing-nav-links a")].map((link) => link.textContent);
+  expect(labels).toEqual(["Beranda", "Menu", "Riwayat", "Tentang", "Cabang", "FAQ"]);
+});
+
+test("link Beranda menyala saat halaman baru dibuka", () => {
+  renderHero();
+  expect(navLinks().getByRole("link", { name: "Beranda" }).getAttribute("aria-current")).toBe("true");
+  expect(navLinks().getByRole("link", { name: "Menu" }).getAttribute("aria-current")).toBeNull();
+});
+
+test("link pindah menyala ke section yang sedang dilihat", () => {
+  const pemantau = [];
+  vi.stubGlobal("IntersectionObserver", class {
+    constructor(callback) { this.callback = callback; this.targets = []; pemantau.push(this); }
+    observe(target) { this.targets.push(target); }
+    disconnect() {}
+  });
+  render(
+    <MemoryRouter>
+      <LandingHero branchCount={4} />
+      <section id="menu" />
+    </MemoryRouter>,
+  );
+  const menu = document.getElementById("menu");
+  act(() => pemantau
+    .filter((observer) => observer.targets.includes(menu))
+    .forEach((observer) => observer.callback([{ target: menu, isIntersecting: true }])));
+
+  expect(navLinks().getByRole("link", { name: "Menu" }).getAttribute("aria-current")).toBe("true");
+  expect(navLinks().getByRole("link", { name: "Beranda" }).getAttribute("aria-current")).toBeNull();
+});

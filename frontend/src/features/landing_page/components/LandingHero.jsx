@@ -1,18 +1,22 @@
 import { useRef, useState } from "react";
 import { Link } from "react-router-dom";
 import { clearSession, DASHBOARD_BY_ROLE, getSession } from "../../../utils/session";
+import useActiveSection from "../../../hooks/useActiveSection";
 import useTypedWord from "../../../hooks/useTypedWord";
 import { PinIcon } from "./LandingIcons";
 import { BrandMark } from "./LandingParts";
 import HeroChili3D from "./HeroChili3D";
 
+// Urutannya sama dengan urutan section di halaman, supaya link yang menyala bergerak searah scroll.
 const NAV_LINKS = [
-  { href: "#menu", label: "Menu" },
-  { href: "#riwayat", label: "Riwayat" },
-  { href: "#cabang", label: "Cabang" },
-  { href: "#tentang", label: "Tentang" },
-  { href: "#faq", label: "FAQ" },
+  { id: "beranda", label: "Beranda" },
+  { id: "menu", label: "Menu" },
+  { id: "riwayat", label: "Riwayat" },
+  { id: "tentang", label: "Tentang" },
+  { id: "cabang", label: "Cabang" },
+  { id: "faq", label: "FAQ" },
 ];
+const SECTION_IDS = NAV_LINKS.map((link) => link.id);
 
 const rupiah = new Intl.NumberFormat("id-ID", { style: "currency", currency: "IDR", maximumFractionDigits: 0 });
 
@@ -49,7 +53,7 @@ function AccountButton() {
     return <button className="button button--nav" type="button" onClick={logout}>Keluar</button>;
   }
 
-  return <Link className="button button--nav" to="/login">Login</Link>;
+  return <Link className="button button--nav" to="/login">Masuk</Link>;
 }
 
 export default function LandingHero({ branchCount, menuItems = [] }) {
@@ -60,33 +64,43 @@ export default function LandingHero({ branchCount, menuItems = [] }) {
   const typed = useTypedWord(words, heroRef);
   const shownDish = typed.text ? dishes[typed.index] : undefined;
   const startPrice = dishes.length ? Math.min(...dishes.map((dish) => dish.price)) : 0;
+  const activeSection = useActiveSection(SECTION_IDS);
 
   return (
-    <header className="hero-section" ref={heroRef}>
+    <header className="hero-section" id="beranda" ref={heroRef}>
       <div className="hero-grid" aria-hidden="true" />
-      <div className="hero-container">
-        <nav className="site-nav" aria-label="Navigasi utama">
-          <BrandMark />
-          <button
-            className="mobile-nav-toggle"
-            type="button"
-            aria-expanded={mobileNavOpen}
-            aria-controls="landing-nav-links"
-            aria-label={mobileNavOpen ? "Tutup navigasi" : "Buka navigasi"}
-            onClick={() => setMobileNavOpen((open) => !open)}
-          >
-            <span />
-            <span />
-            <span />
-          </button>
-          <div id="landing-nav-links" className={`nav-links${mobileNavOpen ? " nav-links--open" : ""}`}>
-            {NAV_LINKS.map(({ href, label }) => (
-              <a key={href} href={href} onClick={() => setMobileNavOpen(false)}>{label}</a>
-            ))}
-          </div>
-          <AccountButton />
-        </nav>
+      {/* Nav menempel di atas layar. Sengaja di luar .hero-container yang punya z-index sendiri,
+          supaya tidak tertimpa isi section lain saat halaman digulir. */}
+      <nav className="site-nav" aria-label="Navigasi utama">
+        <BrandMark />
+        <button
+          className="mobile-nav-toggle"
+          type="button"
+          aria-expanded={mobileNavOpen}
+          aria-controls="landing-nav-links"
+          aria-label={mobileNavOpen ? "Tutup navigasi" : "Buka navigasi"}
+          onClick={() => setMobileNavOpen((open) => !open)}
+        >
+          <span />
+          <span />
+          <span />
+        </button>
+        <div id="landing-nav-links" className={`nav-links${mobileNavOpen ? " nav-links--open" : ""}`}>
+          {NAV_LINKS.map(({ id, label }) => (
+            <a
+              key={id}
+              href={`#${id}`}
+              aria-current={activeSection === id ? "true" : undefined}
+              onClick={() => setMobileNavOpen(false)}
+            >
+              {label}
+            </a>
+          ))}
+        </div>
+        <AccountButton />
+      </nav>
 
+      <div className="hero-container">
         <div className="hero-content">
           <div className="hero-copy">
             <h1 className="hero-title">

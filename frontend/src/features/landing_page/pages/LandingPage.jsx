@@ -16,7 +16,7 @@ export default function LandingPage() {
   const menu = useMenu();
 
   return (
-    <div className="joelid-site" id="beranda">
+    <div className="joelid-site">
       <LandingHero branchCount={branches.length} menuItems={menu.menuItems} />
 
       <main>

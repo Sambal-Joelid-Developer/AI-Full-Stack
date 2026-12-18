@@ -33,19 +33,19 @@ test("login menyimpan nama cabang dan id akun", async () => {
   expect(JSON.parse(localStorage.getItem("sj_user"))).toMatchObject({ id_user: "u-1", nama_cabang: "PSPT" });
 });
 
-test("landing menawarkan Login kalau belum masuk", () => {
+test("landing menawarkan tombol Masuk kalau belum masuk", () => {
   renderHero();
-  expect(screen.getByRole("link", { name: "Login" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Masuk" })).toBeTruthy();
 });
 
 test("pelanggan yang sudah masuk bisa keluar dari landing", () => {
   loginAs("customer");
   renderHero();
-  expect(screen.queryByRole("link", { name: "Login" })).toBeNull();
+  expect(screen.queryByRole("link", { name: "Masuk" })).toBeNull();
   fireEvent.click(screen.getByRole("button", { name: "Keluar" }));
 
   expect(localStorage.getItem("sj_token")).toBeNull();
-  expect(screen.getByRole("link", { name: "Login" })).toBeTruthy();
+  expect(screen.getByRole("link", { name: "Masuk" })).toBeTruthy();
 });
 
 test.each([["pic_cabang", "/pic/dashboard"], ["admin_pusat", "/admin/dashboard"]])(
