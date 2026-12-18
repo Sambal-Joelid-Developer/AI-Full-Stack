@@ -2,6 +2,7 @@ import LandingHero from "../components/LandingHero";
 import MenuSection from "../components/MenuSection";
 import BranchSection from "../components/BranchSection";
 import StepsSection from "../components/StepsSection";
+import SpandukBand from "../components/SpandukBand";
 import FaqSection from "../components/FaqSection";
 import LandingFooter from "../components/LandingFooter";
 import { AboutSection, HelpSection, HistorySection } from "../components/LandingInfo";
@@ -21,6 +22,7 @@ export default function LandingPage() {
       <LandingHero branchCount={branches.length} menuItems={menu.menuItems} />
 
       <main>
+        <SpandukBand menuItems={menu.menuItems} />
         <MenuSection menu={menu} showNotice={showNotice} />
         <HistorySection showNotice={showNotice} />
         <AboutSection branchCount={branches.length} />
