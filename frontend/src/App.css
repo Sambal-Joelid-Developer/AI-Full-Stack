@@ -556,8 +556,8 @@ html:has(.joelid-site) { @apply scroll-smooth; scroll-padding-top: 116px; }
   :where(.joelid-site) .buddy-spot--menu { right: 34%; bottom: 0; }
   /* duduk di tepi atas kartu riwayat yang masih kosong */
   :where(.joelid-site) .buddy-spot--riwayat { top: 0; left: 50%; }
-  /* berdiri di ujung kolom cerita, menunjuk ke foto */
-  :where(.joelid-site) .buddy-spot--tentang { right: 30px; bottom: 0; }
+  /* berdiri di sisi kiri kolom cerita agar tulisan tetap terbaca */
+  :where(.joelid-site) .buddy-spot--tentang { left: -85px; bottom: -55px; }
   /* berdiri di bawah kolom pencarian sambil mengangkat pin peta */
   :where(.joelid-site) .branch-intro { padding-bottom: 190px; }
   :where(.joelid-site) .buddy-spot--cabang { left: 32%; bottom: 22px; }
