@@ -137,6 +137,8 @@ test('harga, link, jam, dan nomor yang tidak ada di data tidak pernah sampai ke 
   for (const [i, karangan] of [
     'Ayamnya Rp99.000, Kak.', 'Totalnya 123.000 ya.', 'Cuma 99 ribu, Kak.', 'Pesan di https://gofood.link/palsu',
     'Kami buka jam 9 pagi.', 'Buka 09.00-21.00 WIB.', 'Hubungi 081234567890.', '   ',
+    // Linknya asli, tapi tanpa nama cabang pelanggan bisa salah pesan ke cabang lain.
+    `Pesan di ${GOFOOD} ya, Kak.`, `Untuk cabang Rusun, pesan di ${GOFOOD}.`,
   ].entries()) {
     jawabanAi = jawab(karangan);
     const id = await masuk('Tanya dong', { no_whatsapp: `08120000${300 + i}` });
@@ -153,7 +155,8 @@ test('harga, link, jam, dan nomor yang tidak ada di data tidak pernah sampai ke 
 test('layanan AI yang mati, habis jatah, atau jawabannya rusak diserahkan ke admin', async () => {
   for (const [i, gagal] of [
     () => { throw new TypeError('fetch failed'); },
-    () => ({ ok: false, status: 429, json: async () => ({}) }),
+    () => new Response('{}', { status: 429, headers: { 'retry-after': '3600' } }),
+    () => new Response('{}', { status: 401 }),
     () => ({ ok: true, status: 200, json: async () => ({ choices: [{ message: { content: 'bukan json' } }] }) }),
     () => ({ ok: true, status: 200, json: async () => ({}) }),
   ].entries()) {
@@ -161,6 +164,31 @@ test('layanan AI yang mati, habis jatah, atau jawabannya rusak diserahkan ke adm
     const id = await masuk('Ada lele?', { no_whatsapp: `08120000${400 + i}` });
     await tungguPesan(id, 2);
     assert.equal((await percakapan(id)).mode, 'menunggu');
+  }
+});
+
+test('gangguan sesaat di layanan AI dicoba sekali lagi sebelum menyerah', async () => {
+  const gagalSesaat = [
+    () => new Response('{}', { status: 429, headers: { 'retry-after': '0' } }),
+    () => new Response('{"error":{"code":"json_validate_failed"}}', { status: 400 }),
+  ];
+  for (const [i, gagal] of gagalSesaat.entries()) {
+    keAi = [];
+    jawabanAi = () => (keAi.length === 1 ? gagal() : jawab('Lele ada, Kak.')());
+    const id = await masuk('Ada lele?', { no_whatsapp: `08120000${500 + i}` });
+    assert.equal((await tungguPesan(id, 2))[1].text, 'Lele ada, Kak.');
+    assert.equal((await percakapan(id)).mode, 'ai');
+    assert.equal(keAi.length, 2);
+  }
+
+  // Masih gagal juga: berhenti di percobaan kedua. Jatah harian habis: tidak perlu ditunggu.
+  for (const [i, [jeda, jumlah]] of [['0', 2], ['3600', 1]].entries()) {
+    keAi = [];
+    jawabanAi = () => new Response('{}', { status: 429, headers: { 'retry-after': jeda } });
+    const id = await masuk('Ada lele?', { no_whatsapp: `08120000${510 + i}` });
+    await tungguPesan(id, 2);
+    assert.equal((await percakapan(id)).mode, 'menunggu');
+    assert.equal(keAi.length, jumlah);
   }
 });
 

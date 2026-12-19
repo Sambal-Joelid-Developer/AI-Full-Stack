@@ -25,7 +25,9 @@ export const buildFacts = (stores, menu) => {
   return {
     text: `CABANG\n${branches.join('\n')}\n\nMENU (cabang yang tidak disebut berarti tidak menjual)\n${items.join('\n')}`,
     prices: new Set(menu.map(({ price }) => price)),
-    links: new Set(stores.flatMap(({ gofood_url, maps_url }) => [gofood_url, maps_url]).filter(Boolean)),
+    links: stores.flatMap(({ nama_cabang, gofood_url, maps_url }) => (
+      [gofood_url, maps_url].filter(Boolean).map((url) => ({ url, branch: nama_cabang.toLowerCase() }))
+    )),
   };
 };
 
@@ -61,10 +63,13 @@ const getAmounts = (text) => [
 const getLinks = (text) => (text.match(/(?:https?:\/\/|www\.)\S+/gi) ?? []).map((link) => link.replace(/[.,;:!?)\]*_]+$/, ''));
 const HOURS = /\b(?:jam|pukul)\s*\d{1,2}\b|\b\d{1,2}[.:]\d{2}\b(?!\.?\d)/i;
 
+// Link harus milik cabang yang disebut di jawaban, supaya pelanggan tidak salah pesan ke cabang lain.
+const isKnownLink = (link, text, links) => links.some(({ url, branch }) => url === link && text.toLowerCase().includes(branch));
+
 // AI kadang mengarang. Harga dan link harus sama persis dengan data kita. Jam buka belum ada datanya,
 // jadi jawaban yang menyebut jam pasti karangan.
 export const isTrustworthy = (text, { prices, links }) => Boolean(text)
   && getAmounts(text).every((amount) => prices.has(amount))
-  && getLinks(text).every((link) => links.has(link))
+  && getLinks(text).every((link) => isKnownLink(link, text, links))
   && !HOURS.test(text)
   && !PHONE.test(text);
