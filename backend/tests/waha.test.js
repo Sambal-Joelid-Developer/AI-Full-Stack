@@ -195,7 +195,7 @@ test('membuka percakapan menandai pesannya sudah dibaca', async () => {
 test('inbox menyebutkan masalah kalau WAHA mati atau nomornya belum di-scan', async () => {
   for (const [isi, masalah] of [
     [[200, { status: 'SCAN_QR_CODE' }], /scan qr/i], [[200, { status: 'STOPPED' }], /STOPPED/],
-    [[404, {}], /sesi-tes/], [[401, {}], /WAHA_API_KEY/],
+    [[404, {}], /sesi-tes/], [[401, {}], /WAHA_API_KEY/], [[525, {}], /belum bisa dibuka dari internet \(kode 525\)/],
     [() => { throw new TypeError('fetch failed'); }, /WAHA_BASE_URL/],
   ]) {
     jawaban['/api/sessions/sesi-tes'] = isi;
