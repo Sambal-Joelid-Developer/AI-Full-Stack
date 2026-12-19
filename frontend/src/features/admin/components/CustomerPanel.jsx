@@ -2,11 +2,12 @@ import { useState } from "react";
 import Button from "../../../components/dashboard/Button";
 import Field, { inputClass } from "../../../components/dashboard/Field";
 import StatusPill from "../../../components/dashboard/StatusPill";
+import { CHAT_MODES } from "../../../data/chatModes";
 import { contactName, formatPhone, isHiddenPhone, whatsappLink } from "../../../utils/phone";
 import { formatReportTime } from "../../../utils/reportFormatters";
 
 // Info pelanggan dan catatan internal. Catatan cuma terlihat oleh admin, tidak dikirim ke pelanggan.
-export default function CustomerPanel({ conversation, onSaveNote }) {
+export default function CustomerPanel({ conversation, bot, onChangeMode, onSaveNote }) {
   const [note, setNote] = useState(conversation.note ?? "");
   const [saving, setSaving] = useState(false);
   const { simulated, canReply, replyUntil } = conversation;
@@ -46,6 +47,15 @@ export default function CustomerPanel({ conversation, onSaveNote }) {
           </dd>
         </div>
       </dl>
+      {bot && (
+        <Field label="Mode percakapan" hint={CHAT_MODES.find(({ id }) => id === conversation.mode)?.hint}>
+          {(props) => (
+            <select {...props} value={conversation.mode} onChange={(event) => onChangeMode(event.target.value)} className={inputClass}>
+              {CHAT_MODES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          )}
+        </Field>
+      )}
       {!simulated && !isHiddenPhone(conversation.phone) && (
         <Button size="sm" href={whatsappLink(conversation.phone, "")}>Buka di WhatsApp</Button>
       )}

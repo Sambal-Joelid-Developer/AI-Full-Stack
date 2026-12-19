@@ -4,16 +4,17 @@ import { formatChatTime } from "../../../utils/reportFormatters";
 
 const TYPE_LABELS = { image: "Gambar", audio: "Pesan suara", video: "Video", document: "Dokumen", sticker: "Stiker", location: "Lokasi" };
 
-function preview({ direction, type, text }) {
+function preview({ direction, type, text, fromAi }) {
   const body = text || (TYPE_LABELS[type] ? `[${TYPE_LABELS[type]}]` : "[Pesan]");
-  return direction === "keluar" ? `Kamu: ${body}` : body;
+  if (direction !== "keluar") return body;
+  return `${fromAi ? "AI" : "Kamu"}: ${body}`;
 }
 
-export default function ConversationList({ conversations, selectedId, onSelect }) {
+export default function ConversationList({ conversations, bot, selectedId, onSelect }) {
   return (
     <ul aria-label="Daftar percakapan" className="grid content-start divide-y divide-dash-line">
       {conversations.map((conversation) => {
-        const { id, unread, done, needsReply, lastMessage } = conversation;
+        const { id, unread, done, needsReply, mode, lastMessage } = conversation;
         const active = id === selectedId;
         const name = contactName(conversation);
         return (
@@ -40,8 +41,10 @@ export default function ConversationList({ conversations, selectedId, onSelect }
                     </span>
                   ) : done ? (
                     <span className="shrink-0 text-[11px] font-medium text-pill-green">Selesai</span>
-                  ) : needsReply && (
-                    <span className="shrink-0 text-[11px] font-medium text-pill-yellow">Perlu dibalas</span>
+                  ) : needsReply ? (
+                    <span className="shrink-0 text-[11px] font-medium text-pill-yellow">{mode === "menunggu" ? "Menunggu admin" : "Perlu dibalas"}</span>
+                  ) : bot && mode === "ai" && (
+                    <span className="shrink-0 text-[11px] font-medium text-pill-blue">AI aktif</span>
                   )}
                 </span>
               </span>

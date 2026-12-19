@@ -82,6 +82,14 @@ export default function AdminInboxPage() {
     }
   }
 
+  async function changeMode(mode) {
+    try {
+      replaceConversation(await updateConversation(selectedId, { mode }));
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  }
+
   async function saveNote(catatan) {
     try {
       replaceConversation(await updateConversation(selectedId, { catatan }));
@@ -150,7 +158,7 @@ export default function AdminInboxPage() {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {visible.length
-                ? <ConversationList conversations={visible} selectedId={selectedId} onSelect={select} />
+                ? <ConversationList conversations={visible} bot={inbox.data?.bot} selectedId={selectedId} onSelect={select} />
                 : (
                   <EmptyState icon={MessageCircle} title={conversations.length ? "Tidak ada yang cocok" : "Belum ada pesan masuk"}>
                     {conversations.length ? "Coba saringan lain." : "Pesan pelanggan ke nomor WhatsApp bisnis akan muncul di sini."}
@@ -180,7 +188,7 @@ export default function AdminInboxPage() {
                 <ReplyBox key={selected.id} conversation={selected} onSend={reply} />
               </section>
               <div className="border-t border-dash-line lg:col-start-2 lg:overflow-y-auto xl:col-start-auto xl:border-t-0 xl:border-l">
-                <CustomerPanel key={selected.id} conversation={selected} onSaveNote={saveNote} />
+                <CustomerPanel key={selected.id} conversation={selected} bot={inbox.data?.bot} onChangeMode={changeMode} onSaveNote={saveNote} />
               </div>
             </>
           ) : (
