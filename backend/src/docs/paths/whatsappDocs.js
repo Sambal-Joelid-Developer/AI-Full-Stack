@@ -31,7 +31,7 @@ const conversation = {
     done: { type: 'boolean' },
     note: { type: 'string', nullable: true, description: 'Catatan internal, tidak dikirim ke pelanggan.' },
     needsReply: { type: 'boolean' },
-    canReply: { type: 'boolean', description: 'false kalau sudah lewat 24 jam dari pesan terakhir pelanggan.' },
+    canReply: { type: 'boolean', description: 'false kalau sudah lewat 24 jam dari pesan terakhir pelanggan. Di WAHA selalu true.' },
     replyUntil: { type: 'string', format: 'date-time', nullable: true },
     lastMessage: { type: 'object' },
   },
@@ -68,13 +68,27 @@ const whatsappDocs = {
       },
     },
   },
+  '/whatsapp/waha': {
+    post: {
+      tags: ['WhatsApp'],
+      summary: 'Pesan dan status baru dari WAHA',
+      operationId: 'receiveWahaWebhook',
+      description: 'Diperiksa lewat header X-Webhook-Hmac (sha512). Yang dicatat cuma event message dan message.ack dari chat pribadi.',
+      responses: {
+        200: { description: 'Diterima.' },
+        401: fail('Tanda tangan tidak cocok.', 'Tanda tangan webhook tidak cocok.'),
+        500: serverError,
+      },
+    },
+  },
   '/admin/whatsapp': {
     get: operation('showInbox', 'Daftar percakapan', {
       responses: {
         200: success('Isi inbox.', {
           type: 'object',
           properties: {
-            connected: { type: 'boolean', description: 'true kalau semua env WA_* sudah diisi.' },
+            connected: { type: 'boolean', description: 'true kalau semua env WAHA_* atau WA_* sudah diisi.' },
+            problem: { type: 'string', nullable: true, description: 'Penyebab WAHA belum siap. null kalau tidak ada masalah.' },
             missing: { type: 'array', items: { type: 'string' }, example: ['WA_ACCESS_TOKEN'] },
             conversations: { type: 'array', items: conversation },
           },

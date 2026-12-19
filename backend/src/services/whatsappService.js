@@ -1,7 +1,9 @@
 import * as whatsappModel from '../models/whatsappModel.js';
 import { httpError } from '../utils/httpError.js';
 import { isUuid } from '../utils/validate.js';
-import { explainFailure, getMissingEnv, isConnected, markAsRead, sendText } from './whatsappClient.js';
+import { readEvent } from './wahaClient.js';
+import { explainFailure } from './whatsappClient.js';
+import { getMissingEnv, getProblem, hasReplyLimit, isConnected, markAsRead, sendText } from './whatsappGateway.js';
 
 const REPLY_WINDOW = 24 * 60 * 60 * 1000;
 const STATUSES = ['sent', 'delivered', 'read', 'failed'];
@@ -10,11 +12,12 @@ const STATUSES = ['sent', 'delivered', 'read', 'failed'];
 const isSimulating = () => !isConnected();
 
 const toConversation = ({ lastDirection, lastStatus, lastType, lastText, lastAt, ...row }) => {
-  const replyUntil = row.lastIncomingAt && new Date(row.lastIncomingAt.getTime() + REPLY_WINDOW);
+  const limited = hasReplyLimit();
+  const replyUntil = limited && row.lastIncomingAt ? new Date(row.lastIncomingAt.getTime() + REPLY_WINDOW) : null;
   return {
     ...row,
     needsReply: !row.done && (lastDirection === 'masuk' || lastStatus === 'failed'),
-    canReply: row.simulated || Boolean(replyUntil && replyUntil > new Date()),
+    canReply: row.simulated || !limited || Boolean(replyUntil && replyUntil > new Date()),
     replyUntil,
     lastMessage: { direction: lastDirection, status: lastStatus, type: lastType, text: lastText, at: lastAt },
   };
@@ -26,11 +29,10 @@ const getConversation = async (id) => {
   return toConversation(row);
 };
 
-export const getInbox = async () => ({
-  connected: isConnected(),
-  missing: getMissingEnv(),
-  conversations: (await whatsappModel.listConversations(isSimulating())).map(toConversation),
-});
+export const getInbox = async () => {
+  const [problem, conversations] = await Promise.all([getProblem(), whatsappModel.listConversations(isSimulating())]);
+  return { connected: isConnected(), missing: getMissingEnv(), problem, conversations: conversations.map(toConversation) };
+};
 
 export const getMessages = async (id) => {
   const conversation = await getConversation(id);
@@ -62,7 +64,7 @@ export const readConversation = async (id) => {
   const lastMessageId = await whatsappModel.clearUnread(id);
   if (conversation.simulated || !lastMessageId) return;
   // Centang biru cuma pelengkap, jadi inbox tetap jalan walau WhatsApp menolaknya.
-  await markAsRead(lastMessageId).catch((err) => console.error('Gagal menandai pesan WhatsApp dibaca:', err.message));
+  await markAsRead({ nomor: conversation.phone, messageId: lastMessageId }).catch((err) => console.error('Gagal menandai pesan WhatsApp dibaca:', err.message));
 };
 
 export const changeConversation = async (id, value) => {
@@ -119,4 +121,11 @@ export const receiveWebhook = async ({ entry = [] }) => {
       await whatsappModel.advanceStatus(id, status, status === 'failed' ? explainFailure(errors?.[0]?.code) : null);
     }
   }
+};
+
+// Sama seperti di atas: kalau gagal disimpan, WAHA mengirim ulang.
+export const receiveWahaEvent = async (body) => {
+  const { message, status } = await readEvent(body);
+  if (message) await whatsappModel.saveIncoming(message);
+  if (status) await whatsappModel.advanceStatus(status.id, status.status, status.reason);
 };

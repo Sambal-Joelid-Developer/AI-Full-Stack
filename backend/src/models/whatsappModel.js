@@ -59,7 +59,7 @@ export const listMessages = async (idConversation) => {
   return result.rows.reverse();
 };
 
-// Pesan dengan ID Meta yang sama cuma dihitung sekali, jadi aman kalau webhook-nya dikirim ulang.
+// Pesan dengan ID WhatsApp yang sama cuma dihitung sekali, jadi aman kalau webhook-nya dikirim ulang.
 export const saveIncoming = async ({ nomor, nama, simulasi, jenis, isi, status, waMessageId, createdAt }) => {
   const { id_conversation } = first(await pool.query(
     `INSERT INTO wa_conversations (nomor, nama, simulasi) VALUES ($1, $2, $3)
@@ -107,7 +107,7 @@ export const findMessage = async (idMessage) => first(await pool.query(
   [idMessage]
 ));
 
-// Kabar dari Meta bisa datang tidak berurutan, jadi status cuma boleh maju.
+// Kabar dari WhatsApp bisa datang tidak berurutan, jadi status cuma boleh maju.
 export const advanceStatus = async (waMessageId, status, alasanGagal) => {
   await pool.query(
     `UPDATE wa_messages

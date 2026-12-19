@@ -23,7 +23,7 @@ const swaggerDocument = {
     { name: 'Laporan Harian', description: 'Laporan harian cabang dari PIC sampai Admin Pusat' },
     { name: 'Dashboard & Rekap', description: 'Angka gabungan semua cabang dan prediksi stok untuk Admin Pusat' },
     { name: 'Cabang & Akun', description: 'Cabang dan akun PIC, diatur Admin Pusat' },
-    { name: 'WhatsApp', description: 'Inbox WhatsApp Admin Pusat dan webhook dari Meta' },
+    { name: 'WhatsApp', description: 'Inbox WhatsApp Admin Pusat dan webhook dari Meta atau WAHA' },
     { name: 'Foto', description: 'Foto menu dan cabang yang diunggah Admin Pusat' },
   ],
   paths: {
