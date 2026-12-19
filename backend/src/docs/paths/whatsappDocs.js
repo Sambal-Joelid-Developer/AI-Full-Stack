@@ -16,6 +16,7 @@ const message = {
     text: { type: 'string', example: 'Cervino buka jam berapa?' },
     status: { type: 'string', enum: ['received', 'simulated', 'sending', 'sent', 'delivered', 'read', 'failed'] },
     failReason: { type: 'string', nullable: true },
+    fromAi: { type: 'boolean', description: 'true kalau ditulis chatbot.' },
     adminName: { type: 'string', nullable: true },
     createdAt: { type: 'string', format: 'date-time' },
   },
@@ -30,6 +31,7 @@ const conversation = {
     unread: { type: 'integer', example: 2 },
     done: { type: 'boolean' },
     note: { type: 'string', nullable: true, description: 'Catatan internal, tidak dikirim ke pelanggan.' },
+    mode: { type: 'string', enum: ['ai', 'menunggu', 'admin'], description: 'Siapa yang menjawab: AI, menunggu admin, atau admin.' },
     needsReply: { type: 'boolean' },
     canReply: { type: 'boolean', description: 'false kalau sudah lewat 24 jam dari pesan terakhir pelanggan. Di WAHA selalu true.' },
     replyUntil: { type: 'string', format: 'date-time', nullable: true },
@@ -90,6 +92,7 @@ const whatsappDocs = {
             connected: { type: 'boolean', description: 'true kalau semua env WAHA_* atau WA_* sudah diisi.' },
             problem: { type: 'string', nullable: true, description: 'Penyebab WAHA belum siap. null kalau tidak ada masalah.' },
             missing: { type: 'array', items: { type: 'string' }, example: ['WA_ACCESS_TOKEN'] },
+            bot: { type: 'boolean', description: 'true kalau AI_API_KEY sudah diisi.' },
             conversations: { type: 'array', items: conversation },
           },
         }),
@@ -97,9 +100,12 @@ const whatsappDocs = {
     }),
   },
   '/admin/whatsapp/{id}': {
-    patch: operation('editConversation', 'Tandai selesai atau ubah catatan internal', {
+    patch: operation('editConversation', 'Tandai selesai, ubah catatan internal, atau ganti mode', {
+      description: 'Percakapan yang ditandai selesai otomatis kembali ke mode ai.',
       parameters: [id],
-      requestBody: body({ selesai: { type: 'boolean' }, catatan: { type: 'string', maxLength: 1000 } }),
+      requestBody: body({
+        selesai: { type: 'boolean' }, catatan: { type: 'string', maxLength: 1000 }, mode: { type: 'string', enum: ['ai', 'menunggu', 'admin'] },
+      }),
       responses: { 200: success('Tersimpan.', conversation), 400: invalid, 404: notFound },
     }),
   },
