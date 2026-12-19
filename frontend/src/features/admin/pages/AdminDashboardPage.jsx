@@ -75,23 +75,41 @@ function WeekChart({ week, date, today }) {
   );
 }
 
-function ForecastCard() {
-  const forecast = useApi(getForecast);
+// Daftar cabang dari data dashboard, jadi tetap bisa ganti cabang walau prediksi satu cabang gagal dimuat.
+function ForecastCard({ branches }) {
+  const [picked, setPicked] = useState("");
+  const forecast = useApi(({ signal }) => getForecast({ signal, branchId: picked || undefined }), { key: picked, keepPrevious: true });
   const data = forecast.data;
+  const branchId = picked || data?.branchId || branches[0]?.id;
   const needed = data?.materials.filter(({ suggestion }) => suggestion > 0) ?? [];
 
   return (
-    <Card title="Prediksi stok besok" description={data && `Cabang ${data.branchName}`} actions={<Button size="sm" to="/admin/forecast">Lihat prediksi</Button>}>
+    <Card
+      title="Prediksi stok besok"
+      actions={<Button size="sm" to={branchId ? `/admin/forecast?cabang=${encodeURIComponent(branchId)}` : "/admin/forecast"}>Lihat prediksi</Button>}
+    >
+      {branches.length > 0 && (
+        <label className="mb-4 flex items-center gap-2 text-[13px] font-semibold">
+          Cabang
+          <select value={branchId} onChange={(event) => setPicked(event.target.value)} className={`${compactInputClass} flex-1`}>
+            {branches.map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
+          </select>
+        </label>
+      )}
       <DataState loading={forecast.loading} error={forecast.error} onRetry={forecast.reload}>
-        {data && (!data.ready ? (
-          <p className="text-sm text-dash-muted">Data {data.branchName} baru {data.availableDays} dari {data.minimumDays} hari laporan. Prediksi muncul setelah cukup.</p>
-        ) : needed.length ? (
-          <ul className="grid gap-2 text-sm">
-            {needed.slice(0, 4).map(({ name, suggestion, unit }) => (
-              <li key={name} className="flex justify-between gap-3"><span>{name}</span><strong className="tabular">Kirim {formatQuantity(suggestion, unit)}</strong></li>
-            ))}
-          </ul>
-        ) : <p className="text-sm text-dash-muted">Semua bahan masih cukup untuk besok.</p>)}
+        {data && (
+          <div className={`transition-opacity ${forecast.refreshing ? "opacity-60" : ""}`} aria-busy={forecast.refreshing}>
+            {!data.ready ? (
+              <p className="text-sm text-dash-muted">Data {data.branchName} baru {data.availableDays} dari {data.minimumDays} hari laporan. Prediksi muncul setelah cukup.</p>
+            ) : needed.length ? (
+              <ul className="grid gap-2 text-sm">
+                {needed.slice(0, 4).map(({ name, suggestion, unit }) => (
+                  <li key={name} className="flex justify-between gap-3"><span>{name}</span><strong className="tabular">Kirim {formatQuantity(suggestion, unit)}</strong></li>
+                ))}
+              </ul>
+            ) : <p className="text-sm text-dash-muted">Semua bahan masih cukup untuk besok.</p>}
+          </div>
+        )}
       </DataState>
     </Card>
   );
@@ -208,7 +226,7 @@ export default function AdminDashboardPage() {
 
             <div className="grid items-start gap-5 xl:grid-cols-[1fr_22rem]">
               <WeekChart week={data.week} date={date} today={today} />
-              <ForecastCard />
+              <ForecastCard branches={data.branches} />
             </div>
           </div>
         )}

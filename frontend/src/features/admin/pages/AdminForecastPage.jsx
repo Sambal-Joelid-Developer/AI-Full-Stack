@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router-dom";
 import { CalendarClock, Copy, RefreshCw } from "lucide-react";
 import Button from "../../../components/dashboard/Button";
 import Card from "../../../components/dashboard/Card";
@@ -38,7 +39,9 @@ function NotReady({ data }) {
 
 export default function AdminForecastPage() {
   const toast = useToast();
-  const [branchId, setBranchId] = useState("");
+  // Cabang disimpan di alamat (?cabang=), supaya tombol di dashboard bisa langsung membuka cabangnya.
+  const [params, setParams] = useSearchParams();
+  const branchId = params.get("cabang") ?? "";
   const [material, setMaterial] = useState(null);
   const forecast = useApi(({ signal }) => getForecast({ signal, branchId: branchId || undefined }), { key: branchId, keepPrevious: true });
   const data = forecast.data;
@@ -61,7 +64,7 @@ export default function AdminForecastPage() {
           <>
             <label className="flex items-center gap-2 text-[13px] font-semibold">
               Cabang
-              <select value={data?.branchId ?? branchId} onChange={(event) => { setBranchId(event.target.value); setMaterial(null); }} className={compactInputClass}>
+              <select value={data?.branchId ?? branchId} onChange={(event) => { setParams({ cabang: event.target.value }, { replace: true }); setMaterial(null); }} className={compactInputClass}>
                 {(data?.branches ?? []).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
             </label>

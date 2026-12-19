@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getOperationalDate, shiftDate } from "../src/utils/reportDate";
-import { bukaAdmin, pasangApi, permintaan } from "./helpers/admin";
+import { bukaAdmin, gagal, pasangApi, permintaan } from "./helpers/admin";
 
 const HARI_INI = getOperationalDate();
 
@@ -35,10 +35,20 @@ const percakapan = (id, needsReply) => ({
 });
 
 let catatan;
+let gagalkanPspt;
 
 beforeEach(() => {
+  gagalkanPspt = false;
   catatan = pasangApi(({ path, query }) => {
     if (path === "/admin/dashboard") return dashboard(query.date ?? HARI_INI);
+    if (gagalkanPspt && path === "/admin/forecast" && query.branchId === "cabang-pspt") return gagal(500, "Server sedang sibuk.");
+    if (path === "/admin/forecast" && query.branchId === "cabang-rusun") {
+      return {
+        branches: [], branchId: "cabang-rusun", branchName: "Rusun", minimumDays: 7, availableDays: 7,
+        lastReportDate: HARI_INI, ready: true,
+        materials: [{ name: "Lele", unit: "ekor", average: 24.9, remaining: 0, suggestion: 25, history: [], forecast: [] }],
+      };
+    }
     if (path === "/admin/forecast") {
       return {
         branches: [], branchId: "cabang-cervino", branchName: "Cervino", minimumDays: 7, availableDays: 3,
@@ -86,6 +96,36 @@ test("selisih stok dan prediksi stok ikut tampil", async () => {
   await bukaAdmin("/admin/dashboard");
   expect(await screen.findByText("Dua ekor mati")).toBeTruthy();
   expect(await screen.findByText(/baru 3 dari 7 hari/)).toBeTruthy();
+});
+
+test("prediksi di dashboard bisa dipilih per cabang dan tombolnya membuka cabang yang sama", async () => {
+  await bukaAdmin("/admin/dashboard");
+  const kartu = (await screen.findByRole("heading", { name: "Prediksi stok besok" })).closest("section");
+  const pilihan = within(kartu).getByLabelText("Cabang");
+  expect(within(pilihan).getAllByRole("option").map(({ textContent }) => textContent)).toEqual(["Cervino", "Rusun", "PSPT"]);
+  expect(await within(kartu).findByText(/baru 3 dari 7 hari/)).toBeTruthy();
+  expect(pilihan.value).toBe("cabang-cervino");
+
+  fireEvent.change(pilihan, { target: { value: "cabang-rusun" } });
+  expect(await within(kartu).findByText("Kirim 25 ekor")).toBeTruthy();
+  expect(within(kartu).queryByText(/baru 3 dari 7 hari/)).toBeNull();
+  expect(permintaan(catatan, "GET", "/admin/forecast").at(-1).query).toEqual({ branchId: "cabang-rusun" });
+
+  fireEvent.click(within(kartu).getByRole("link", { name: "Lihat prediksi" }));
+  await screen.findByRole("heading", { level: 1, name: "Prediksi & Rekomendasi" });
+  await waitFor(() => expect(permintaan(catatan, "GET", "/admin/forecast").length).toBe(3));
+  expect(permintaan(catatan, "GET", "/admin/forecast").at(-1).query).toEqual({ branchId: "cabang-rusun" });
+});
+
+test("cabang lain tetap bisa dipilih saat prediksi satu cabang gagal dimuat", async () => {
+  await bukaAdmin("/admin/dashboard");
+  const kartu = (await screen.findByRole("heading", { name: "Prediksi stok besok" })).closest("section");
+  await within(kartu).findByText(/baru 3 dari 7 hari/);
+  gagalkanPspt = true;
+  fireEvent.change(within(kartu).getByLabelText("Cabang"), { target: { value: "cabang-pspt" } });
+  expect(await within(kartu).findByText("Server sedang sibuk.")).toBeTruthy();
+  fireEvent.change(within(kartu).getByLabelText("Cabang"), { target: { value: "cabang-rusun" } });
+  expect(await within(kartu).findByText("Kirim 25 ekor")).toBeTruthy();
 });
 
 test("ganti tanggal mengambil angka tanggal itu dan Excel ikut tanggal yang dipilih", async () => {
