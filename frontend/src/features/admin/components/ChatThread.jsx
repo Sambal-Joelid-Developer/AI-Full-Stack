@@ -27,7 +27,7 @@ function Bubble({ message }) {
       <div className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-sm shadow-[0_1px_1px_rgb(31_36_33/.06)] sm:max-w-[70%] ${outgoing
         ? "rounded-br-md bg-pill-green-bg text-dash-ink"
         : "rounded-bl-md border border-dash-line bg-white text-dash-ink"}`}>
-        {outgoing && <p className="mb-0.5 text-[11px] font-semibold text-pill-green">{message.adminName || "Admin"}</p>}
+        {outgoing && <p className="mb-0.5 text-[11px] font-semibold text-pill-green">{message.fromAi ? "AI Sambal Joelid" : message.adminName || "Admin"}</p>}
         <p className="break-words whitespace-pre-wrap">{message.text || `[${message.type}]`}</p>
         <p className="mt-1 flex justify-end gap-2 text-[11px] text-dash-muted tabular">
           <time dateTime={message.createdAt}>{formatReportTime(message.createdAt)}</time>

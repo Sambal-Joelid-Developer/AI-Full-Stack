@@ -19,7 +19,7 @@ app.use(cors({
   origin: frontendUrls,
   credentials: true,
 }));
-// Dipasang sebelum express.json karena tanda tangan Meta dihitung dari kiriman aslinya.
+// Dipasang sebelum express.json karena tanda tangan Meta dan WAHA dihitung dari kiriman aslinya.
 app.use('/api/v1/whatsapp', whatsappRoutes);
 app.use(express.json());
 

@@ -16,6 +16,12 @@ export const checkSignature = (req, _res, rawBody) => {
   req.isFromMeta = Boolean(expected && isSame(req.get('X-Hub-Signature-256') ?? '', expected));
 };
 
+export const checkWahaSignature = (req, _res, rawBody) => {
+  const secret = process.env.WAHA_WEBHOOK_SECRET;
+  const expected = secret && createHmac('sha512', secret).update(rawBody).digest('hex');
+  req.isFromWaha = Boolean(expected && isSame(req.get('X-Webhook-Hmac') ?? '', expected));
+};
+
 export const verifyWebhook = (req, res) => {
   const token = process.env.WA_VERIFY_TOKEN;
   const { 'hub.mode': mode, 'hub.verify_token': sent, 'hub.challenge': challenge } = req.query;
@@ -28,6 +34,12 @@ export const verifyWebhook = (req, res) => {
 export const receiveWebhook = async (req, res) => {
   if (!req.isFromMeta) throw httpError(401, 'Tanda tangan webhook tidak cocok.');
   await whatsappService.receiveWebhook(req.body);
+  res.sendStatus(200);
+};
+
+export const receiveWahaWebhook = async (req, res) => {
+  if (!req.isFromWaha) throw httpError(401, 'Tanda tangan webhook tidak cocok.');
+  await whatsappService.receiveWahaEvent(req.body);
   res.sendStatus(200);
 };
 

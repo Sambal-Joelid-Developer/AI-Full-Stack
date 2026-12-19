@@ -72,4 +72,5 @@ export const simulationSchema = schema({
 export const conversationSchema = schema({
   selesai: Joi.boolean().label('Status selesai'),
   catatan: Joi.string().trim().max(1000).allow('').label('Catatan'),
+  mode: Joi.string().valid('ai', 'menunggu', 'admin').label('Mode percakapan'),
 }).min(1);

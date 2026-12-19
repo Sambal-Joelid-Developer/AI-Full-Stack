@@ -82,6 +82,14 @@ export default function AdminInboxPage() {
     }
   }
 
+  async function changeMode(mode) {
+    try {
+      replaceConversation(await updateConversation(selectedId, { mode }));
+    } catch (error) {
+      toast(error.message, "error");
+    }
+  }
+
   async function saveNote(catatan) {
     try {
       replaceConversation(await updateConversation(selectedId, { catatan }));
@@ -100,6 +108,7 @@ export default function AdminInboxPage() {
   }
 
   const connected = inbox.data?.connected;
+  const problem = connected ? inbox.data.problem : null;
 
   return (
     <>
@@ -109,7 +118,8 @@ export default function AdminInboxPage() {
         description="Baca dan balas pesan pelanggan dari sini. Pesan baru muncul sendiri tiap beberapa detik."
         actions={inbox.data && (
           <>
-            {connected ? <StatusPill tone="green">Tersambung</StatusPill> : <StatusPill tone="yellow">Mode simulasi</StatusPill>}
+            {connected && (problem ? <StatusPill tone="red">Terputus</StatusPill> : <StatusPill tone="green">Tersambung</StatusPill>)}
+            {!connected && <StatusPill tone="yellow">Mode simulasi</StatusPill>}
             {!connected && <Button variant="accent" icon={MessageSquarePlus} onClick={() => setSimulating(true)}>Simulasikan pesan masuk</Button>}
           </>
         )}
@@ -119,6 +129,12 @@ export default function AdminInboxPage() {
         <p className="mb-4 flex gap-2.5 rounded-2xl border border-pill-yellow/20 bg-pill-yellow-bg px-4 py-3 text-sm text-pill-yellow">
           <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
           <span>Nomor WhatsApp bisnis belum tersambung ke server. Sementara ini inbox memakai pesan simulasi, yang tidak dikirim ke WhatsApp sungguhan.</span>
+        </p>
+      )}
+      {problem && (
+        <p role="status" className="mb-4 flex gap-2.5 rounded-2xl border border-pill-red/20 bg-pill-red-bg px-4 py-3 text-sm text-pill-red">
+          <WifiOff aria-hidden="true" className="mt-0.5 size-4 shrink-0" />
+          <span>{problem} Pesan baru tidak masuk dan balasan tidak terkirim sampai ini beres.</span>
         </p>
       )}
       {inbox.staleError && <p role="status" className="mb-4 text-sm text-dash-danger">Koneksi terputus. Mencoba lagi…</p>}
@@ -142,7 +158,7 @@ export default function AdminInboxPage() {
             </div>
             <div className="min-h-0 flex-1 overflow-y-auto">
               {visible.length
-                ? <ConversationList conversations={visible} selectedId={selectedId} onSelect={select} />
+                ? <ConversationList conversations={visible} bot={inbox.data?.bot} selectedId={selectedId} onSelect={select} />
                 : (
                   <EmptyState icon={MessageCircle} title={conversations.length ? "Tidak ada yang cocok" : "Belum ada pesan masuk"}>
                     {conversations.length ? "Coba saringan lain." : "Pesan pelanggan ke nomor WhatsApp bisnis akan muncul di sini."}
@@ -172,7 +188,7 @@ export default function AdminInboxPage() {
                 <ReplyBox key={selected.id} conversation={selected} onSend={reply} />
               </section>
               <div className="border-t border-dash-line lg:col-start-2 lg:overflow-y-auto xl:col-start-auto xl:border-t-0 xl:border-l">
-                <CustomerPanel key={selected.id} conversation={selected} onSaveNote={saveNote} />
+                <CustomerPanel key={selected.id} conversation={selected} bot={inbox.data?.bot} onChangeMode={changeMode} onSaveNote={saveNote} />
               </div>
             </>
           ) : (
