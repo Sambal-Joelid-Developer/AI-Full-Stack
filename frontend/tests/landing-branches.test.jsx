@@ -78,6 +78,7 @@ test("tombol WhatsApp membuka chat ke nomor resmi kalau nomornya sudah diisi", (
   const chat = screen.getByRole("link", { name: /Chat via WhatsApp/ });
   expect(chat.getAttribute("href")).toMatch(/^https:\/\/wa\.me\/6281234567890\?text=/);
   expect(chat.getAttribute("target")).toBe("_blank");
+  expect(screen.queryByText(/\d{3}-\d{4}/)).toBeNull();
 });
 
 test("tanpa nomor WhatsApp, bagian bantuan mengarahkan ke cabang, bukan tombol kosong", () => {
