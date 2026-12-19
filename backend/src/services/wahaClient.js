@@ -61,6 +61,7 @@ export const getProblem = async () => {
     return 'Server WAHA tidak bisa dihubungi. Cek apakah WAHA menyala dan WAHA_BASE_URL benar.';
   }
   if (response.status === 404) return `Sesi "${getSession()}" tidak ada di WAHA.`;
+  if (response.status >= 500) return `Server WAHA belum bisa dibuka dari internet (kode ${response.status}). Cek alamat dan SSL-nya.`;
   if (!response.ok) return explainStatus(response.status);
   const status = (await response.json().catch(() => null))?.status;
   return status === 'WORKING' ? null : SESSION_PROBLEMS[status] ?? `Sesi WhatsApp di WAHA tidak aktif (${status}).`;
