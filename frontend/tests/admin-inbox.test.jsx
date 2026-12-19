@@ -21,6 +21,7 @@ const percakapan = (id) => {
 beforeEach(() => {
   server = {
     connected: false,
+    problem: null,
     percakapan: [
       { id: ID_RINA, phone: "6281311112222", name: "Rina", simulated: true, unread: 2, done: false, note: null, canReply: true, replyUntil: null },
       { id: ID_BUDI, phone: "6281333334444", name: "Budi", simulated: true, unread: 0, done: false, note: null, canReply: false, replyUntil: "2026-12-14T09:00:00.000Z" },
@@ -37,7 +38,7 @@ beforeEach(() => {
   };
   catatan = pasangApi(({ method, path, isi }) => {
     if (path === "/admin/whatsapp") {
-      return { connected: server.connected, missing: [], conversations: server.percakapan.map(({ id }) => percakapan(id)) };
+      return { connected: server.connected, missing: [], problem: server.problem, conversations: server.percakapan.map(({ id }) => percakapan(id)) };
     }
     if (path === "/admin/whatsapp/simulation") {
       const id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -148,4 +149,27 @@ test("tanpa nomor WhatsApp, pesan masuk bisa disimulasikan", async () => {
   expect(permintaan(catatan, "POST", "/admin/whatsapp/simulation")[0].isi).toEqual({
     nama: "Tono", no_whatsapp: "081377778888", isi: "Sambalnya pedas?",
   });
+});
+
+test("masalah sambungan WhatsApp diberitahukan, bukan ditulis tersambung", async () => {
+  server.connected = true;
+  server.problem = "Nomor WhatsApp belum tersambung. Scan QR-nya dulu di WAHA.";
+  await bukaAdmin("/admin/whatsapp");
+  expect(await screen.findByText(/Scan QR-nya dulu di WAHA/)).toBeTruthy();
+  expect(screen.getByText("Terputus")).toBeTruthy();
+  expect(screen.queryByText("Tersambung")).toBeNull();
+  expect(screen.queryByRole("button", { name: "Simulasikan pesan masuk" })).toBeNull();
+});
+
+test("chat tanpa batas 24 jam dan nomor yang disamarkan WhatsApp tetap bisa dibalas", async () => {
+  server.connected = true;
+  server.percakapan = [
+    { id: ID_RINA, phone: "111122223333444@lid", name: null, simulated: false, unread: 0, done: false, note: null, canReply: true, replyUntil: null },
+  ];
+  await bukaAdmin(`/admin/whatsapp?chat=${ID_RINA}`);
+  const info = await screen.findByRole("complementary", { name: "Info pelanggan" });
+  expect(within(info).getByText("Tanpa batas")).toBeTruthy();
+  expect(within(info).getAllByText("Nomor disamarkan").length).toBeGreaterThan(0);
+  expect(within(info).queryByRole("link", { name: "Buka di WhatsApp" })).toBeNull();
+  expect(screen.getByLabelText("Tulis balasan").disabled).toBe(false);
 });
