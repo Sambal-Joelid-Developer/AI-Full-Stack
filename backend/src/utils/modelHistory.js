@@ -5,6 +5,9 @@ import { groupMaterials } from './recapSummary.js';
 // Syarat dari tim AI: 30 menu, minimal 28 hari berurutan tanpa bolong.
 export const REQUIRED_DAYS = 28;
 const OUT_WINDOW = 14;
+// Sama dengan batas "sering habis" di layanan tim AI: minimal 3 dari 14 hari.
+export const OFTEN_OUT_DAYS = 3;
+const SAFETY = 0.84;
 
 // code dipakai model, name dan aliases nama yang dipakai di menu website dan laporan PIC.
 export const MODEL_MENUS = [
@@ -110,3 +113,19 @@ export const getReportHistory = (reports) => {
     ])),
   };
 };
+
+const mean = (values) => values.reduce((total, value) => total + value, 0) / values.length;
+const deviation = (values) => {
+  const average = mean(values);
+  return Math.sqrt(values.reduce((total, value) => total + (value - average) ** 2, 0) / (values.length - 1));
+};
+
+// Aturan cadangan tim AI: rata-rata 28 hari, ditambah 0,84 kali simpangan baku 14 hari supaya stok cukup di 8 dari 10 hari.
+// Bentuknya sama dengan jawaban layanan mereka.
+export const averageForecast = ({ rows }) => MODEL_MENUS.map(({ code }) => {
+  const used = rows.filter(({ komoditas }) => komoditas === code).map(({ pemakaian }) => pemakaian).slice(-REQUIRED_DAYS);
+  const average = mean(used);
+  return {
+    komoditas: code, prediksi: average, saran_stok: Math.ceil(average + SAFETY * deviation(used.slice(-OUT_WINDOW))), sumber: 'baseline',
+  };
+});

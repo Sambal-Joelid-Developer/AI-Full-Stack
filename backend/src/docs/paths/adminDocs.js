@@ -144,14 +144,13 @@ const adminDocs = {
     }),
   },
   '/admin/forecast/model': {
-    get: recap('showModelForecast', 'Prediksi stok dari model tim AI beserta ringkasan Gemini', {
+    get: recap('showModelForecast', 'Perkiraan stok per menu beserta ringkasan AI', {
       description:
-        'Express memanggil layanan tim AI dengan AI_SERVICE_API_KEY, browser tidak pernah memanggilnya langsung. Modelnya baru mendukung Cervino, cabang lain dijawab supported: false. source bernilai reports kalau laporan website sudah 28 hari berurutan untuk 30 menu, selain itu records (catatan harian dari tim Data Science).',
+        'Semua panggilan AI lewat Express, browser tidak pernah memanggilnya langsung. Ringkasannya memakai AI_API_KEY, dan null kalau AI sedang tidak bisa dipakai. Angka per menu dari rata-rata 28 hari, atau dari model tim AI kalau AI_SERVICE_API_KEY diisi (usesModel: true). Angka per menu baru ada untuk Cervino, cabang lain dijawab supported: false dengan ringkasan dari rekomendasi kirimannya. source bernilai reports kalau laporan website sudah 28 hari berurutan untuk 30 menu, selain itu records (catatan harian dari tim Data Science).',
       parameters: [query('branchId', 'Bawaannya cabang pertama.', { type: 'string', example: 'cabang-cervino' })],
       responses: {
         200: success('Prediksi per menu.', { type: 'object' }),
         404: branchNotFound,
-        424: fail('Layanan AI belum disambungkan atau belum menjawab.', 'Model AI belum disambungkan. Isi AI_SERVICE_API_KEY di server.'),
       },
     }),
   },
