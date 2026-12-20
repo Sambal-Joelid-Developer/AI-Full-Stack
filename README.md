@@ -114,7 +114,7 @@ Pengaturan chatbot WhatsApp (`WAHA_*`, `WA_*`, `AI_API_KEY`, `AI_BASE_URL`, `AI_
 ## Pengujian
 
 ```bash
-cd backend && npm test     # 141 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
+cd backend && npm test     # 143 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
 cd frontend && npm test    # 187 tes di 24 berkas
 ```
 

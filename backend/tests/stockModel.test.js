@@ -182,3 +182,25 @@ test('kunci yang belum diisi dan layanan yang mati dijelaskan tanpa membocorkan 
   assert.equal(salah.status, 424);
   assert.doesNotMatch(JSON.stringify(salah.body), /kunci-salah|ai\.tes/);
 });
+
+test('pesan gagalnya menyebut penyebab yang sebenarnya', async () => {
+  const pesan = async (jawaban) => {
+    prediksi = jawaban;
+    const res = await minta();
+    assert.equal(res.status, 424);
+    assert.doesNotMatch(res.body.message, /ai\.tes|kunci-tes/);
+    return res.body.message;
+  };
+  assert.match(await pesan(() => jawab({ error: { kode: 'TIDAK_BERWENANG' } }, 401)), /Kunci layanan AI ditolak.*AI_SERVICE_API_KEY/);
+  assert.match(await pesan(() => jawab({ error: { kode: 'DATA_KURANG' } }, 422)), /menolak data.*DATA_KURANG/);
+  assert.match(await pesan(() => { throw new TypeError('fetch failed'); }), /tidak bisa dihubungi.*AI_SERVICE_URL/);
+  assert.match(await pesan(() => { throw new DOMException('habis', 'TimeoutError'); }), /belum menjawab.*satu menit/);
+  assert.match(await pesan(() => jawab(null, 500)), /belum menjawab/);
+});
+
+test('spasi atau baris baru yang ikut tersalin di kunci dibuang', async () => {
+  const kunci = process.env.AI_SERVICE_API_KEY;
+  process.env.AI_SERVICE_API_KEY = `  ${kunci}\n`;
+  await ambil();
+  assert.equal(keAi[0].headers['X-API-Key'], kunci);
+});

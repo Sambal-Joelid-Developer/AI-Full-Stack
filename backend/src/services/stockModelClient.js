@@ -8,13 +8,15 @@ const SUMMARY_TIMEOUT = 35_000;
 const RETRY_WAIT = 3_000;
 const RETRYABLE = [502, 503, 504];
 
-export const isStockModelReady = () => Boolean(process.env.AI_SERVICE_API_KEY);
+// Spasi atau baris baru sering ikut tersalin waktu kunci ditempel di Vercel.
+const getKey = () => process.env.AI_SERVICE_API_KEY?.trim() ?? '';
+export const isStockModelReady = () => Boolean(getKey());
 
 const post = async (path, body, timeout) => {
-  const baseUrl = (process.env.AI_SERVICE_URL || DEFAULT_URL).replace(/\/+$/, '');
+  const baseUrl = (process.env.AI_SERVICE_URL?.trim() || DEFAULT_URL).replace(/\/+$/, '');
   const request = () => fetch(`${baseUrl}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-API-Key': process.env.AI_SERVICE_API_KEY },
+    headers: { 'Content-Type': 'application/json', 'X-API-Key': getKey() },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeout),
   });
@@ -25,7 +27,10 @@ const post = async (path, body, timeout) => {
     response = await request();
   }
   const result = await response.json().catch(() => null);
-  if (!response.ok || !result) throw new Error(`Layanan AI menjawab kode ${response.status} (${result?.error?.kode ?? 'tanpa kode'}).`);
+  if (!response.ok || !result) {
+    const code = result?.error?.kode ?? 'tanpa kode';
+    throw Object.assign(new Error(`Layanan AI menjawab kode ${response.status} (${code}).`), { status: response.status, code });
+  }
   return result;
 };
 

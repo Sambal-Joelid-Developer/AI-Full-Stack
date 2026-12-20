@@ -53,6 +53,14 @@ const predict = async ({ rows, daily, outDays, to }) => {
   return result;
 };
 
+// Penyebabnya dibedakan supaya Admin tahu harus menunggu atau memeriksa pengaturan.
+const explainFailure = ({ name, status, code }) => {
+  if (status === 401 || status === 403) return 'Kunci layanan AI ditolak. Periksa AI_SERVICE_API_KEY di server, harus sama dengan kunci dari tim AI.';
+  if (status === 422) return `Layanan AI menolak data yang dikirim (${code}).`;
+  if (!status && name === 'TypeError') return 'Layanan AI tidak bisa dihubungi. Periksa AI_SERVICE_URL di server.';
+  return 'Layanan AI belum menjawab. Kalau lama tidak dipakai, layanannya butuh sekitar satu menit untuk bangun. Coba lagi sebentar lagi.';
+};
+
 export const getModelForecast = async ({ branchId }) => {
   const [store] = pickStores(await getListedStores(), branchId);
   if (!store) throw httpError(404, 'Belum ada cabang yang terdaftar.');
@@ -82,6 +90,6 @@ export const getModelForecast = async ({ branchId }) => {
     };
   } catch (error) {
     console.error('Prediksi model AI gagal:', error.message);
-    throw httpError(424, 'Layanan AI belum menjawab. Kalau lama tidak dipakai, layanannya butuh sekitar satu menit untuk bangun. Coba lagi sebentar lagi.');
+    throw httpError(424, explainFailure(error));
   }
 };
