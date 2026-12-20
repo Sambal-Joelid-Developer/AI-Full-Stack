@@ -3,7 +3,7 @@
 export const FORECAST_EVALUATION = {
   source: "Uji tim AI pada catatan harian Cabang Cervino, Oktober 2026.",
   models: [
-    { id: "ensemble-v2", name: "Model AI (ensemble v2)", mae: 5.085, wape: 0.259 },
-    { id: "rata-rata-28", name: "Rata-rata 28 hari", mae: 5.187, wape: 0.264, current: true },
+    { id: "ensemble-v2", name: "Model AI (ensemble v2)", mae: 5.085, wape: 0.259, usedFor: "prediksi Cervino" },
+    { id: "rata-rata-28", name: "Rata-rata 28 hari", mae: 5.187, wape: 0.264, usedFor: "rekomendasi kiriman" },
   ],
 };

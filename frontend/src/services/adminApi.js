@@ -39,6 +39,8 @@ export async function adminRequest(path, options) {
 export const getDashboard = ({ signal, date }) => adminRequest("/admin/dashboard", { signal, params: { date } });
 export const getRecap = ({ signal, ...params }) => adminRequest("/admin/recap", { signal, params });
 export const getForecast = ({ signal, branchId }) => adminRequest("/admin/forecast", { signal, params: { branchId } });
+// Model tim AI dan ringkasan Gemini, dipanggilkan oleh backend.
+export const getModelForecast = ({ signal, branchId }) => adminRequest("/admin/forecast/model", { signal, params: { branchId } });
 
 export const getBranches = ({ signal } = {}) => adminRequest("/admin/branches", { signal });
 export const createBranch = (body) => adminRequest("/admin/branches", { method: "POST", body });

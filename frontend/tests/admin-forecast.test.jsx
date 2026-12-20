@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from "@testing-library/react";
 import { beforeEach, expect, test, vi } from "vitest";
 import { getOperationalDate, shiftDate } from "../src/utils/reportDate";
-import { bukaAdmin, pasangApi, permintaan } from "./helpers/admin";
+import { bukaAdmin, gagal, pasangApi, permintaan } from "./helpers/admin";
 
 const HARI_INI = getOperationalDate();
 const CABANG = [{ id: "cabang-cervino", name: "Cervino" }, { id: "cabang-rusun", name: "Rusun" }];
@@ -22,10 +22,25 @@ const BELUM = {
   lastReportDate: HARI_INI, ready: false, materials: [],
 };
 
+const MODEL = {
+  branchId: "cabang-cervino", branchName: "Cervino", supported: true, source: "records",
+  date: "2026-11-01", from: "2026-05-01", to: "2026-10-31", totalRows: 5520, estimatedRows: 480,
+  reportDays: 2, requiredDays: 28, modelVersion: "v2", usesModel: true,
+  items: [
+    { name: "Nasi Putih", prediction: 72.4, suggestion: 85, oftenOut: false, fromModel: true },
+    { name: "Nutrisari Jeruk", prediction: 9, suggestion: 14, oftenOut: true, fromModel: true },
+    ...Array.from({ length: 28 }, (_, index) => ({ name: `Menu ${index + 1}`, prediction: 5, suggestion: 6, oftenOut: false, fromModel: index > 1 })),
+  ],
+  summary: { text: "Nasi Putih paling banyak terpakai.", recommendations: ["Siapkan Nasi Putih lebih dulu."], byGemini: true },
+};
+
 let catatan;
+let model;
 
 beforeEach(() => {
+  model = () => MODEL;
   catatan = pasangApi(({ path, query }) => {
+    if (path === "/admin/forecast/model") return query.branchId === "cabang-rusun" ? { branchId: "cabang-rusun", branchName: "Rusun", supported: false } : model();
     if (path !== "/admin/forecast") return undefined;
     return query.branchId === "cabang-rusun" ? BELUM : SIAP;
   });
@@ -75,4 +90,52 @@ test("hasil evaluasi tim AI ditampilkan apa adanya", async () => {
   const evaluasi = (await screen.findByRole("heading", { name: "Hasil uji model" })).closest("section");
   expect(within(evaluasi).getByText("5,085")).toBeTruthy();
   expect(within(evaluasi).getByText("26,4%")).toBeTruthy();
+});
+
+test("prediksi model AI tampil beserta asal datanya", async () => {
+  await bukaAdmin("/admin/forecast");
+  const tabel = await screen.findByRole("region", { name: "Prediksi model AI per menu" });
+  const nasi = within(tabel).getByText("Nasi Putih").closest("tr");
+  expect(within(nasi).getByText("72,4")).toBeTruthy();
+  expect(within(nasi).getByText("85")).toBeTruthy();
+  expect(within(within(tabel).getByText("Nutrisari Jeruk").closest("tr")).getByText("Sering habis")).toBeTruthy();
+
+  const kartu = tabel.closest("section");
+  expect(within(kartu).getByText(/Minggu, 1 November 2026/)).toBeTruthy();
+  expect(within(kartu).getByText(/480 dari 5\.520/)).toBeTruthy();
+  expect(within(kartu).getByText(/baru 2 dari 28 hari/i)).toBeTruthy();
+});
+
+test("tabel model menampilkan 10 menu dulu, sisanya lewat tombol", async () => {
+  await bukaAdmin("/admin/forecast");
+  const tabel = await screen.findByRole("region", { name: "Prediksi model AI per menu" });
+  expect(within(tabel).getAllByRole("row")).toHaveLength(11);
+  fireEvent.click(screen.getByRole("button", { name: "Tampilkan 30 menu" }));
+  expect(within(tabel).getAllByRole("row")).toHaveLength(31);
+});
+
+test("ringkasan Gemini ditandai, ringkasan cadangan tidak mengaku dari AI", async () => {
+  await bukaAdmin("/admin/forecast");
+  expect(await screen.findByText("Nasi Putih paling banyak terpakai.")).toBeTruthy();
+  expect(screen.getByText("Siapkan Nasi Putih lebih dulu.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Ringkasan dari Gemini" })).toBeTruthy();
+
+  model = () => ({ ...MODEL, usesModel: false, summary: { ...MODEL.summary, byGemini: false } });
+  fireEvent.click(screen.getByRole("button", { name: "Hitung ulang" }));
+  expect(await screen.findByRole("heading", { name: "Ringkasan otomatis" })).toBeTruthy();
+  expect(screen.getByText(/modelnya sedang tidak bisa dipakai/i)).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Ringkasan dari Gemini" })).toBeNull();
+});
+
+test("layanan AI yang mati tidak mengganggu prediksi rata-rata", async () => {
+  model = () => gagal(424, "Layanan AI belum menjawab.");
+  await bukaAdmin("/admin/forecast");
+  expect(await screen.findByText("Layanan AI belum menjawab.")).toBeTruthy();
+  expect(await screen.findByRole("region", { name: "Rekomendasi stok besok" })).toBeTruthy();
+});
+
+test("cabang yang belum didukung model diberi penjelasan", async () => {
+  await bukaAdmin("/admin/forecast?cabang=cabang-rusun");
+  expect(await screen.findByText(/baru dilatih dengan data Cervino/)).toBeTruthy();
+  expect(screen.queryByRole("region", { name: "Prediksi model AI per menu" })).toBeNull();
 });
