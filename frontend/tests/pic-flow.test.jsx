@@ -70,6 +70,9 @@ test("laporan bisa diisi dari Buka Toko sampai terkirim", async () => {
 
   klik(/Tambah pesanan manual/);
   isi("Nama pelanggan", "Bima");
+  klik("Tambah menu lain");
+  isi("Cari menu untuk ditambahkan", "Lele");
+  fireEvent.click(await screen.findByRole("button", { name: "Tambah “Lele”" }));
   isi("Jumlah Lele", "5");
   isi("Total pembayaran", "75000");
   klik("Simpan pesanan");
