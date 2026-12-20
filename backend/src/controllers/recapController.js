@@ -1,5 +1,6 @@
 import { getForecast } from '../services/forecastService.js';
 import { getDashboard, getRecap } from '../services/recapService.js';
+import { getModelForecast } from '../services/stockModelService.js';
 import { dashboardSchema, forecastSchema, recapSchema } from '../utils/adminValidators.js';
 import { createRecapExcel } from '../utils/recapExcel.js';
 import { validate } from '../utils/validate.js';
@@ -22,4 +23,8 @@ export const downloadRecap = async (req, res) => {
 
 export const showForecast = async (req, res) => {
   res.json({ status: 'success', data: await getForecast(validate(forecastSchema, req.query)) });
+};
+
+export const showModelForecast = async (req, res) => {
+  res.json({ status: 'success', data: await getModelForecast(validate(forecastSchema, req.query)) });
 };
