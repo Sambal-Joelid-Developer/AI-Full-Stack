@@ -61,3 +61,8 @@ test('rincian menu di pesanan manual ikut tersimpan, pesanan lama tanpa rincian 
   assert.deepEqual(orders[0].items, items);
   assert.equal('items' in orders[1], false);
 });
+
+test('laporan tanpa bahan sama sekali belum boleh dikirim', () => {
+  const isi = isiLaporan((laporan) => { laporan.stocks = []; laporan.stockDeliveries = []; laporan.noDeliveryToday = true; });
+  assert.match(getMissingItems(isi, {}).join(' '), /Daftar bahan masih kosong/);
+});

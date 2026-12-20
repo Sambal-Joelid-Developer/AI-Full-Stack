@@ -75,6 +75,10 @@ describe("kelengkapan tiap langkah", () => {
     expect(getStepProblems(contohLaporan())).toEqual({ 1: [], 2: [], 3: [] });
   });
 
+  test("daftar bahan tidak boleh kosong", () => {
+    expect(kurang(1, (draft) => { draft.stocks = []; })).toMatch(/Daftar bahan masih kosong/);
+  });
+
   test("Buka Toko butuh jam, petugas, dan stok awal", () => {
     expect(kurang(1, (d) => { d.opening.time = ""; })).toMatch(/Jam toko dibuka/);
     expect(kurang(1, (d) => { d.opening.staff = "  "; })).toMatch(/petugas/i);

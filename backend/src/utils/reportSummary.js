@@ -60,6 +60,7 @@ export const getMissingItems = (isi, sisaKemarin) => {
   return [
     isBlank(opening.time) && 'Jam toko dibuka belum diisi.',
     isBlank(opening.staff) && 'Nama petugas yang jaga belum diisi.',
+    !stocks.length && 'Daftar bahan masih kosong. Tambahkan minimal satu bahan di Buka Toko.',
     noInitial.length && `Stok awal ${joinNames(noInitial)} belum diisi.`,
     noNote.length && `Tulis catatan kenapa stok awal ${joinNames(noNote)} beda dari sisa kemarin.`,
     !stockDeliveries.length && !noDeliveryToday
