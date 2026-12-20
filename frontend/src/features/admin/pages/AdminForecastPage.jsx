@@ -8,10 +8,11 @@ import { compactInputClass } from "../../../components/dashboard/Field";
 import PageHeader from "../../../components/dashboard/PageHeader";
 import useApi from "../../../hooks/useApi";
 import useToast from "../../../hooks/useToast";
-import { getForecast } from "../../../services/adminApi";
+import { getForecast, getModelForecast } from "../../../services/adminApi";
 import { getOperationalDate, shiftDate } from "../../../utils/reportDate";
 import { formatLongDate, formatQuantity } from "../../../utils/reportFormatters";
 import { EvaluationCard, RecommendationTable, UsageChart } from "../components/ForecastParts";
+import ModelForecastCard from "../components/ModelForecastCard";
 
 function warehouseText({ branchName, materials }) {
   const tomorrow = formatLongDate(shiftDate(getOperationalDate(), 1));
@@ -27,8 +28,8 @@ function NotReady({ data }) {
   const progress = Math.min(data.availableDays / data.minimumDays, 1);
   return (
     <Card>
-      <EmptyState icon={CalendarClock} title={`Data ${data.branchName} belum cukup`}>
-        Baru {data.availableDays} dari {data.minimumDays} hari laporan terkirim dalam 28 hari terakhir. Prediksi muncul sendiri setelah cukup.
+      <EmptyState icon={CalendarClock} title={`Rata-rata 28 hari ${data.branchName} belum bisa dihitung`}>
+        Baru {data.availableDays} dari {data.minimumDays} hari laporan terkirim dalam 28 hari terakhir. Rekomendasi kiriman muncul sendiri setelah cukup.
       </EmptyState>
       <div role="progressbar" aria-label="Laporan yang sudah terkumpul" aria-valuemin={0} aria-valuemax={data.minimumDays} aria-valuenow={data.availableDays} className="mx-auto mb-4 h-2 max-w-xs overflow-hidden rounded-full bg-dash-head">
         <div className="h-full rounded-full bg-chart-actual" style={{ width: `${progress * 100}%` }} />
@@ -45,6 +46,13 @@ export default function AdminForecastPage() {
   const [material, setMaterial] = useState(null);
   const forecast = useApi(({ signal }) => getForecast({ signal, branchId: branchId || undefined }), { key: branchId, keepPrevious: true });
   const data = forecast.data;
+  // Dimuat terpisah supaya halaman tidak ikut menunggu kalau layanan AI baru bangun.
+  const model = useApi(({ signal }) => getModelForecast({ signal, branchId: branchId || undefined }), { key: branchId });
+
+  function reload() {
+    forecast.reload();
+    model.reload();
+  }
 
   async function copy() {
     try {
@@ -59,7 +67,7 @@ export default function AdminForecastPage() {
     <>
       <PageHeader
         title="Prediksi & Rekomendasi"
-        description="Perkiraan kebutuhan bahan besok dari rata-rata pemakaian 28 hari terakhir di laporan cabang."
+        description="Perkiraan kebutuhan stok dari model AI untuk Cervino, dan rata-rata pemakaian 28 hari terakhir untuk semua cabang."
         actions={(
           <>
             <label className="flex items-center gap-2 text-[13px] font-semibold">
@@ -68,12 +76,13 @@ export default function AdminForecastPage() {
                 {(data?.branches ?? []).map(({ id, name }) => <option key={id} value={id}>{name}</option>)}
               </select>
             </label>
-            <Button icon={RefreshCw} onClick={forecast.reload} disabled={forecast.loading}>Hitung ulang</Button>
+            <Button icon={RefreshCw} onClick={reload} disabled={forecast.loading || model.loading}>Hitung ulang</Button>
           </>
         )}
       />
 
       <div className="grid gap-5">
+        <ModelForecastCard key={branchId} forecast={model} />
         <DataState loading={forecast.loading} error={forecast.error} onRetry={forecast.reload}>
           {data && (
             <div className={`grid gap-5 transition-opacity ${forecast.refreshing ? "opacity-60" : ""}`} aria-busy={forecast.refreshing}>

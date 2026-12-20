@@ -11,6 +11,14 @@ const number = (value) => (value === "" || value === null || value === undefined
 const showQuantity = (value, unit) => (number(value) === null ? "—" : formatQuantity(number(value), unit));
 const showMoney = (value) => (number(value) === null ? "—" : formatRupiah(number(value)));
 
+// Pesanan baru mencatat semua menunya, pesanan lama cuma empat produk.
+function describeOrder(order) {
+  const items = order.items
+    ? order.items.filter(({ qty }) => Number(qty) > 0).map(({ qty, name }) => `${qty} ${name.toLocaleLowerCase("id-ID")}`)
+    : ITEMS.filter(([key]) => Number(order[key]) > 0).map(([key, label]) => `${order[key]} ${label}`);
+  return items.join(", ") || "—";
+}
+
 function SubSection({ title, children }) {
   return (
     <div className="grid gap-3">
@@ -67,7 +75,7 @@ function OrdersTable({ orders }) {
     { key: "type", header: "Jenis" },
     {
       key: "items", header: "Isi pesanan",
-      render: (order) => ITEMS.filter(([key]) => Number(order[key]) > 0).map(([key, label]) => `${order[key]} ${label}`).join(", ") || "—",
+      render: describeOrder,
     },
     { key: "payment", header: "Bayar" },
     { key: "amount", header: "Total", align: "right", className: "whitespace-nowrap", render: ({ amount }) => showMoney(amount) },

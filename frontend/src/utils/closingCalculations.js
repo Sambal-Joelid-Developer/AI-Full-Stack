@@ -48,14 +48,30 @@ export function calculateIncoming(stockDeliveries, materialId) {
   return sumBy(stockDeliveries.filter((delivery) => delivery.materialId === materialId), "quantity");
 }
 
+const normalize = (name) => name.trim().toLowerCase();
+
+// Bahan yang dipilih dari daftar menu ID-nya menu-<nomor>, jadi dikenali dari namanya, misalnya "Bandeng Presto".
+function getProduct({ id, name }) {
+  if (PRODUCTS.some(({ key }) => key === id)) return id;
+  if (!id.startsWith("menu-")) return null;
+  return PRODUCTS.find(({ key }) => `${normalize(name)} `.startsWith(`${key} `))?.key ?? null;
+}
+
+// Pesanan baru punya rincian menu, pesanan lama cuma punya jumlah per produk.
+function getSold({ id, name }, product, orders) {
+  return orders.reduce((total, order) => {
+    if (id === product || !order.items) return total + toNumber(order[product]);
+    return total + sumBy(order.items.filter((item) => item.id === id || normalize(item.name) === normalize(name)), "qty");
+  }, 0);
+}
+
 // Satu-satunya rumus stok. Semua langkah membaca dari sini supaya angkanya selalu sama.
 export function summarizeStocks({ stocks, stockDeliveries, orders }) {
-  const sold = calculateOrderTotals(orders);
-
   return stocks.map((stock) => {
+    const product = getProduct(stock);
     const incoming = calculateIncoming(stockDeliveries, stock.id);
     // Beras dan bahan tambahan tidak tercatat di pesanan, jadi pemakaiannya tidak bisa dihitung.
-    const used = sold[stock.id] ?? null;
+    const used = product && getSold(stock, product, orders);
     const expected = used === null || isBlank(stock.initial)
       ? null
       : round(toNumber(stock.initial) + incoming - used);

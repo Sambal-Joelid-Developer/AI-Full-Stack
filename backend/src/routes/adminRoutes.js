@@ -5,7 +5,7 @@ import {
 import {
   addBranch, addPic, deleteBranchById, deletePicAccount, editBranch, editPic, resetPicPassword, showBranches, showPics,
 } from '../controllers/accountController.js';
-import { downloadRecap, showDashboard, showForecast, showRecap } from '../controllers/recapController.js';
+import { downloadRecap, showDashboard, showForecast, showModelForecast, showRecap } from '../controllers/recapController.js';
 import {
   editConversation, markRead, sendReply, showInbox, showMessages, simulateIncoming,
 } from '../controllers/whatsappController.js';
@@ -23,6 +23,7 @@ router.get('/dashboard', showDashboard);
 router.get('/recap', showRecap);
 router.get('/recap/excel', downloadRecap);
 router.get('/forecast', showForecast);
+router.get('/forecast/model', showModelForecast);
 
 router.get('/reports', listAdminReports);
 router.get('/reports/:id_report', getAdminReport);

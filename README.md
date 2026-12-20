@@ -5,7 +5,7 @@ Website untuk merapikan laporan harian 6 cabang Sambal Joelid. PIC cabang mengis
 Dibuat oleh tim A26-CS050 untuk Capstone Program Asah 2026.
 
 - Aplikasi: https://sambal-joelid.vercel.app/
-- Dokumentasi API (Swagger): https://sambal-joelid.vercel.app/api-docs
+- Dokumentasi API (Swagger): https://api-sambal-joelid.vercel.app/api-docs
 - Layanan AI: https://hafourenai-sambal-joelid-ai.hf.space
 - Dashboard analitik: https://sambal-joelid.streamlit.app/
 
@@ -54,7 +54,7 @@ Masuk di https://sambal-joelid.vercel.app/login dengan akun Admin. Semua fitur a
 | Dashboard              | Ringkasan hari ini: laporan yang sudah masuk, pemasukan, pesanan, dan cabang yang belum mulai mengisi laporan.                                                                                                                                                               |
 | Daftar Laporan         | Laporan tiap cabang per tanggal. Buka detailnya untuk mengecek angka. Kalau ada angka atau nota yang belum cocok, tekan **Minta revisi** dan tulis catatan untuk PIC.                                                                                                        |
 | Rekap Laporan          | Total pemasukan, pengeluaran, dan stok dari laporan yang sudah dikirim, per rentang tanggal dan per cabang. Tekan tombol unduh untuk mendapatkan file Excel dengan angka yang sama.                                                                                          |
-| Prediksi & Rekomendasi | Perkiraan kebutuhan bahan besok untuk cabang yang dipilih, dari rata-rata pemakaian 28 hari terakhir. Muncul setelah cabang punya minimal 7 laporan terkirim.                                                                                                                |
+| Prediksi & Rekomendasi | Untuk Cervino: perkiraan pemakaian 30 menu dari model AI beserta ringkasan Gemini, lengkap dengan tanggal dan asal datanya. Untuk semua cabang: rekomendasi kiriman besok dari rata-rata pemakaian 28 hari terakhir, muncul setelah ada minimal 7 laporan terkirim.                                                                                                                |
 | Menu Cabang            | Mengatur menu, harga, dan menu yang habis di tiap cabang. Perubahan langsung tampil di website.                                                                                                                                                                              |
 | Cabang & Akun          | Menambah dan mengubah cabang (nama, alamat, foto, link Google Maps, link GoFood), membuat akun PIC lewat **Tambah PIC**, menempatkan PIC di cabang, mengganti kata sandi, dan menonaktifkan akun. Satu cabang dipegang satu PIC. Kirim kata sandi ke PIC lewat chat pribadi. |
 | WhatsApp               | Membaca dan membalas chat pelanggan. Chatbot AI menjawab pertanyaan umum seperti menu, harga, dan cabang. Kalau pelanggan komplain, menanyakan pesanannya, atau minta bicara dengan orang, chat dialihkan ke Admin.                                                          |
@@ -67,7 +67,8 @@ Akun Admin pertama dibuat oleh developer lewat `npm run admin:create` di folder 
 - **Backend:** Node.js, Express 5, Joi, JWT, bcryptjs, ExcelJS, Swagger UI
 - **Database:** Neon PostgreSQL
 - **Chatbot WhatsApp:** WAHA atau WhatsApp Cloud API, dengan AI lewat API yang kompatibel dengan OpenAI (bawaannya Groq)
-- **Deploy:** Vercel (frontend dan backend dalam satu proyek) dan Neon
+- **Prediksi stok dan ringkasan:** model ensemble dan Gemini dari layanan tim AI (FastAPI di Hugging Face Spaces), dipanggil lewat backend Express
+- **Deploy:** Vercel (frontend dan backend di alamat terpisah) dan Neon
 
 ## Struktur Repo
 
@@ -106,18 +107,20 @@ cp .env.example .env.local    # isi VITE_API_URL=http://localhost:9000/api/v1
 npm run dev
 ```
 
+Prediksi model AI di halaman Admin butuh `AI_SERVICE_API_KEY` dari tim AI. Kuncinya hanya disimpan di server dan tidak pernah dikirim ke browser. Tanpa kunci itu, halaman tetap jalan dengan rata-rata 28 hari.
+
 Pengaturan chatbot WhatsApp (`WAHA_*`, `WA_*`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`) dan `VITE_WHATSAPP_NUMBER` boleh dikosongkan. Penjelasan tiap variabel ada di file `.env.example` masing-masing.
 
 ## Pengujian
 
 ```bash
-cd backend && npm test     # 127 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
-cd frontend && npm test    # 178 tes di 24 berkas
+cd backend && npm test     # 141 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
+cd frontend && npm test    # 187 tes di 24 berkas
 ```
 
 Hasil terakhir pada 20 Desember 2026: semua tes lulus.
 
 ## Keterbatasan Saat Ini
 
-- Prediksi stok di halaman Admin masih memakai rata-rata 28 hari dan belum memanggil model dari layanan AI.
-- Ringkasan laporan dengan Gemini dari layanan AI belum terhubung ke website.
+- Model AI baru dilatih dengan data Cervino. Cabang lain memakai rata-rata 28 hari.
+- Laporan Cervino di website belum mencapai 28 hari berurutan untuk 30 menu. Sampai lengkap, model memakai catatan harian Mei sampai Oktober 2026 dari tim Data Science, jadi prediksinya untuk 1 November 2026.

@@ -14,6 +14,10 @@ const CLOSING = {
   orders: [
     { id: "o1", customer: "Pak Andi", type: "Makan di tempat", lele: 2, ayam: 0, bandeng: 0, nasi: 2, payment: "Tunai", amount: 44000 },
     { id: "o2", customer: "Bu Rina", type: "Bungkus", lele: 1, ayam: 1, bandeng: 0, nasi: 2, payment: "QRIS", amount: 40000 },
+    {
+      id: "o3", customer: "Mas Eko", type: "Bungkus", lele: 0, ayam: 0, bandeng: 0, nasi: 1, payment: "Tunai", amount: 12000,
+      items: [{ id: "menu-5", menuItemId: "5", name: "Tahu", unitPrice: 2000, qty: 3, subtotal: 6000 }, { id: "menu-1", menuItemId: "1", name: "Nasi Putih", unitPrice: 5000, qty: 1, subtotal: 5000 }],
+    },
   ],
   deliveries: [{ id: "gofood", name: "GoFood", orders: 12, sales: 600000, fee: 20 }],
   expenses: [{ id: "e1", description: "Gas", amount: 60000 }, { id: "e2", description: "Es batu", amount: 37000 }],
@@ -92,6 +96,7 @@ test("detail laporan menampilkan isi tiap langkah", async () => {
   expect(within(closing).getByText("GoFood")).toBeTruthy();
   expect(within(closing).getByText("Es batu")).toBeTruthy();
   expect(within(closing).getByText("Pak Andi")).toBeTruthy();
+  expect(screen.getByText("3 tahu, 1 nasi putih")).toBeTruthy();
 });
 
 test("admin bisa minta revisi dengan alasan", async () => {

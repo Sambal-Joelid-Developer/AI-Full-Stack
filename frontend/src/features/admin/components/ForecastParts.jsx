@@ -61,11 +61,11 @@ export function EvaluationCard() {
       {models.length ? (
         <>
           <dl className="grid gap-3 sm:grid-cols-2">
-            {models.map(({ id, name, mae, wape, current }) => (
-              <div key={id} className={`rounded-xl border p-4 ${current ? "border-dash-accent bg-pill-yellow-bg/60" : "border-dash-line"}`}>
+            {models.map(({ id, name, mae, wape, usedFor }) => (
+              <div key={id} className="rounded-xl border border-dash-line p-4">
                 <dt className="text-sm font-semibold text-dash-ink">
                   {name}
-                  {current && <span className="ml-2 text-xs font-medium text-pill-yellow">dipakai sekarang</span>}
+                  <span className="ml-2 text-xs font-medium text-pill-yellow">untuk {usedFor}</span>
                 </dt>
                 <dd className="mt-3 grid grid-cols-2 gap-2 text-xs text-dash-muted">
                   <span>MAE<strong className="block text-xl font-bold text-dash-ink tabular">{decimal.format(mae)}</strong></span>
@@ -76,7 +76,7 @@ export function EvaluationCard() {
           </dl>
           <p className="mt-4 text-xs leading-relaxed text-dash-muted">
             MAE adalah rata-rata meleset per hari dalam satuan bahan, WAPE adalah persentase meleset dari total pemakaian. Makin kecil makin baik.
-            Selisih keduanya kecil, jadi rata-rata 28 hari sudah layak dipakai sampai layanan AI disambungkan.
+            Selisih keduanya kecil, jadi cabang yang belum punya model tetap layak memakai rata-rata 28 hari.
           </p>
         </>
       ) : (

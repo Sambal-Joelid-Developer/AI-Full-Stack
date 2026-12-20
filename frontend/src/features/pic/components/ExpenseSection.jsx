@@ -1,6 +1,6 @@
 import { Plus, Trash2 } from "lucide-react";
 import { formatRupiah, toNumber } from "../../../utils/closingCalculations";
-import { NumberInput, SectionCard } from "./ClosingFields";
+import { RupiahInput, SectionCard } from "./ClosingFields";
 
 export default function ExpenseSection({ expenses, onChange }) {
   function addExpense() {
@@ -84,16 +84,10 @@ export default function ExpenseSection({ expenses, onChange }) {
                 </td>
 
                 <td data-label="Nominal">
-                  <NumberInput
+                  <RupiahInput
                     value={expense.amount}
-                    label="Nominal pengeluaran"
-                    onChange={(value) =>
-                      updateExpense(
-                        expense.id,
-                        "amount",
-                        value,
-                      )
-                    }
+                    label={`Nominal ${expense.description || "pengeluaran"}`}
+                    onChange={(value) => updateExpense(expense.id, "amount", value)}
                   />
                 </td>
 
