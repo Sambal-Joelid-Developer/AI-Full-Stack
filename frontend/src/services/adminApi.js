@@ -82,8 +82,8 @@ export const updateConversation = (id, body) => adminRequest(`/admin/whatsapp/${
 export const simulateIncoming = (body) => adminRequest("/admin/whatsapp/simulation", { method: "POST", body });
 
 // File Excel diunduh lewat fetch karena butuh token login.
-export async function downloadRecapExcel(params) {
-  const response = await send("/admin/recap/excel", { params });
+async function downloadExcel(path, params, fileName) {
+  const response = await send(path, { params });
   if (!response.ok) {
     const result = await response.json().catch(() => null);
     throw new Error(result?.message || "Excel gagal dibuat. Coba lagi.");
@@ -91,10 +91,17 @@ export async function downloadRecapExcel(params) {
 
   const url = URL.createObjectURL(await response.blob());
   const link = Object.assign(document.createElement("a"), {
-    href: url, download: `rekap-sambal-joelid-${params.from}-${params.to}.xlsx`,
+    href: url, download: `${fileName}.xlsx`,
   });
   document.body.append(link);
   link.click();
   link.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
+
+export const downloadRecapExcel = (params) => (
+  downloadExcel("/admin/recap/excel", params, `rekap-sambal-joelid-${params.from}-${params.to}`)
+);
+export const downloadMonthlyExcel = ({ month, branch }) => (
+  downloadExcel("/admin/recap/excel/monthly", { month, branchId: branch.id }, `laporan-${branch.name.toLowerCase().replace(/[^a-z\d]+/g, "-")}-${month}`)
+);

@@ -28,7 +28,7 @@ export function pasangApi(jawab) {
     const jawaban = await jawab(permintaan);
     let hasil = jawaban?.[GAGAL] ? jawaban : structuredClone(jawaban);
     if (hasil === undefined && permintaan.path === "/admin/whatsapp") hasil = INBOX_KOSONG;
-    if (hasil === undefined && permintaan.path === "/admin/recap/excel") hasil = "file excel";
+    if (hasil === undefined && permintaan.path.startsWith("/admin/recap/excel")) hasil = "file excel";
     if (hasil === undefined) hasil = gagal(404, "Tidak ditemukan.");
     if (hasil === null) hasil = {};
     const status = hasil[GAGAL] ? hasil.status : 200;
