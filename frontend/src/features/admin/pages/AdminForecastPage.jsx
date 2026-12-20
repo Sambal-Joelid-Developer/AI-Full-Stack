@@ -67,7 +67,7 @@ export default function AdminForecastPage() {
     <>
       <PageHeader
         title="Prediksi & Rekomendasi"
-        description="Perkiraan kebutuhan stok dari model AI untuk Cervino, dan rata-rata pemakaian 28 hari terakhir untuk semua cabang."
+        description="Perkiraan kebutuhan stok tiap cabang beserta ringkasan dari AI."
         actions={(
           <>
             <label className="flex items-center gap-2 text-[13px] font-semibold">
@@ -102,7 +102,7 @@ export default function AdminForecastPage() {
             </div>
           )}
         </DataState>
-        <EvaluationCard />
+        <EvaluationCard usesModel={Boolean(model.data?.usesModel)} />
       </div>
     </>
   );
