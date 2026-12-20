@@ -258,3 +258,23 @@ test('tanpa AI_API_KEY inbox tetap jalan seperti biasa', async () => {
   assert.equal((await inbox()).bot, false);
   assert.equal((await percakapan(id)).needsReply, true);
 });
+
+test('selama panel WhatsApp luar dipakai, AI diam dan alamat panelnya cuma dikirim ke admin', async () => {
+  process.env.WHATSAPP_PANEL_URL = ' https://panel.tes \n';
+  try {
+    const id = await masuk('Ada lele?');
+    await pastikanDiam(id, 1);
+    assert.equal(keAi.length, 0);
+    assert.deepEqual(await inbox(), {
+      connected: true, missing: [], problem: null, bot: false, panelUrl: 'https://panel.tes', conversations: [],
+    });
+    const pelanggan = await buatAkun(pool, { role: 'customer' });
+    const res = await kirim('get', '/admin/whatsapp', pelanggan);
+    assert.equal(res.status, 403);
+    assert.doesNotMatch(JSON.stringify(res.body), /panel\.tes/);
+  } finally {
+    delete process.env.WHATSAPP_PANEL_URL;
+  }
+  assert.equal((await inbox()).panelUrl, null);
+  assert.equal((await inbox()).conversations.length, 1);
+});

@@ -6,7 +6,7 @@ import { isAiReady } from './aiClient.js';
 import { answerCustomer } from './chatbotService.js';
 import { readEvent } from './wahaClient.js';
 import { explainFailure } from './whatsappClient.js';
-import { getMissingEnv, getProblem, hasReplyLimit, isConnected, markAsRead } from './whatsappGateway.js';
+import { getMissingEnv, getPanelUrl, getProblem, hasReplyLimit, isConnected, markAsRead } from './whatsappGateway.js';
 import { deliver } from './whatsappSender.js';
 
 const REPLY_WINDOW = 24 * 60 * 60 * 1000;
@@ -34,9 +34,17 @@ const getConversation = async (id) => {
 };
 
 export const getInbox = async () => {
+  const panelUrl = getPanelUrl();
+  if (panelUrl) return { connected: true, missing: [], problem: null, bot: false, panelUrl, conversations: [] };
+
   const [problem, conversations] = await Promise.all([getProblem(), whatsappModel.listConversations(isSimulating())]);
   return {
-    connected: isConnected(), missing: getMissingEnv(), problem, bot: isAiReady(), conversations: conversations.map(toConversation),
+    connected: isConnected(),
+    missing: getMissingEnv(),
+    problem,
+    bot: isAiReady(),
+    panelUrl,
+    conversations: conversations.map(toConversation),
   };
 };
 
@@ -77,6 +85,8 @@ export const changeConversation = async (id, value) => {
 // AI menjawab di belakang, supaya webhook tidak menunggu. Di Vercel waitUntil menjaga fungsinya tetap hidup.
 const receive = async (message) => {
   const saved = await whatsappModel.saveIncoming(message);
+  // Panel luar punya AI sendiri. Kalau dua-duanya menjawab, pelanggan dapat dua balasan.
+  if (getPanelUrl()) return saved.idConversation;
   waitUntil(answerCustomer(saved).catch((err) => console.error('Chatbot berhenti:', err.message)));
   return saved.idConversation;
 };
