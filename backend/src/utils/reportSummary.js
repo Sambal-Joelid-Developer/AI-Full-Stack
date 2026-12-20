@@ -9,12 +9,29 @@ export const sumBy = (rows, field) => rows.reduce((total, row) => total + (Numbe
 // Tanpa ini 0,1 + 0,2 dianggap tidak sama dengan 0,3.
 export const round = (value) => Math.round(value * 1000) / 1000;
 
+const normalize = (name) => name.trim().toLowerCase();
+
+// Bahan yang dipilih dari daftar menu ID-nya menu-<nomor>, jadi dikenali dari namanya, misalnya "Bandeng Presto".
+const getProduct = ({ id, name }) => {
+  if (PRODUCTS.includes(id)) return id;
+  if (!id.startsWith('menu-')) return null;
+  return PRODUCTS.find((product) => `${normalize(name)} `.startsWith(`${product} `)) ?? null;
+};
+
+// Pesanan baru punya rincian menu, pesanan lama cuma punya jumlah per produk.
+const getSold = ({ id, name }, product, orders) => orders.reduce((total, order) => {
+  if (id === product || !order.items) return total + (Number(order[product]) || 0);
+  return total + sumBy(order.items.filter((item) => item.id === id || normalize(item.name) === normalize(name)), 'qty');
+}, 0);
+
 // Bahan yang tidak tercatat di pesanan (beras dan bahan tambahan) tidak punya selisih.
-export const getDifference = ({ id, initial, actual }, { stockDeliveries, orders }) => {
-  if (!PRODUCTS.includes(id) || isBlank(initial) || isBlank(actual)) return 0;
+export const getDifference = (stock, { stockDeliveries, orders }) => {
+  const { id, initial, actual } = stock;
+  const product = getProduct(stock);
+  if (!product || isBlank(initial) || isBlank(actual)) return 0;
 
   const incoming = sumBy(stockDeliveries.filter(({ materialId }) => materialId === id), 'quantity');
-  return round(actual - (initial + incoming - sumBy(orders, id)));
+  return round(actual - (initial + incoming - getSold(stock, product, orders)));
 };
 
 export const getTotals = ({ orders, deliveries, expenses }) => ({
