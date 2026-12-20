@@ -1,3 +1,4 @@
+import { getStoreMenu } from '../models/menuModel.js';
 import { listReportsForRecap } from '../models/reportModel.js';
 import { getListedStores } from '../models/storeModel.js';
 import { listActivePics } from '../models/userModel.js';
@@ -88,5 +89,23 @@ export const getRecap = async ({ from, to, branchId }) => {
     daily: sent.map((report) => ({
       date: report.date, branchId: report.branchId, branchName: report.branchName, ...sumReports([report]),
     })),
+  };
+};
+
+// Laporan satu cabang selama sebulan, satu baris per tanggal. Yang belum terkirim tidak punya closing.
+export const getMonthlyReports = async ({ month, branchId }) => {
+  const [store] = pickStores(await getListedStores(), branchId);
+  const from = `${month}-01`;
+  const to = shiftDate(`${shiftDate(from, 31).slice(0, 7)}-01`, -1);
+  const [reports, menu] = await Promise.all([listReportsForRecap({ from, to, branchId }), getStoreMenu(branchId)]);
+
+  return {
+    month,
+    branchName: store.nama_cabang,
+    menu,
+    days: getDatesBetween(from, to).map((date) => {
+      const report = reports.find((item) => item.date === date);
+      return { date, status: report?.status ?? null, closing: report?.closing ?? null };
+    }),
   };
 };

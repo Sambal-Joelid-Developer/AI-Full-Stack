@@ -119,6 +119,25 @@ const adminDocs = {
       },
     }),
   },
+  '/admin/recap/excel/monthly': {
+    get: recap('downloadMonthlyRecap', 'Unduh Excel bulanan satu cabang', {
+      description: 'Satu tab per tanggal, susunannya mengikuti buku catatan harian cabang: pesanan per pelanggan, stok tiap menu, lalu uang masuk dan keluar. ONLINE / LAIN adalah stok terpakai yang tidak tercatat di pesanan langsung. Laporan yang belum dikirim tidak dimasukkan.',
+      parameters: [
+        query('month', 'Wajib, contoh 2026-12.', { type: 'string', example: '2026-12' }),
+        query('branchId', 'Wajib.', { type: 'string', example: 'cabang-cervino' }),
+      ],
+      responses: {
+        200: {
+          description: 'File .xlsx.',
+          content: {
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { schema: { type: 'string', format: 'binary' } },
+          },
+        },
+        400: invalid,
+        404: branchNotFound,
+      },
+    }),
+  },
   '/admin/recap/excel': {
     get: recap('downloadRecap', 'Unduh rekap sebagai Excel', {
       description: 'Tiga sheet: Ringkasan, Harian, dan Stok. Angkanya dari hitungan yang sama dengan /admin/recap.',

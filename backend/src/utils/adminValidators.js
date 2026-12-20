@@ -11,6 +11,11 @@ const branchId = Joi.string().max(50).label('Cabang');
 
 export const dashboardSchema = schema({ date });
 export const forecastSchema = schema({ branchId });
+export const monthlyRecapSchema = schema({
+  month: Joi.string().pattern(/^20\d{2}-(0[1-9]|1[0-2])$/).required().label('Bulan')
+    .messages({ 'string.pattern.base': 'Bulan tidak valid, contoh 2026-12.' }),
+  branchId: branchId.required(),
+});
 
 // Tanpa tanggal berarti bulan berjalan.
 export const recapSchema = schema({ from: date, to: date, branchId }).custom(({ from, to, ...rest }, helpers) => {
