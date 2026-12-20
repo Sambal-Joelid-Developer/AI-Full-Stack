@@ -1,20 +1,23 @@
 import { setTimeout as wait } from 'node:timers/promises';
 
-// Satu-satunya tempat yang menghubungi layanan tim AI (model stok dan ringkasan Gemini).
+// Satu-satunya tempat yang menghubungi layanan tim AI (model stok dan ringkasan Gemini). Boleh tidak dipakai:
+// tanpa AI_SERVICE_API_KEY, halaman Prediksi jalan dengan rata-rata 28 hari dan ringkasan dari AI_API_KEY.
 const DEFAULT_URL = 'https://hafourenai-sambal-joelid-ai.hf.space';
-// Layanannya bisa tertidur kalau lama tidak dipakai, jadi prediksi diberi waktu lebih panjang.
-const FORECAST_TIMEOUT = 60_000;
-const SUMMARY_TIMEOUT = 35_000;
+// Kalau terlalu lama, halaman memakai rata-rata 28 hari, jadi tidak perlu ditunggu sampai layanannya bangun.
+const FORECAST_TIMEOUT = 25_000;
+const SUMMARY_TIMEOUT = 25_000;
 const RETRY_WAIT = 3_000;
 const RETRYABLE = [502, 503, 504];
 
-export const isStockModelReady = () => Boolean(process.env.AI_SERVICE_API_KEY);
+// Spasi atau baris baru sering ikut tersalin waktu kunci ditempel di Vercel.
+const getKey = () => process.env.AI_SERVICE_API_KEY?.trim() ?? '';
+export const isStockModelReady = () => Boolean(getKey());
 
 const post = async (path, body, timeout) => {
-  const baseUrl = (process.env.AI_SERVICE_URL || DEFAULT_URL).replace(/\/+$/, '');
+  const baseUrl = (process.env.AI_SERVICE_URL?.trim() || DEFAULT_URL).replace(/\/+$/, '');
   const request = () => fetch(`${baseUrl}${path}`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json', 'X-API-Key': process.env.AI_SERVICE_API_KEY },
+    headers: { 'Content-Type': 'application/json', 'X-API-Key': getKey() },
     body: JSON.stringify(body),
     signal: AbortSignal.timeout(timeout),
   });

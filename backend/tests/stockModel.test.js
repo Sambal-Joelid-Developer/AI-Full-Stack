@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, beforeEach, test } from 'node:test';
 import { CERVINO_HISTORY } from '../src/data/cervinoHistory.js';
+import { summarizeStock } from '../src/services/stockSummaryService.js';
 import { MODEL_MENUS } from '../src/utils/modelHistory.js';
 import { getOperationalDate, shiftDate } from '../src/utils/reportDate.js';
 import { buatKlien } from './helpers/client.js';
@@ -20,10 +21,16 @@ const pic = await buatAkun(pool, { role: 'pic_cabang', id_store: 'cabang-cervino
 let keAi;
 let prediksi;
 let narasi;
+let keGroq;
+let groq;
 const jawab = (body, status = 200) => ({ ok: status < 400, status, json: async () => body });
 globalThis.fetch = async (url, { headers, body }) => {
-  const path = url.replace('https://ai.tes', '');
   const isi = JSON.parse(body);
+  if (url.startsWith('https://groq.tes')) {
+    keGroq.push({ url, headers, body: isi });
+    return groq(isi);
+  }
+  const path = url.replace('https://ai.tes', '');
   keAi.push({ path, headers, body: isi });
   return path === '/api/v1/forecast' ? prediksi(isi) : narasi(isi);
 };
@@ -36,6 +43,8 @@ const hasilModel = ({ tanggal, hari_habis_14: habis }, ubah = {}) => jawab({
   ...ubah,
 });
 
+const jawabGroq = (ringkasan, rekomendasi = []) => jawab({ choices: [{ message: { content: JSON.stringify({ ringkasan, rekomendasi }) } }] });
+
 let nomor = 0;
 beforeEach(async () => {
   await pool.query('DELETE FROM daily_reports');
@@ -44,9 +53,11 @@ beforeEach(async () => {
   narasi = ({ cabang, tanggal }) => jawab({
     ringkasan: 'Nasi Putih paling banyak terpakai.', rekomendasi: ['Siapkan Nasi Putih lebih dulu.'], cabang, tanggal, sumber: 'gemini', model: 'gemini-3.5-flash-lite',
   });
+  keGroq = [];
+  groq = () => jawabGroq('Nasi Putih paling banyak terpakai.', ['Siapkan Nasi Putih lebih dulu.']);
   nomor += 1;
   // Kunci dibedakan tiap tes supaya hasil yang tersimpan dari tes sebelumnya tidak terpakai.
-  Object.assign(process.env, { AI_SERVICE_URL: 'https://ai.tes/', AI_SERVICE_API_KEY: `kunci-tes-${nomor}` });
+  Object.assign(process.env, { AI_SERVICE_URL: 'https://ai.tes/', AI_SERVICE_API_KEY: `kunci-tes-${nomor}`, AI_API_KEY: 'kunci-groq', AI_BASE_URL: 'https://groq.tes/v1' });
 });
 
 const minta = (query = '?branchId=cabang-cervino', akun = admin) => kirim('get', `/admin/forecast/model${query}`, akun);
@@ -56,8 +67,8 @@ const ambil = async (query) => {
   return res.body.data;
 };
 
-// Laporan Cervino yang mencatat 30 menu model, masing-masing terpakai 4.
-const laporanLengkap = async (tanggal, buang = []) => {
+// Laporan cabang yang mencatat 30 menu model, masing-masing terpakai 4.
+const laporanLengkap = async (tanggal, buang = [], cabang = 'cabang-cervino') => {
   const isi = contohLaporan((closing) => {
     closing.stocks = MODEL_MENUS.filter(({ code }) => !buang.includes(code)).map(({ code, name }) => ({
       id: code, name, unit: 'porsi', initial: '10', note: '', actual: code === 'ati' ? '0' : '6', reason: '',
@@ -65,8 +76,8 @@ const laporanLengkap = async (tanggal, buang = []) => {
     closing.stockDeliveries = [];
   });
   await pool.query(
-    "INSERT INTO daily_reports (id_store, id_user, tanggal, isi, status, submitted_at) VALUES ('cabang-cervino', $1, $2, $3, 'submitted', NOW())",
-    [pic.id_user, tanggal, isi],
+    "INSERT INTO daily_reports (id_store, id_user, tanggal, isi, status, submitted_at) VALUES ($4, $1, $2, $3, 'submitted', NOW())",
+    [pic.id_user, tanggal, isi, cabang],
   );
 };
 
@@ -114,7 +125,8 @@ test('model dipanggil dari server dengan catatan Cervino yang berurutan', async 
 
 test('ringkasan Gemini dibuat dari hasil model dengan nama menu yang dikenal', async () => {
   const data = await ambil();
-  assert.deepEqual(data.summary, { text: 'Nasi Putih paling banyak terpakai.', recommendations: ['Siapkan Nasi Putih lebih dulu.'], byGemini: true });
+  assert.deepEqual(data.summary, { text: 'Nasi Putih paling banyak terpakai.', recommendations: ['Siapkan Nasi Putih lebih dulu.'], source: 'gemini' });
+  assert.equal(keGroq.length, 0);
   const { path, body } = keAi[1];
   assert.equal(path, '/api/v1/narasi');
   assert.deepEqual(Object.keys(body).sort(), ['cabang', 'hasil', 'tanggal']);
@@ -122,7 +134,8 @@ test('ringkasan Gemini dibuat dari hasil model dengan nama menu yang dikenal', a
   assert.ok(!body.hasil.some(({ komoditas }) => komoditas === 'the_manis'));
 });
 
-test('prediksi tetap tampil walau ringkasannya gagal', async () => {
+test('prediksi tetap tampil walau semua ringkasannya gagal', async () => {
+  groq = () => jawab({}, 401);
   narasi = () => jawab({ error: { kode: 'SERVICE_UNAVAILABLE', pesan: 'mati' } }, 500);
   const data = await ambil();
   assert.equal(data.items.length, 30);
@@ -163,22 +176,88 @@ test('laporan yang bolong atau menunya kurang belum dipakai', async () => {
   assert.equal(data.reportDays, 3);
 });
 
-test('cabang selain Cervino belum didukung modelnya', async () => {
-  const data = await ambil('?branchId=cabang-rusun');
-  assert.deepEqual([data.supported, data.branchName], [false, 'Rusun']);
+// Menghapus kunci layanan tim AI: halaman cukup memakai AI_API_KEY yang sama dengan chatbot.
+const tanpaLayanan = () => { delete process.env.AI_SERVICE_API_KEY; };
+
+test('tanpa kunci layanan tim AI, angkanya dari rata-rata catatan Cervino dan ringkasannya dari AI_API_KEY', async () => {
+  tanpaLayanan();
+  const data = await ambil();
   assert.equal(keAi.length, 0);
+  assert.deepEqual([data.supported, data.usesModel, data.modelVersion, data.date, data.items.length], [true, false, null, '2026-11-01', 30]);
+
+  // Rata-rata 28 hari, ditambah cadangan 0,84 kali simpangan baku 14 hari untuk angka Siapkan (aturan cadangan tim AI).
+  const { used } = CERVINO_HISTORY.menus.ayam;
+  const rata = (isi) => isi.reduce((total, nilai) => total + nilai, 0) / isi.length;
+  const akhir = used.slice(-14);
+  const simpangan = Math.sqrt(akhir.reduce((total, nilai) => total + (nilai - rata(akhir)) ** 2, 0) / 13);
+  const ayam = data.items.find(({ name }) => name === 'Ayam');
+  assert.equal(ayam.prediction, Math.round(rata(used.slice(-28)) * 10) / 10);
+  assert.equal(ayam.suggestion, Math.ceil(rata(used.slice(-28)) + 0.84 * simpangan));
+  assert.equal(data.items.find(({ name }) => name === 'Nutrisari Jeruk').oftenOut, true);
+
+  assert.deepEqual(data.summary, { text: 'Nasi Putih paling banyak terpakai.', recommendations: ['Siapkan Nasi Putih lebih dulu.'], source: 'ai' });
+  const [{ url, headers, body }] = keGroq;
+  assert.equal(url, 'https://groq.tes/v1/chat/completions');
+  assert.equal(headers.Authorization, 'Bearer kunci-groq');
+  assert.match(body.messages.at(-1).content, /Nasi Putih/);
+  assert.doesNotMatch(JSON.stringify(data), /kunci-groq|groq\.tes/);
+});
+
+test('kunci layanan tim AI yang ditolak tidak membuat halaman gagal', async () => {
+  prediksi = () => jawab({ error: { kode: 'TIDAK_BERWENANG' } }, 401);
+  const data = await ambil();
+  assert.deepEqual([data.usesModel, data.items.length, data.summary.source], [false, 30, 'ai']);
+});
+
+test('ringkasan yang memuat angka karangan dibuang', async () => {
+  tanpaLayanan();
+  groq = () => jawabGroq('Siapkan 98765 porsi.');
+  // Cabang lain dulu belum pernah diringkas, jadi hasil tersimpan dari tes sebelumnya tidak terpakai.
+  for (let mundur = 8; mundur >= 1; mundur -= 1) await laporanLengkap(hari(mundur), [], 'cabang-rusun');
+  const data = await ambil('?branchId=cabang-rusun');
+  assert.equal(data.summary, null);
+  assert.equal(keGroq.length, 2);
+});
+
+test('klaim yang tidak didukung data dibuang', async () => {
+  const fakta = (tambahan) => ({
+    cabang: 'Uji', perlu_dikirim: [{ bahan: 'Tahu', satuan: 'pcs', perkiraan_terpakai: 60, sisa: 10, kirim: 50 }], ...tambahan,
+  });
+  const coba = async (kalimat, tambahan) => {
+    groq = () => jawabGroq('Tahu paling banyak dibutuhkan.', [kalimat]);
+    return summarizeStock(fakta(tambahan));
+  };
+  assert.equal(await coba('Pantau Tahu karena sering habis.'), null);
+  assert.equal(await coba('Tahu masih cukup.', { masih_cukup: ['Peda'] }), null);
+  assert.equal((await coba('Peda masih cukup, tidak perlu dikirim.', { masih_cukup: ['Peda'] })).source, 'ai');
+});
+
+test('cabang lain mendapat ringkasan AI dari laporannya sendiri', async () => {
+  const kosong = await ambil('?branchId=cabang-tebet');
+  assert.deepEqual([kosong.supported, kosong.branchName, kosong.summary], [false, 'PSPT', null]);
+  assert.equal(keGroq.length, 0);
+
+  for (let mundur = 8; mundur >= 1; mundur -= 1) await laporanLengkap(hari(mundur), [], 'cabang-tebet');
+  const data = await ambil('?branchId=cabang-tebet');
+  assert.deepEqual([data.supported, data.summary.source], [false, 'ai']);
+  assert.equal(keAi.length, 0);
+  // Nama staf, pelanggan, dan nominal tidak ikut terkirim.
+  assert.match(JSON.stringify(keGroq), /PSPT/);
+  assert.doesNotMatch(JSON.stringify(keGroq), /Budi|Bima|Dina|85000/);
   assert.equal((await minta('?branchId=tidak-ada')).status, 404);
 });
 
-test('kunci yang belum diisi dan layanan yang mati dijelaskan tanpa membocorkan apa pun', async () => {
-  delete process.env.AI_SERVICE_API_KEY;
-  const belum = await minta();
-  assert.equal(belum.status, 424);
-  assert.match(belum.body.message, /belum disambungkan/);
+test('tanpa AI_API_KEY pun prediksinya tetap tampil', async () => {
+  tanpaLayanan();
+  delete process.env.AI_API_KEY;
+  for (let mundur = 28; mundur >= 1; mundur -= 1) await laporanLengkap(hari(mundur));
+  const data = await ambil();
+  assert.deepEqual([data.items.length, data.summary, keGroq.length], [30, null, 0]);
+});
 
-  process.env.AI_SERVICE_API_KEY = 'kunci-salah';
-  prediksi = () => jawab({ error: { kode: 'TIDAK_BERWENANG', pesan: 'API key tidak valid.' } }, 401);
-  const salah = await minta();
-  assert.equal(salah.status, 424);
-  assert.doesNotMatch(JSON.stringify(salah.body), /kunci-salah|ai\.tes/);
+test('spasi atau baris baru yang ikut tersalin di kunci dibuang', async () => {
+  const kunci = process.env.AI_SERVICE_API_KEY;
+  process.env.AI_SERVICE_API_KEY = `  ${kunci}\n`;
+  await ambil();
+  assert.equal(keAi[0].headers['X-API-Key'], kunci);
 });

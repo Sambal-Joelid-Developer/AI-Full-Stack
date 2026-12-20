@@ -53,8 +53,8 @@ Masuk di https://sambal-joelid.vercel.app/login dengan akun Admin. Semua fitur a
 | ---------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | Dashboard              | Ringkasan hari ini: laporan yang sudah masuk, pemasukan, pesanan, dan cabang yang belum mulai mengisi laporan.                                                                                                                                                               |
 | Daftar Laporan         | Laporan tiap cabang per tanggal. Buka detailnya untuk mengecek angka. Kalau ada angka atau nota yang belum cocok, tekan **Minta revisi** dan tulis catatan untuk PIC.                                                                                                        |
-| Rekap Laporan          | Total pemasukan, pengeluaran, dan stok dari laporan yang sudah dikirim, per rentang tanggal dan per cabang. Tekan tombol unduh untuk mendapatkan file Excel dengan angka yang sama.                                                                                          |
-| Prediksi & Rekomendasi | Untuk Cervino: perkiraan pemakaian 30 menu dari model AI beserta ringkasan Gemini, lengkap dengan tanggal dan asal datanya. Untuk semua cabang: rekomendasi kiriman besok dari rata-rata pemakaian 28 hari terakhir, muncul setelah ada minimal 7 laporan terkirim.                                                                                                                |
+| Rekap Laporan          | Total pemasukan, pengeluaran, dan stok dari laporan yang sudah dikirim, per rentang tanggal dan per cabang. Tekan tombol unduh untuk mendapatkan file Excel dengan angka yang sama. Ada juga Excel bulanan per cabang dengan satu tab per tanggal, susunannya mengikuti buku catatan harian cabang.                                                                                          |
+| Prediksi & Rekomendasi | Ringkasan stok yang ditulis AI. Untuk Cervino: perkiraan pemakaian 30 menu, lengkap dengan tanggal dan asal datanya. Untuk semua cabang: rekomendasi kiriman besok dari rata-rata pemakaian 28 hari terakhir, muncul setelah ada minimal 7 laporan terkirim.                                                                                                                |
 | Menu Cabang            | Mengatur menu, harga, dan menu yang habis di tiap cabang. Perubahan langsung tampil di website.                                                                                                                                                                              |
 | Cabang & Akun          | Menambah dan mengubah cabang (nama, alamat, foto, link Google Maps, link GoFood), membuat akun PIC lewat **Tambah PIC**, menempatkan PIC di cabang, mengganti kata sandi, dan menonaktifkan akun. Satu cabang dipegang satu PIC. Kirim kata sandi ke PIC lewat chat pribadi. |
 | WhatsApp               | Membaca dan membalas chat pelanggan. Chatbot AI menjawab pertanyaan umum seperti menu, harga, dan cabang. Kalau pelanggan komplain, menanyakan pesanannya, atau minta bicara dengan orang, chat dialihkan ke Admin.                                                          |
@@ -67,7 +67,7 @@ Akun Admin pertama dibuat oleh developer lewat `npm run admin:create` di folder 
 - **Backend:** Node.js, Express 5, Joi, JWT, bcryptjs, ExcelJS, Swagger UI
 - **Database:** Neon PostgreSQL
 - **Chatbot WhatsApp:** WAHA atau WhatsApp Cloud API, dengan AI lewat API yang kompatibel dengan OpenAI (bawaannya Groq)
-- **Prediksi stok dan ringkasan:** model ensemble dan Gemini dari layanan tim AI (FastAPI di Hugging Face Spaces), dipanggil lewat backend Express
+- **Prediksi stok dan ringkasan:** rata-rata 28 hari dengan ringkasan dari AI yang sama dengan chatbot. Bisa memakai model ensemble dan Gemini dari layanan tim AI (FastAPI di Hugging Face Spaces) kalau kuncinya diisi. Semuanya dipanggil lewat backend Express
 - **Deploy:** Vercel (frontend dan backend di alamat terpisah) dan Neon
 
 ## Struktur Repo
@@ -107,15 +107,15 @@ cp .env.example .env.local    # isi VITE_API_URL=http://localhost:9000/api/v1
 npm run dev
 ```
 
-Prediksi model AI di halaman Admin butuh `AI_SERVICE_API_KEY` dari tim AI. Kuncinya hanya disimpan di server dan tidak pernah dikirim ke browser. Tanpa kunci itu, halaman tetap jalan dengan rata-rata 28 hari.
+Ringkasan AI di halaman Prediksi dan chatbot WhatsApp memakai `AI_API_KEY` yang sama. `AI_SERVICE_API_KEY` dari tim AI boleh dikosongkan. Kalau diisi, angka prediksi Cervino memakai model mereka, kalau tidak memakai rata-rata 28 hari. Semua kunci hanya disimpan di server dan tidak pernah dikirim ke browser.
 
 Pengaturan chatbot WhatsApp (`WAHA_*`, `WA_*`, `AI_API_KEY`, `AI_BASE_URL`, `AI_MODEL`) dan `VITE_WHATSAPP_NUMBER` boleh dikosongkan. Penjelasan tiap variabel ada di file `.env.example` masing-masing.
 
 ## Pengujian
 
 ```bash
-cd backend && npm test     # 141 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
-cd frontend && npm test    # 187 tes di 24 berkas
+cd backend && npm test     # 152 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
+cd frontend && npm test    # 189 tes di 24 berkas
 ```
 
 Hasil terakhir pada 20 Desember 2026: semua tes lulus.

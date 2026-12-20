@@ -31,16 +31,18 @@ const MODEL = {
     { name: "Nutrisari Jeruk", prediction: 9, suggestion: 14, oftenOut: true, fromModel: true },
     ...Array.from({ length: 28 }, (_, index) => ({ name: `Menu ${index + 1}`, prediction: 5, suggestion: 6, oftenOut: false, fromModel: index > 1 })),
   ],
-  summary: { text: "Nasi Putih paling banyak terpakai.", recommendations: ["Siapkan Nasi Putih lebih dulu."], byGemini: true },
+  summary: { text: "Nasi Putih paling banyak terpakai.", recommendations: ["Siapkan Nasi Putih lebih dulu."], source: "gemini" },
 };
 
 let catatan;
 let model;
+let rusun;
 
 beforeEach(() => {
   model = () => MODEL;
+  rusun = { branchId: "cabang-rusun", branchName: "Rusun", supported: false, summary: null };
   catatan = pasangApi(({ path, query }) => {
-    if (path === "/admin/forecast/model") return query.branchId === "cabang-rusun" ? { branchId: "cabang-rusun", branchName: "Rusun", supported: false } : model();
+    if (path === "/admin/forecast/model") return query.branchId === "cabang-rusun" ? rusun : model();
     if (path !== "/admin/forecast") return undefined;
     return query.branchId === "cabang-rusun" ? BELUM : SIAP;
   });
@@ -114,17 +116,27 @@ test("tabel model menampilkan 10 menu dulu, sisanya lewat tombol", async () => {
   expect(within(tabel).getAllByRole("row")).toHaveLength(31);
 });
 
-test("ringkasan Gemini ditandai, ringkasan cadangan tidak mengaku dari AI", async () => {
+test("ringkasan Gemini ditandai sebagai Gemini", async () => {
   await bukaAdmin("/admin/forecast");
   expect(await screen.findByText("Nasi Putih paling banyak terpakai.")).toBeTruthy();
   expect(screen.getByText("Siapkan Nasi Putih lebih dulu.")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Ringkasan dari Gemini" })).toBeTruthy();
+  expect(screen.getByText("untuk prediksi Cervino")).toBeTruthy();
+});
 
-  model = () => ({ ...MODEL, usesModel: false, summary: { ...MODEL.summary, byGemini: false } });
-  fireEvent.click(screen.getByRole("button", { name: "Hitung ulang" }));
-  expect(await screen.findByRole("heading", { name: "Ringkasan otomatis" })).toBeTruthy();
-  expect(screen.getByText(/modelnya sedang tidak bisa dipakai/i)).toBeTruthy();
-  expect(screen.queryByRole("heading", { name: "Ringkasan dari Gemini" })).toBeNull();
+test("rata-rata 28 hari tidak mengaku dari model AI", async () => {
+  model = () => ({
+    ...MODEL, usesModel: false, modelVersion: null, summary: { ...MODEL.summary, source: "ai" },
+    items: MODEL.items.map((item) => ({ ...item, fromModel: false })),
+  });
+  await bukaAdmin("/admin/forecast");
+  const tabel = await screen.findByRole("region", { name: "Perkiraan kebutuhan stok per menu" });
+  expect(within(within(tabel).getByText("Nasi Putih").closest("tr")).getByText("Normal")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Ringkasan dari AI" })).toBeTruthy();
+  expect(screen.getByText(/rata-rata pemakaian 28 hari terakhir, bukan dari model AI/)).toBeTruthy();
+  expect(screen.queryByText(/Gemini|di luar model/i)).toBeNull();
+  expect(screen.queryByRole("heading", { name: "Prediksi model AI" })).toBeNull();
+  expect(screen.queryByText("untuk prediksi Cervino")).toBeNull();
 });
 
 test("layanan AI yang mati tidak mengganggu prediksi rata-rata", async () => {
@@ -134,8 +146,11 @@ test("layanan AI yang mati tidak mengganggu prediksi rata-rata", async () => {
   expect(await screen.findByRole("region", { name: "Rekomendasi stok besok" })).toBeTruthy();
 });
 
-test("cabang yang belum didukung model diberi penjelasan", async () => {
+test("cabang selain Cervino mendapat ringkasan AI dari laporannya", async () => {
+  rusun = { ...rusun, summary: { text: "Lele paling banyak dibutuhkan.", recommendations: ["Kirim Lele 36 ekor."], source: "ai" } };
   await bukaAdmin("/admin/forecast?cabang=cabang-rusun");
-  expect(await screen.findByText(/baru dilatih dengan data Cervino/)).toBeTruthy();
-  expect(screen.queryByRole("region", { name: "Prediksi model AI per menu" })).toBeNull();
+  expect(await screen.findByText("Kirim Lele 36 ekor.")).toBeTruthy();
+  expect(screen.getByRole("heading", { name: "Ringkasan dari AI" })).toBeTruthy();
+  expect(screen.getByText(/Perkiraan per menu baru ada untuk Cervino/)).toBeTruthy();
+  expect(screen.queryByRole("region", { name: /per menu/ })).toBeNull();
 });

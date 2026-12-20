@@ -53,7 +53,8 @@ export function RecommendationTable({ materials }) {
   return <DataTable label="Rekomendasi stok besok" columns={COLUMNS} rows={materials.map((item) => ({ ...item, id: item.name }))} minWidth="36rem" />;
 }
 
-export function EvaluationCard() {
+// usesModel: model AI sedang dipakai di halaman ini. Kalau tidak, hasil ujinya tetap tampil tanpa keterangan dipakai.
+export function EvaluationCard({ usesModel }) {
   const { source, models } = FORECAST_EVALUATION;
 
   return (
@@ -61,11 +62,11 @@ export function EvaluationCard() {
       {models.length ? (
         <>
           <dl className="grid gap-3 sm:grid-cols-2">
-            {models.map(({ id, name, mae, wape, usedFor }) => (
+            {models.map(({ id, name, mae, wape, usedFor, isAiModel }) => (
               <div key={id} className="rounded-xl border border-dash-line p-4">
                 <dt className="text-sm font-semibold text-dash-ink">
                   {name}
-                  <span className="ml-2 text-xs font-medium text-pill-yellow">untuk {usedFor}</span>
+                  {(usesModel || !isAiModel) && <span className="ml-2 text-xs font-medium text-pill-yellow">untuk {usedFor}</span>}
                 </dt>
                 <dd className="mt-3 grid grid-cols-2 gap-2 text-xs text-dash-muted">
                   <span>MAE<strong className="block text-xl font-bold text-dash-ink tabular">{decimal.format(mae)}</strong></span>
