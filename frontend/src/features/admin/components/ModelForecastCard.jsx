@@ -43,13 +43,14 @@ function Source({ data }) {
   const range = `${formatLongDate(data.from)} sampai ${formatLongDate(data.to)}`;
   return (
     <div className="grid gap-1.5 text-xs leading-relaxed text-dash-muted">
-      {!data.usesModel && <p>Angkanya dari rata-rata pemakaian 28 hari terakhir, bukan dari model AI.</p>}
       {data.source === "reports" ? (
-        <p>Dihitung dari laporan Cervino di website, {range}.</p>
+        <p>Dihitung dari {!data.usesModel && "rata-rata "}laporan {data.branchName} di website, {range}{!data.usesModel && ", bukan dari model AI"}.</p>
       ) : (
+        <p>Dihitung dari {!data.usesModel && "rata-rata 28 hari terakhir di "}catatan harian Cervino yang disusun tim Data Science, {range}{!data.usesModel && ", bukan dari model AI"}.</p>
+      )}
+      {data.usesModel && data.source === "records" && (
         <p>
-          Dihitung dari catatan harian Cervino yang disusun tim Data Science, {range}. Catatan yang kosong ({formatCount(data.estimatedRows)} dari {formatCount(data.totalRows)}) diisi perkiraan.
-          Tanggalnya maju sendiri setelah laporan di website lengkap {data.requiredDays} hari berurutan untuk {data.items.length} menu, sekarang baru {data.reportDays} dari {data.requiredDays} hari.
+          Catatan yang kosong ({formatCount(data.estimatedRows)} dari {formatCount(data.totalRows)}) diisi perkiraan. Tanggalnya maju sendiri setelah laporan di website lengkap {data.requiredDays} hari berurutan untuk {data.items.length} menu, sekarang baru {data.reportDays} dari {data.requiredDays} hari.
         </p>
       )}
       <p>Angka Siapkan adalah kebutuhan sehari penuh dan belum dikurangi sisa stok.{data.usesModel && " Menu di luar model memakai nilai tengah 28 hari."}</p>
@@ -67,17 +68,12 @@ export default function ModelForecastCard({ forecast }) {
   return (
     <Card
       title={title}
-      description={ready && data.supported ? `Perkiraan pemakaian Cabang ${data.branchName} untuk ${formatLongDate(data.date)}.` : undefined}
+      description={ready && data.items.length ? `Perkiraan pemakaian Cabang ${data.branchName} untuk ${formatLongDate(data.date)}.` : undefined}
     >
       {error && <ErrorState message={error} onRetry={reload} />}
       {!error && !ready && <LoadingState label="Menyiapkan perkiraan dan ringkasan AI." />}
-      {ready && !data.supported && (
-        <div className="grid gap-4">
-          {data.summary && <Summary summary={data.summary} />}
-          <p className="text-sm text-dash-muted">Perkiraan per menu baru ada untuk Cervino. Cabang {data.branchName} memakai rata-rata pemakaian 28 hari di bawah ini.</p>
-        </div>
-      )}
-      {ready && data.supported && (
+      {ready && !data.items.length && <p className="text-sm text-dash-muted">Perkiraan per menu Cabang {data.branchName} muncul setelah laporannya cukup.</p>}
+      {ready && data.items.length > 0 && (
         <div className="grid gap-4">
           {data.summary && <Summary summary={data.summary} />}
           <DataTable

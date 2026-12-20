@@ -36,11 +36,13 @@ const percakapan = (id, needsReply) => ({
 
 let catatan;
 let gagalkanPspt;
+let laporanLama;
 
 let panelUrl;
 beforeEach(() => {
   panelUrl = null;
   gagalkanPspt = false;
+  laporanLama = false;
   catatan = pasangApi(({ path, query }) => {
     if (path === "/admin/dashboard") return dashboard(query.date ?? HARI_INI);
     if (gagalkanPspt && path === "/admin/forecast" && query.branchId === "cabang-pspt") return gagal(500, "Server sedang sibuk.");
@@ -48,6 +50,13 @@ beforeEach(() => {
       return {
         branches: [], branchId: "cabang-rusun", branchName: "Rusun", minimumDays: 7, availableDays: 7,
         lastReportDate: HARI_INI, ready: true,
+        materials: [{ name: "Lele", unit: "ekor", average: 24.9, remaining: 0, suggestion: 25, history: [], forecast: [] }],
+      };
+    }
+    if (path === "/admin/forecast" && laporanLama) {
+      return {
+        branches: [], branchId: "cabang-cervino", branchName: "Cervino", minimumDays: 7, availableDays: 0,
+        lastReportDate: "2026-10-31", ready: true, usesOldReports: true,
         materials: [{ name: "Lele", unit: "ekor", average: 24.9, remaining: 0, suggestion: 25, history: [], forecast: [] }],
       };
     }
@@ -157,4 +166,12 @@ test("ganti tanggal mengambil angka tanggal itu dan Excel ikut tanggal yang dipi
   klik.mockRestore();
   URL.createObjectURL = URL_ASLI.create;
   URL.revokeObjectURL = URL_ASLI.revoke;
+});
+
+test("perkiraan dari laporan lama tidak disebut prediksi besok di dashboard", async () => {
+  laporanLama = true;
+  await bukaAdmin("/admin/dashboard");
+  const kartu = (await screen.findByRole("heading", { name: "Prediksi stok besok" })).closest("section");
+  expect(await within(kartu).findByText(/baru 0 dari 7 hari laporan/)).toBeTruthy();
+  expect(within(kartu).queryByText(/Kirim 25 ekor/)).toBeNull();
 });

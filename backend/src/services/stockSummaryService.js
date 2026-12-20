@@ -11,7 +11,6 @@ rekomendasi: tepat satu kalimat untuk tiap poin berikut, tanpa tambahan lain. Tu
 // Tiap bagian data punya poinnya sendiri. Bagian yang kosong tidak disebut, supaya AI tidak mengarang isinya.
 const STEPS = {
   paling_dibutuhkan: 'Tiga menu teratas di paling_dibutuhkan beserta angka siapkan. Contoh: "Siapkan A 10, B 8, dan C 5."',
-  perlu_dikirim: 'Tiga bahan teratas di perlu_dikirim beserta angka kirim dan satuannya. Contoh: "Kirim A 10 pcs, B 8 porsi, dan C 5 ekor."',
   menu_sering_habis: 'Semua menu di menu_sering_habis. Contoh: "Pantau A dan B karena sering habis."',
   masih_cukup: 'Bahan di masih_cukup. Contoh: "A dan B masih cukup, tidak perlu dikirim."',
 };
@@ -26,7 +25,7 @@ const saved = new Map();
 const numbersIn = (text) => text.match(/\d+/g) ?? [];
 
 const namesOf = (facts) => Object.values(facts).filter(Array.isArray).flat()
-  .map((item) => (typeof item === 'string' ? item : item.menu ?? item.bahan));
+  .map((item) => (typeof item === 'string' ? item : item.menu));
 
 // true kalau AI bilang suatu menu sering habis atau masih cukup padahal datanya tidak begitu.
 const hasFalseClaim = (sentences, facts) => sentences.some((sentence) => CLAIMS.some(([pattern, key]) => (

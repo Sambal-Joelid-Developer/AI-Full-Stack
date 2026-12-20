@@ -14,7 +14,7 @@ const bahan = (name, unit, average, remaining, suggestion) => ({
 
 const SIAP = {
   branches: CABANG, branchId: "cabang-cervino", branchName: "Cervino", minimumDays: 7, availableDays: 20,
-  lastReportDate: HARI_INI, ready: true,
+  from: shiftDate(HARI_INI, -19), lastReportDate: HARI_INI, date: shiftDate(HARI_INI, 1), usesOldReports: false, ready: true,
   materials: [bahan("Lele", "ekor", 52, 16, 36), bahan("Beras", "kg", 6.4, 8, 0)],
 };
 const BELUM = {
@@ -23,7 +23,7 @@ const BELUM = {
 };
 
 const MODEL = {
-  branchId: "cabang-cervino", branchName: "Cervino", supported: true, source: "records",
+  branchId: "cabang-cervino", branchName: "Cervino", source: "records",
   date: "2026-11-01", from: "2026-05-01", to: "2026-10-31", totalRows: 5520, estimatedRows: 480,
   reportDays: 2, requiredDays: 28, modelVersion: "v2", usesModel: true,
   items: [
@@ -37,14 +37,16 @@ const MODEL = {
 let catatan;
 let model;
 let rusun;
+let prediksiRusun;
 
 beforeEach(() => {
   model = () => MODEL;
-  rusun = { branchId: "cabang-rusun", branchName: "Rusun", supported: false, summary: null };
+  prediksiRusun = BELUM;
+  rusun = { branchId: "cabang-rusun", branchName: "Rusun", items: [], summary: null };
   catatan = pasangApi(({ path, query }) => {
     if (path === "/admin/forecast/model") return query.branchId === "cabang-rusun" ? rusun : model();
     if (path !== "/admin/forecast") return undefined;
-    return query.branchId === "cabang-rusun" ? BELUM : SIAP;
+    return query.branchId === "cabang-rusun" ? prediksiRusun : SIAP;
   });
 });
 
@@ -133,7 +135,7 @@ test("rata-rata 28 hari tidak mengaku dari model AI", async () => {
   const tabel = await screen.findByRole("region", { name: "Perkiraan kebutuhan stok per menu" });
   expect(within(within(tabel).getByText("Nasi Putih").closest("tr")).getByText("Normal")).toBeTruthy();
   expect(screen.getByRole("heading", { name: "Ringkasan dari AI" })).toBeTruthy();
-  expect(screen.getByText(/rata-rata pemakaian 28 hari terakhir, bukan dari model AI/)).toBeTruthy();
+  expect(screen.getByText(/rata-rata 28 hari terakhir.*bukan dari model AI/)).toBeTruthy();
   expect(screen.queryByText(/Gemini|di luar model/i)).toBeNull();
   expect(screen.queryByRole("heading", { name: "Prediksi model AI" })).toBeNull();
   expect(screen.queryByText("untuk prediksi Cervino")).toBeNull();
@@ -146,11 +148,31 @@ test("layanan AI yang mati tidak mengganggu prediksi rata-rata", async () => {
   expect(await screen.findByRole("region", { name: "Rekomendasi stok besok" })).toBeTruthy();
 });
 
-test("cabang selain Cervino mendapat ringkasan AI dari laporannya", async () => {
-  rusun = { ...rusun, summary: { text: "Lele paling banyak dibutuhkan.", recommendations: ["Kirim Lele 36 ekor."], source: "ai" } };
+test("tampilan semua cabang sama: ringkasan, tabel per menu, grafik, dan rekomendasi", async () => {
+  rusun = {
+    branchId: "cabang-rusun", branchName: "Rusun", source: "reports", usesModel: false, modelVersion: null,
+    date: shiftDate(HARI_INI, 1), from: shiftDate(HARI_INI, -19), to: HARI_INI,
+    items: [{ name: "Lele", prediction: 52, suggestion: 60, oftenOut: false, fromModel: false }],
+    summary: { text: "Lele paling banyak dibutuhkan.", recommendations: ["Siapkan Lele 60."], source: "ai" },
+  };
+  prediksiRusun = { ...SIAP, branchId: "cabang-rusun", branchName: "Rusun" };
   await bukaAdmin("/admin/forecast?cabang=cabang-rusun");
-  expect(await screen.findByText("Kirim Lele 36 ekor.")).toBeTruthy();
-  expect(screen.getByRole("heading", { name: "Ringkasan dari AI" })).toBeTruthy();
-  expect(screen.getByText(/Perkiraan per menu baru ada untuk Cervino/)).toBeTruthy();
-  expect(screen.queryByRole("region", { name: /per menu/ })).toBeNull();
+  expect(await screen.findByRole("heading", { name: "Ringkasan dari AI" })).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Perkiraan kebutuhan stok per menu" })).toBeTruthy();
+  expect(screen.getByText(/Dihitung dari rata-rata laporan Rusun/)).toBeTruthy();
+  expect(screen.getByRole("figure", { name: /Lele/ })).toBeTruthy();
+  expect(screen.getByRole("region", { name: "Rekomendasi stok besok" })).toBeTruthy();
+});
+
+test("perkiraan dari laporan lama ditandai dan tidak disebut untuk besok", async () => {
+  const tulis = vi.fn(async () => {});
+  vi.stubGlobal("navigator", { ...navigator, clipboard: { writeText: tulis } });
+  prediksiRusun = { ...SIAP, branchName: "Rusun", availableDays: 2, usesOldReports: true, from: "2026-10-03", lastReportDate: "2026-10-31", date: "2026-11-01" };
+  await bukaAdmin("/admin/forecast?cabang=cabang-rusun");
+  expect((await screen.findByRole("note")).textContent).toMatch(/baru ada 2 laporan.*3 Oktober 2026.*31 Oktober 2026/);
+  expect(screen.getByRole("heading", { name: "Rekomendasi Minggu, 1 November 2026" })).toBeTruthy();
+  expect(screen.queryByRole("heading", { name: "Rekomendasi besok" })).toBeNull();
+  fireEvent.click(screen.getByRole("button", { name: "Salin untuk dikirim ke gudang" }));
+  await waitFor(() => expect(tulis).toHaveBeenCalled());
+  expect(tulis.mock.calls[0][0]).toMatch(/Minggu, 1 November 2026/);
 });

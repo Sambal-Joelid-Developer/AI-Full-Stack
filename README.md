@@ -54,7 +54,7 @@ Masuk di https://sambal-joelid.vercel.app/login dengan akun Admin. Semua fitur a
 | Dashboard              | Ringkasan hari ini: laporan yang sudah masuk, pemasukan, pesanan, dan cabang yang belum mulai mengisi laporan.                                                                                                                                                               |
 | Daftar Laporan         | Laporan tiap cabang per tanggal. Buka detailnya untuk mengecek angka. Kalau ada angka atau nota yang belum cocok, tekan **Minta revisi** dan tulis catatan untuk PIC.                                                                                                        |
 | Rekap Laporan          | Total pemasukan, pengeluaran, dan stok dari laporan yang sudah dikirim, per rentang tanggal dan per cabang. Tekan tombol unduh untuk mendapatkan file Excel dengan angka yang sama. Ada juga Excel bulanan per cabang dengan satu tab per tanggal, susunannya mengikuti buku catatan harian cabang.                                                                                          |
-| Prediksi & Rekomendasi | Ringkasan stok yang ditulis AI. Untuk Cervino: perkiraan pemakaian 30 menu, lengkap dengan tanggal dan asal datanya. Untuk semua cabang: rekomendasi kiriman besok dari rata-rata pemakaian 28 hari terakhir, muncul setelah ada minimal 7 laporan terkirim.                                                                                                                |
+| Prediksi & Rekomendasi | Tampilannya sama untuk semua cabang: ringkasan stok yang ditulis AI, perkiraan pemakaian per menu lengkap dengan tanggal dan asal datanya, grafik, dan rekomendasi kiriman besok dari rata-rata pemakaian 28 hari terakhir, muncul setelah ada minimal 7 laporan terkirim.                                                                                                                |
 | Menu Cabang            | Mengatur menu, harga, dan menu yang habis di tiap cabang. Perubahan langsung tampil di website.                                                                                                                                                                              |
 | Cabang & Akun          | Menambah dan mengubah cabang (nama, alamat, foto, link Google Maps, link GoFood), membuat akun PIC lewat **Tambah PIC**, menempatkan PIC di cabang, mengganti kata sandi, dan menonaktifkan akun. Satu cabang dipegang satu PIC. Kirim kata sandi ke PIC lewat chat pribadi. |
 | WhatsApp               | Membaca dan membalas chat pelanggan. Chatbot AI menjawab pertanyaan umum seperti menu, harga, dan cabang. Kalau pelanggan komplain, menanyakan pesanannya, atau minta bicara dengan orang, chat dialihkan ke Admin.                                                          |
@@ -114,8 +114,8 @@ Pengaturan chatbot WhatsApp (`WAHA_*`, `WA_*`, `AI_API_KEY`, `AI_BASE_URL`, `AI_
 ## Pengujian
 
 ```bash
-cd backend && npm test     # 153 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
-cd frontend && npm test    # 189 tes di 24 berkas
+cd backend && npm test     # 156 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
+cd frontend && npm test    # 191 tes di 24 berkas
 ```
 
 Hasil terakhir pada 20 Desember 2026: semua tes lulus.
@@ -127,8 +127,8 @@ Hasil terakhir pada 20 Desember 2026: semua tes lulus.
 
 ## Keterbatasan Saat Ini
 
-- Model AI baru dilatih dengan data Cervino. Cabang lain memakai rata-rata 28 hari.
-- Laporan Cervino di website belum mencapai 28 hari berurutan untuk 30 menu. Sampai lengkap, model memakai catatan harian Mei sampai Oktober 2026 dari tim Data Science, jadi prediksinya untuk 1 November 2026.
+- Model tim AI hanya dilatih dengan data Cervino dan baru dipakai kalau `AI_SERVICE_API_KEY` diisi. Selain itu semua cabang memakai rata-rata 28 hari.
+- Cabang yang belum mengirim 7 laporan dalam 28 hari terakhir memakai 28 laporan terakhirnya. Tanggalnya ditulis di halaman, jadi tidak disebut untuk besok.
 
 
 
