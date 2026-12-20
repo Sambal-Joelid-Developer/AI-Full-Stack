@@ -1,6 +1,6 @@
 import { useState } from "react";
 import { useSearchParams } from "react-router-dom";
-import { CalendarClock, Copy, RefreshCw } from "lucide-react";
+import { CalendarClock, Copy, History, RefreshCw } from "lucide-react";
 import Button from "../../../components/dashboard/Button";
 import Card from "../../../components/dashboard/Card";
 import { DataState, EmptyState } from "../../../components/dashboard/Feedback";
@@ -9,19 +9,31 @@ import PageHeader from "../../../components/dashboard/PageHeader";
 import useApi from "../../../hooks/useApi";
 import useToast from "../../../hooks/useToast";
 import { getForecast, getModelForecast } from "../../../services/adminApi";
-import { getOperationalDate, shiftDate } from "../../../utils/reportDate";
 import { formatLongDate, formatQuantity } from "../../../utils/reportFormatters";
 import { EvaluationCard, RecommendationTable, UsageChart } from "../components/ForecastParts";
 import ModelForecastCard from "../components/ModelForecastCard";
 
-function warehouseText({ branchName, materials }) {
-  const tomorrow = formatLongDate(shiftDate(getOperationalDate(), 1));
+function warehouseText({ branchName, date, from, lastReportDate, usesOldReports, materials }) {
   const needed = materials.filter(({ suggestion }) => suggestion > 0);
   return [
-    `Kiriman stok untuk Cabang ${branchName}, ${tomorrow}:`,
+    `Kiriman stok untuk Cabang ${branchName}, ${formatLongDate(date)}:`,
     ...(needed.length ? needed.map(({ name, suggestion, unit }) => `- ${name}: ${formatQuantity(suggestion, unit)}`) : ["Semua bahan masih cukup."]),
-    "Dihitung dari rata-rata pemakaian 28 hari terakhir.",
+    usesOldReports
+      ? `Dihitung dari laporan lama, ${formatLongDate(from)} sampai ${formatLongDate(lastReportDate)}. Cek sisa stok dulu sebelum dikirim.`
+      : "Dihitung dari rata-rata pemakaian 28 hari terakhir.",
   ].join("\n");
+}
+
+function OldReportsNote({ data }) {
+  return (
+    <p role="note" className="flex gap-3 rounded-xl border border-dash-accent bg-pill-yellow-bg/60 p-4 text-sm leading-relaxed text-dash-ink">
+      <History aria-hidden="true" className="mt-0.5 size-4 shrink-0 text-pill-yellow" />
+      <span>
+        Dalam 28 hari terakhir {data.availableDays ? `baru ada ${data.availableDays} laporan` : "belum ada laporan"}, jadi grafik dan rekomendasi ini memakai laporan {formatLongDate(data.from)} sampai {formatLongDate(data.lastReportDate)}.
+        Angkanya menjadi untuk besok setelah ada {data.minimumDays} laporan baru.
+      </span>
+    </p>
+  );
 }
 
 function NotReady({ data }) {
@@ -88,9 +100,10 @@ export default function AdminForecastPage() {
             <div className={`grid gap-5 transition-opacity ${forecast.refreshing ? "opacity-60" : ""}`} aria-busy={forecast.refreshing}>
               {!data.ready || !data.materials.length ? <NotReady data={data} /> : (
                 <>
+                  {data.usesOldReports && <OldReportsNote data={data} />}
                   <UsageChart materials={data.materials} selected={material} onSelect={setMaterial} />
                   <Card
-                    title="Rekomendasi besok"
+                    title={data.usesOldReports ? `Rekomendasi ${formatLongDate(data.date)}` : "Rekomendasi besok"}
                     description={`Laporan terakhir ${formatLongDate(data.lastReportDate)}. Saran kirim dibulatkan ke atas supaya stok tidak kurang.`}
                     actions={<Button variant="primary" icon={Copy} onClick={copy}>Salin untuk dikirim ke gudang</Button>}
                     bodyClassName="p-0 pb-2 pt-4"

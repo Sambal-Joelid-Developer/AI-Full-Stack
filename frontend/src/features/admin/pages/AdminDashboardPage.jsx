@@ -99,7 +99,7 @@ function ForecastCard({ branches }) {
       <DataState loading={forecast.loading} error={forecast.error} onRetry={forecast.reload}>
         {data && (
           <div className={`transition-opacity ${forecast.refreshing ? "opacity-60" : ""}`} aria-busy={forecast.refreshing}>
-            {!data.ready ? (
+            {!data.ready || data.usesOldReports ? (
               <p className="text-sm text-dash-muted">Data {data.branchName} baru {data.availableDays} dari {data.minimumDays} hari laporan. Prediksi muncul setelah cukup.</p>
             ) : needed.length ? (
               <ul className="grid gap-2 text-sm">

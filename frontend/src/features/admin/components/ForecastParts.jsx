@@ -40,7 +40,7 @@ export function UsageChart({ materials, selected, onSelect }) {
 
 const COLUMNS = [
   { key: "name", header: "Bahan", className: "font-semibold" },
-  { key: "remaining", header: "Sisa malam ini", align: "right", render: ({ remaining, unit }) => formatQuantity(remaining, unit) },
+  { key: "remaining", header: "Sisa terakhir", align: "right", render: ({ remaining, unit }) => formatQuantity(remaining, unit) },
   { key: "average", header: "Perkiraan kebutuhan", align: "right", render: ({ average, unit }) => formatQuantity(average, unit) },
   { key: "suggestion", header: "Perlu dikirim", align: "right", className: "font-semibold", render: ({ suggestion, unit }) => formatQuantity(suggestion, unit) },
   {
