@@ -1,6 +1,6 @@
 import { PAYMENT_METHODS } from "../../../data/closingData";
 import { calculateDeliveryIncome, calculateIncome, formatRupiah } from "../../../utils/closingCalculations";
-import { NumberInput, SectionCard } from "./ClosingFields";
+import { NumberInput, RupiahInput, SectionCard } from "./ClosingFields";
 
 export default function IncomeSection({
   orders,
@@ -86,7 +86,7 @@ export default function IncomeSection({
                     <div className="pic-stock-input">
                       <span>Rp</span>
 
-                      <NumberInput
+                      <RupiahInput
                         value={delivery.sales}
                         label={`Penjualan ${delivery.name}`}
                         onChange={(value) =>
