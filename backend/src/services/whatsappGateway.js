@@ -4,6 +4,9 @@ import * as meta from './whatsappClient.js';
 // Nomor WhatsApp bisa tersambung lewat WAHA atau Meta. WAHA dipakai kalau WAHA_BASE_URL diisi.
 const usesWaha = () => Boolean(process.env.WAHA_BASE_URL);
 
+// Chat pelanggan bisa ditangani panel dari server lain. Selama alamatnya diisi, inbox dan AI di sini berhenti dulu.
+export const getPanelUrl = () => process.env.WHATSAPP_PANEL_URL?.trim() || null;
+
 export const getMissingEnv = () => (usesWaha() ? waha : meta).getMissingEnv();
 export const isConnected = () => getMissingEnv().length === 0;
 

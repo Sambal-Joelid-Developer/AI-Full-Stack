@@ -93,6 +93,11 @@ const whatsappDocs = {
             problem: { type: 'string', nullable: true, description: 'Penyebab WAHA belum siap. null kalau tidak ada masalah.' },
             missing: { type: 'array', items: { type: 'string' }, example: ['WA_ACCESS_TOKEN'] },
             bot: { type: 'boolean', description: 'true kalau AI_API_KEY sudah diisi.' },
+            panelUrl: {
+              type: 'string',
+              nullable: true,
+              description: 'Isi WHATSAPP_PANEL_URL. Kalau ada, halaman admin memakai panel itu dan daftar percakapan dikosongkan.',
+            },
             conversations: { type: 'array', items: conversation },
           },
         }),

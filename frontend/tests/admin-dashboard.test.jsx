@@ -37,7 +37,9 @@ const percakapan = (id, needsReply) => ({
 let catatan;
 let gagalkanPspt;
 
+let panelUrl;
 beforeEach(() => {
+  panelUrl = null;
   gagalkanPspt = false;
   catatan = pasangApi(({ path, query }) => {
     if (path === "/admin/dashboard") return dashboard(query.date ?? HARI_INI);
@@ -56,6 +58,7 @@ beforeEach(() => {
       };
     }
     if (path === "/admin/whatsapp") {
+      if (panelUrl) return { connected: true, missing: [], panelUrl, conversations: [] };
       return { connected: false, missing: [], conversations: [percakapan("a", true), percakapan("b", true), percakapan("c", false)] };
     }
     return undefined;
@@ -90,6 +93,14 @@ test("jumlah chat yang perlu dibalas tampil di dashboard dan di menu", async () 
   const kartu = (await screen.findByRole("heading", { name: "Perlu dibalas di WhatsApp" })).closest("section");
   await waitFor(() => expect(within(kartu).getByText("2")).toBeTruthy());
   expect(screen.getByRole("link", { name: /^WhatsApp.*, perlu dibalas: 2$/ })).toBeTruthy();
+});
+
+test("selama panel WhatsApp luar dipakai, dashboard tidak mengaku tahu jumlah chat yang perlu dibalas", async () => {
+  panelUrl = "https://panel.tes";
+  await bukaAdmin("/admin/dashboard");
+  const kartu = (await screen.findByRole("heading", { name: "Chat WhatsApp" })).closest("section");
+  expect(within(kartu).queryByText(/percakapan/)).toBeNull();
+  expect(within(kartu).getByRole("link", { name: "Buka" }).getAttribute("href")).toBe("/admin/whatsapp");
 });
 
 test("selisih stok dan prediksi stok ikut tampil", async () => {

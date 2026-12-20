@@ -124,6 +124,7 @@ export default function AdminDashboardPage() {
   const dashboard = useApi(({ signal }) => getDashboard({ signal, date }), { key: date, keepPrevious: true });
   const data = dashboard.data;
   const waiting = inbox.data?.conversations.filter(({ needsReply }) => needsReply).length;
+  const hasPanel = Boolean(inbox.data?.panelUrl);
 
   async function download() {
     setDownloading(true);
@@ -196,12 +197,16 @@ export default function AdminDashboardPage() {
                   : <EmptyState title="Belum ada cabang" action={<Button size="sm" to="/admin/accounts">Tambah cabang</Button>} />}
               </Card>
               <div className="grid gap-5">
-                <Card title="Perlu dibalas di WhatsApp">
+                <Card title={hasPanel ? "Chat WhatsApp" : "Perlu dibalas di WhatsApp"}>
                   <div className="flex items-center justify-between gap-4">
                     <p className="flex items-center gap-3">
-                      <span aria-hidden="true" className="grid size-11 place-items-center rounded-full bg-pill-green-bg text-pill-green"><MessageCircle className="size-5" /></span>
-                      <span className="text-3xl font-bold tabular">{waiting ?? "—"}</span>
-                      <span className="text-[13px] text-dash-muted">percakapan</span>
+                      <span aria-hidden="true" className="grid size-11 shrink-0 place-items-center rounded-full bg-pill-green-bg text-pill-green"><MessageCircle className="size-5" /></span>
+                      {hasPanel ? <span className="text-sm">Lihat dan balas chat pelanggan.</span> : (
+                        <>
+                          <span className="text-3xl font-bold tabular">{waiting ?? "—"}</span>
+                          <span className="text-[13px] text-dash-muted">percakapan</span>
+                        </>
+                      )}
                     </p>
                     <Button size="sm" variant="primary" to="/admin/whatsapp">Buka</Button>
                   </div>
