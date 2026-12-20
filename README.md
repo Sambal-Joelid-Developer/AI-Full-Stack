@@ -5,7 +5,7 @@ Website untuk merapikan laporan harian 6 cabang Sambal Joelid. PIC cabang mengis
 Dibuat oleh tim A26-CS050 untuk Capstone Program Asah 2026.
 
 - Aplikasi: https://sambal-joelid.vercel.app/
-- Dokumentasi API (Swagger): https://sambal-joelid.vercel.app/api-docs
+- Dokumentasi API (Swagger): https://api-sambal-joelid.vercel.app/api-docs
 - Layanan AI: https://hafourenai-sambal-joelid-ai.hf.space
 - Dashboard analitik: https://sambal-joelid.streamlit.app/
 
@@ -68,7 +68,7 @@ Akun Admin pertama dibuat oleh developer lewat `npm run admin:create` di folder 
 - **Database:** Neon PostgreSQL
 - **Chatbot WhatsApp:** WAHA atau WhatsApp Cloud API, dengan AI lewat API yang kompatibel dengan OpenAI (bawaannya Groq)
 - **Prediksi stok dan ringkasan:** model ensemble dan Gemini dari layanan tim AI (FastAPI di Hugging Face Spaces), dipanggil lewat backend Express
-- **Deploy:** Vercel (frontend dan backend dalam satu proyek) dan Neon
+- **Deploy:** Vercel (frontend dan backend di alamat terpisah) dan Neon
 
 ## Struktur Repo
 
@@ -114,8 +114,8 @@ Pengaturan chatbot WhatsApp (`WAHA_*`, `WA_*`, `AI_API_KEY`, `AI_BASE_URL`, `AI_
 ## Pengujian
 
 ```bash
-cd backend && npm test     # 140 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
-cd frontend && npm test    # 184 tes di 24 berkas
+cd backend && npm test     # 141 tes, memakai PGlite di memori sehingga tidak menyentuh Neon
+cd frontend && npm test    # 187 tes di 24 berkas
 ```
 
 Hasil terakhir pada 20 Desember 2026: semua tes lulus.
