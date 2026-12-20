@@ -28,7 +28,9 @@ async function request(endpoint, { method = "GET", body, signal } = {}) {
 
   const result = await response.json().catch(() => null);
   if (!response.ok) {
-    const error = new Error(result?.message || "Terjadi kesalahan pada server.");
+    const error = new Error(
+      result?.message || `Terjadi kesalahan pada server (${response.status}).`
+    );
     // Bentrok dengan perangkat lain tidak bisa diulang, isiannya harus dimuat ulang dulu.
     error.needsReload = response.status === 409;
     throw error;
@@ -76,4 +78,27 @@ export async function submitClosingReport({ idReport, version }) {
     body: { versi: version },
   });
   return { submittedAt: data.submitted_at };
+}
+
+// Sesuai apiRoutes.js: router.get('/menu', listMenuItems)
+const MENU_ENDPOINT = (idStore) => `/menu?store=${encodeURIComponent(idStore)}`;
+
+function getCurrentStoreId() {
+  try {
+    const user = JSON.parse(localStorage.getItem("sj_user") || "null");
+    return user?.id_store || null;
+  } catch {
+    return null;
+  }
+}
+
+export async function getStoreMenuItems({ idStore = getCurrentStoreId(), signal } = {}) {
+  signal?.throwIfAborted();
+  if (!idStore) throw new Error("ID cabang tidak ditemukan pada sesi login.");
+
+  const data = await request(MENU_ENDPOINT(idStore), { signal });
+  if (Array.isArray(data)) return data;
+  if (Array.isArray(data?.menu)) return data.menu;
+  if (Array.isArray(data?.items)) return data.items;
+  return [];
 }
