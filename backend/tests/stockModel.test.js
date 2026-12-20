@@ -110,7 +110,7 @@ test('model dipanggil dari server dengan catatan Cervino yang berurutan', async 
   assert.deepEqual(body.riwayat_harian[0], { tanggal: '2026-05-01', pelanggan_online: 16 });
   assert.equal(body.hari_habis_14.n_jeruk, 5);
 
-  assert.deepEqual([data.supported, data.source, data.date, data.from, data.to], [true, 'records', '2026-11-01', '2026-05-01', '2026-10-31']);
+  assert.deepEqual([data.source, data.date, data.from, data.to], ['records', '2026-11-01', '2026-05-01', '2026-10-31']);
   assert.deepEqual([data.modelVersion, data.usesModel, data.reportDays, data.requiredDays], ['v2', true, 0, 28]);
   assert.deepEqual([data.totalRows, data.estimatedRows], [5520, 480]);
   assert.equal(data.items.length, 30);
@@ -149,6 +149,7 @@ test('hasil yang sama tidak diminta dua kali ke layanan AI', async () => {
 });
 
 test('kalau layanan AI memakai cadangan, halaman diberi tahu dan hasilnya tidak disimpan', async () => {
+  groq = () => jawab({}, 401);
   prediksi = (isi) => hasilModel(isi, { fallback: true, alasan_fallback: 'RuntimeError' });
   assert.equal((await ambil()).usesModel, false);
   prediksi = hasilModel;
@@ -179,11 +180,11 @@ test('laporan yang bolong atau menunya kurang belum dipakai', async () => {
 // Menghapus kunci layanan tim AI: halaman cukup memakai AI_API_KEY yang sama dengan chatbot.
 const tanpaLayanan = () => { delete process.env.AI_SERVICE_API_KEY; };
 
-test('tanpa kunci layanan tim AI, angkanya dari rata-rata catatan Cervino dan ringkasannya dari AI_API_KEY', async () => {
+test('tanpa kunci layanan tim AI dan tanpa laporan, angkanya dari rata-rata catatan Cervino dan ringkasannya dari AI_API_KEY', async () => {
   tanpaLayanan();
   const data = await ambil();
   assert.equal(keAi.length, 0);
-  assert.deepEqual([data.supported, data.usesModel, data.modelVersion, data.date, data.items.length], [true, false, null, '2026-11-01', 30]);
+  assert.deepEqual([data.source, data.usesModel, data.modelVersion, data.date, data.items.length], ['records', false, null, '2026-11-01', 30]);
 
   // Rata-rata 28 hari, ditambah cadangan 0,84 kali simpangan baku 14 hari untuk angka Siapkan (aturan cadangan tim AI).
   const { used } = CERVINO_HISTORY.menus.ayam;
@@ -221,7 +222,7 @@ test('ringkasan yang memuat angka karangan dibuang', async () => {
 
 test('klaim yang tidak didukung data dibuang', async () => {
   const fakta = (tambahan) => ({
-    cabang: 'Uji', perlu_dikirim: [{ bahan: 'Tahu', satuan: 'pcs', perkiraan_terpakai: 60, sisa: 10, kirim: 50 }], ...tambahan,
+    cabang: 'Uji', paling_dibutuhkan: [{ menu: 'Tahu', perkiraan_terpakai: 60, siapkan: 70 }], ...tambahan,
   });
   const coba = async (kalimat, tambahan) => {
     groq = () => jawabGroq('Tahu paling banyak dibutuhkan.', [kalimat]);
@@ -232,19 +233,29 @@ test('klaim yang tidak didukung data dibuang', async () => {
   assert.equal((await coba('Peda masih cukup, tidak perlu dikirim.', { masih_cukup: ['Peda'] })).source, 'ai');
 });
 
-test('cabang lain mendapat ringkasan AI dari laporannya sendiri', async () => {
+test('semua cabang mendapat perkiraan per menu dan ringkasan AI dari laporannya sendiri', async () => {
   const kosong = await ambil('?branchId=cabang-tebet');
-  assert.deepEqual([kosong.supported, kosong.branchName, kosong.summary], [false, 'PSPT', null]);
+  assert.deepEqual([kosong.items, kosong.branchName, kosong.summary], [[], 'PSPT', null]);
   assert.equal(keGroq.length, 0);
 
   for (let mundur = 8; mundur >= 1; mundur -= 1) await laporanLengkap(hari(mundur), [], 'cabang-tebet');
   const data = await ambil('?branchId=cabang-tebet');
-  assert.deepEqual([data.supported, data.summary.source], [false, 'ai']);
+  assert.deepEqual([data.source, data.usesModel, data.summary.source], ['reports', false, 'ai']);
+  assert.deepEqual([data.date, data.from, data.to], [hari(-1), hari(8), hari(1)]);
+  assert.equal(data.items.length, 30);
+  assert.deepEqual(data.items[0], { name: 'Ati', prediction: 10, suggestion: 10, oftenOut: true, fromModel: false });
   assert.equal(keAi.length, 0);
   // Nama staf, pelanggan, dan nominal tidak ikut terkirim.
   assert.match(JSON.stringify(keGroq), /PSPT/);
   assert.doesNotMatch(JSON.stringify(keGroq), /Budi|Bima|Dina|85000/);
   assert.equal((await minta('?branchId=tidak-ada')).status, 404);
+});
+
+test('Cervino memakai laporan website walau menunya tidak lengkap 30, sama seperti cabang lain', async () => {
+  tanpaLayanan();
+  for (let mundur = 8; mundur >= 1; mundur -= 1) await laporanLengkap(hari(mundur), ['badak']);
+  const data = await ambil();
+  assert.deepEqual([data.source, data.date, data.items.length], ['reports', hari(-1), 29]);
 });
 
 test('tanpa AI_API_KEY pun prediksinya tetap tampil', async () => {

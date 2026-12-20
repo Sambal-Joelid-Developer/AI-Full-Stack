@@ -47,80 +47,85 @@ const askServiceSummary = async (date, rows) => {
   }
 };
 
-// Kalau layanan tim AI tidak dipakai atau gagal, angkanya dari rata-rata 28 hari.
-const predict = async (date, history) => {
-  if (isStockModelReady()) {
-    try {
-      return await askService(date, history);
-    } catch (error) {
-      console.error('Prediksi model AI gagal, memakai rata-rata 28 hari:', error.message);
-    }
-  }
-  return { modelVersion: null, usesModel: false, rows: averageForecast(history), summary: null };
-};
+const toItem = ({ komoditas, prediksi, saran_stok: suggestion, sumber }, outDays) => ({
+  name: menuName(komoditas),
+  prediction: Math.round(prediksi * 10) / 10,
+  suggestion,
+  oftenOut: outDays[komoditas] >= OFTEN_OUT_DAYS,
+  fromModel: sumber === 'model',
+});
 
-const forecastCervino = async (store, reports) => {
-  const fromReports = getReportHistory(reports);
-  const history = fromReports.days >= REQUIRED_DAYS ? fromReports : getRecordedHistory();
-  const date = shiftDate(history.to, 1);
-  const { rows, summary, ...model } = await predict(date, history);
-
-  const items = rows.map(({ komoditas, prediksi, saran_stok: suggestion, sumber }) => ({
-    name: menuName(komoditas),
-    prediction: Math.round(prediksi * 10) / 10,
-    suggestion,
-    oftenOut: history.outDays[komoditas] >= OFTEN_OUT_DAYS,
-    fromModel: sumber === 'model',
-  })).sort((first, second) => second.suggestion - first.suggestion);
-
-  return {
-    supported: true,
-    source: history.source,
-    from: history.from,
-    to: history.to,
-    totalRows: history.rows.length,
-    estimatedRows: history.rows.filter(({ is_synthetic: estimated }) => estimated).length,
-    reportDays: fromReports.days,
-    requiredDays: REQUIRED_DAYS,
-    date,
-    ...model,
-    items,
-    summary: summary ?? await summarizeStock({
-      cabang: store.nama_cabang,
-      paling_dibutuhkan: items.slice(0, TOP_MENUS).map(({ name, prediction, suggestion }) => ({
-        menu: name, perkiraan_terpakai: Math.round(prediction), siapkan: suggestion,
-      })),
-      menu_sering_habis: items.filter(({ oftenOut }) => oftenOut).map(({ name }) => name),
-    }),
-  };
-};
-
-// Cabang lain diringkas dari rekomendasi kiriman di halaman yang sama.
-const summarizeBranch = async (store) => {
-  const { ready, materials } = await getForecast({ branchId: store.id_store });
-  if (!ready || !materials.length) return null;
-
-  return summarizeStock({
-    cabang: store.nama_cabang,
-    perlu_dikirim: materials.filter(({ suggestion }) => suggestion > 0)
-      .sort((first, second) => second.suggestion - first.suggestion)
-      .slice(0, TOP_MENUS)
-      .map(({ name, unit, average, remaining, suggestion }) => ({
-        bahan: name, satuan: unit, perkiraan_terpakai: Math.round(average), sisa: remaining, kirim: suggestion,
-      })),
-    masih_cukup: materials.filter(({ suggestion }) => suggestion === 0).map(({ name }) => name),
-  });
-};
-
-export const getModelForecast = async ({ branchId }) => {
-  const [store] = pickStores(await getListedStores(), branchId);
-  if (!store) throw httpError(404, 'Belum ada cabang yang terdaftar.');
-  const branch = { branchId: store.id_store, branchName: store.nama_cabang };
-  if (store.nama_cabang !== SUPPORTED_BRANCH) return { ...branch, supported: false, summary: await summarizeBranch(store) };
+// null kalau layanan tim AI tidak dipakai, gagal, atau modelnya sedang tidak jalan.
+const forecastByModel = async (store) => {
+  if (store.nama_cabang !== SUPPORTED_BRANCH || !isStockModelReady()) return null;
 
   const today = getOperationalDate();
   const reports = (await listReportsForRecap({
     from: shiftDate(today, 1 - LOOKBACK_DAYS), to: today, branchId: store.id_store,
   })).filter(({ status }) => status === 'submitted');
-  return { ...branch, ...await forecastCervino(store, reports) };
+  const fromReports = getReportHistory(reports);
+  const history = fromReports.days >= REQUIRED_DAYS ? fromReports : getRecordedHistory();
+  const date = shiftDate(history.to, 1);
+  try {
+    const { rows, usesModel, ...result } = await askService(date, history);
+    if (!usesModel) return null;
+    return {
+      ...result, usesModel, date, source: history.source, from: history.from, to: history.to,
+      totalRows: history.rows.length,
+      estimatedRows: history.rows.filter(({ is_synthetic: estimated }) => estimated).length,
+      reportDays: fromReports.days,
+      requiredDays: REQUIRED_DAYS,
+      items: rows.map((row) => toItem(row, history.outDays)),
+    };
+  } catch (error) {
+    console.error('Prediksi model AI gagal, memakai rata-rata 28 hari:', error.message);
+    return null;
+  }
+};
+
+// Sama untuk semua cabang: rata-rata dari laporan di website, jadi angkanya sejalan dengan rekomendasi kiriman di bawahnya.
+const forecastByAverage = async (store) => {
+  const { ready, date, from, lastReportDate, usesOldReports, materials } = await getForecast({ branchId: store.id_store });
+  const average = { usesModel: false, modelVersion: null, summary: null };
+  if (ready) {
+    return {
+      ...average, source: 'reports', date, from, to: lastReportDate,
+      items: materials.map(({ name, average: prediction, prepare: suggestion, oftenOut }) => ({
+        name, prediction, suggestion, oftenOut, fromModel: false,
+      })),
+      // Sisa stok dari laporan lama sudah tidak berlaku, jadi tidak ikut diringkas.
+      enough: usesOldReports ? [] : materials.filter(({ suggestion }) => suggestion === 0).map(({ name }) => name),
+    };
+  }
+  if (store.nama_cabang !== SUPPORTED_BRANCH) return { ...average, items: [] };
+
+  const history = getRecordedHistory();
+  return {
+    ...average, source: history.source, date: shiftDate(history.to, 1), from: history.from, to: history.to,
+    items: averageForecast(history).map((row) => toItem(row, history.outDays)),
+  };
+};
+
+const summarize = (store, items, enough = []) => summarizeStock({
+  cabang: store.nama_cabang,
+  paling_dibutuhkan: items.slice(0, TOP_MENUS).map(({ name, prediction, suggestion }) => ({
+    menu: name, perkiraan_terpakai: Math.round(prediction), siapkan: suggestion,
+  })),
+  menu_sering_habis: items.filter(({ oftenOut }) => oftenOut).slice(0, TOP_MENUS).map(({ name }) => name),
+  masih_cukup: enough.slice(0, TOP_MENUS),
+});
+
+export const getModelForecast = async ({ branchId }) => {
+  const [store] = pickStores(await getListedStores(), branchId);
+  if (!store) throw httpError(404, 'Belum ada cabang yang terdaftar.');
+
+  const { enough, ...forecast } = await forecastByModel(store) ?? await forecastByAverage(store);
+  const items = forecast.items.toSorted((first, second) => second.suggestion - first.suggestion);
+  return {
+    branchId: store.id_store,
+    branchName: store.nama_cabang,
+    ...forecast,
+    items,
+    summary: forecast.summary ?? (items.length ? await summarize(store, items, enough) : null),
+  };
 };

@@ -4,7 +4,7 @@ import { groupMaterials } from './recapSummary.js';
 
 // Syarat dari tim AI: 30 menu, minimal 28 hari berurutan tanpa bolong.
 export const REQUIRED_DAYS = 28;
-const OUT_WINDOW = 14;
+export const OUT_WINDOW = 14;
 // Sama dengan batas "sering habis" di layanan tim AI: minimal 3 dari 14 hari.
 export const OFTEN_OUT_DAYS = 3;
 const SAFETY = 0.84;
@@ -121,11 +121,12 @@ const deviation = (values) => {
 };
 
 // Aturan cadangan tim AI: rata-rata 28 hari, ditambah 0,84 kali simpangan baku 14 hari supaya stok cukup di 8 dari 10 hari.
-// Bentuknya sama dengan jawaban layanan mereka.
+export const withReserve = (used, lastDays = used.slice(-OUT_WINDOW)) => (
+  mean(used) + (lastDays.length > 1 ? SAFETY * deviation(lastDays) : 0)
+);
+
+// Dari catatan tim Data Science, dipakai kalau laporan Cervino di website belum cukup. Bentuknya sama dengan jawaban layanan tim AI.
 export const averageForecast = ({ rows }) => MODEL_MENUS.map(({ code }) => {
   const used = rows.filter(({ komoditas }) => komoditas === code).map(({ pemakaian }) => pemakaian).slice(-REQUIRED_DAYS);
-  const average = mean(used);
-  return {
-    komoditas: code, prediksi: average, saran_stok: Math.ceil(average + SAFETY * deviation(used.slice(-OUT_WINDOW))), sumber: 'baseline',
-  };
+  return { komoditas: code, prediksi: mean(used), saran_stok: Math.ceil(withReserve(used)), sumber: 'baseline' };
 });

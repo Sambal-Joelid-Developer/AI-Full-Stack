@@ -96,6 +96,19 @@ export const openForRevision = async (idReport, catatan) => first(await pool.que
   [idReport, catatan]
 ));
 
+// Laporan terkirim yang paling baru, berapa pun umurnya. Urut dari tanggal paling lama seperti daftar lainnya.
+export const listLatestReports = async ({ branchId, limit }) => {
+  const result = await pool.query(
+    `SELECT to_char(tanggal, 'YYYY-MM-DD') AS date, isi AS closing
+     FROM daily_reports
+     WHERE id_store = $1 AND status = 'submitted'
+     ORDER BY daily_reports.tanggal DESC
+     LIMIT $2`,
+    [branchId, limit]
+  );
+  return result.rows.toReversed();
+};
+
 // Dipakai semua hitungan admin. Isi laporan yang belum terkirim tidak ikut diambil karena angkanya belum final.
 export const listReportsForRecap = async ({ from, to, branchId = null }) => {
   const result = await pool.query(
