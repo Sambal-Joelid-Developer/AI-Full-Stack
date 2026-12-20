@@ -2,13 +2,15 @@ import { useState } from "react";
 import Button from "../../../components/dashboard/Button";
 import Field, { inputClass } from "../../../components/dashboard/Field";
 import StatusPill from "../../../components/dashboard/StatusPill";
-import { contactName, formatPhone, whatsappLink } from "../../../utils/phone";
+import { CHAT_MODES } from "../../../data/chatModes";
+import { contactName, formatPhone, isHiddenPhone, whatsappLink } from "../../../utils/phone";
 import { formatReportTime } from "../../../utils/reportFormatters";
 
 // Info pelanggan dan catatan internal. Catatan cuma terlihat oleh admin, tidak dikirim ke pelanggan.
-export default function CustomerPanel({ conversation, onSaveNote }) {
+export default function CustomerPanel({ conversation, bot, onChangeMode, onSaveNote }) {
   const [note, setNote] = useState(conversation.note ?? "");
   const [saving, setSaving] = useState(false);
+  const { simulated, canReply, replyUntil } = conversation;
   const changed = note.trim() !== (conversation.note ?? "").trim();
 
   async function save(event) {
@@ -39,12 +41,22 @@ export default function CustomerPanel({ conversation, onSaveNote }) {
         <div className="flex items-center justify-between gap-2">
           <dt className="whitespace-nowrap text-dash-muted">Batas balas</dt>
           <dd className="text-right font-medium tabular">
-            {conversation.simulated && "Tanpa batas (simulasi)"}
-            {!conversation.simulated && (conversation.canReply ? `Sampai ${formatReportTime(conversation.replyUntil)}` : "Lewat 24 jam")}
+            {simulated && "Tanpa batas (simulasi)"}
+            {!simulated && !canReply && "Lewat 24 jam"}
+            {!simulated && canReply && (replyUntil ? `Sampai ${formatReportTime(replyUntil)}` : "Tanpa batas")}
           </dd>
         </div>
       </dl>
-      {!conversation.simulated && (
+      {bot && (
+        <Field label="Mode percakapan" hint={CHAT_MODES.find(({ id }) => id === conversation.mode)?.hint}>
+          {(props) => (
+            <select {...props} value={conversation.mode} onChange={(event) => onChangeMode(event.target.value)} className={inputClass}>
+              {CHAT_MODES.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+            </select>
+          )}
+        </Field>
+      )}
+      {!simulated && !isHiddenPhone(conversation.phone) && (
         <Button size="sm" href={whatsappLink(conversation.phone, "")}>Buka di WhatsApp</Button>
       )}
       <form onSubmit={save} className="grid gap-2 border-t border-dash-line pt-4">

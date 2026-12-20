@@ -16,6 +16,19 @@ export const getStoreMenu = async (idStore) => {
   return rows;
 };
 
+// Menu semua cabang yang tampil di website, untuk bahan jawaban chatbot.
+export const listMenuOfListedStores = async () => {
+  const { rows } = await pool.query(
+    `SELECT ${ITEM}, s.nama_cabang AS branch
+     FROM public.store_menu sm
+     JOIN public.menu_items m ON m.id_menu_item = sm.id_menu_item
+     JOIN public.stores s ON s.id_store = sm.id_store
+     WHERE s.is_listed
+     ORDER BY m.display_order, m.id_menu_item, s.display_order NULLS LAST, s.nama_cabang`
+  );
+  return rows;
+};
+
 // Menu katalog yang belum dijual cabang ini (bisa dipasang lagi dari halaman admin).
 export const getMenuNotInStore = async (idStore) => {
   const { rows } = await pool.query(

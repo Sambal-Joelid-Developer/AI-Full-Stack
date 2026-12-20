@@ -8,15 +8,17 @@ const CONVERSATIONS = `
          c.belum_dibaca AS unread,
          c.selesai AS done,
          c.catatan AS note,
+         c.mode,
          c.pesan_masuk_terakhir AS "lastIncomingAt",
          m.arah AS "lastDirection",
          m.status AS "lastStatus",
          m.jenis AS "lastType",
          m.isi AS "lastText",
+         m.dari_ai AS "lastFromAi",
          m.created_at AS "lastAt"
   FROM wa_conversations c
   JOIN LATERAL (
-    SELECT arah, status, jenis, isi, created_at
+    SELECT arah, status, jenis, isi, dari_ai, created_at
     FROM wa_messages
     WHERE id_conversation = c.id_conversation
     ORDER BY id_message DESC
@@ -30,6 +32,7 @@ const MESSAGES = `
          m.isi AS text,
          m.status,
          m.alasan_gagal AS "failReason",
+         m.dari_ai AS "fromAi",
          u.nama_lengkap AS "adminName",
          m.created_at AS "createdAt"
   FROM wa_messages m
@@ -59,7 +62,8 @@ export const listMessages = async (idConversation) => {
   return result.rows.reverse();
 };
 
-// Pesan dengan ID Meta yang sama cuma dihitung sekali, jadi aman kalau webhook-nya dikirim ulang.
+// Pesan dengan ID WhatsApp yang sama cuma dihitung sekali, jadi aman kalau webhook-nya dikirim ulang.
+// idMessage null berarti pesannya sudah pernah tercatat.
 export const saveIncoming = async ({ nomor, nama, simulasi, jenis, isi, status, waMessageId, createdAt }) => {
   const { id_conversation } = first(await pool.query(
     `INSERT INTO wa_conversations (nomor, nama, simulasi) VALUES ($1, $2, $3)
@@ -67,30 +71,31 @@ export const saveIncoming = async ({ nomor, nama, simulasi, jenis, isi, status, 
      RETURNING id_conversation`,
     [nomor, nama, simulasi]
   ));
-  await pool.query(
+  const saved = first(await pool.query(
     `WITH baru AS (
        INSERT INTO wa_messages (id_conversation, arah, jenis, isi, status, wa_message_id, created_at)
        VALUES ($1, 'masuk', $2, $3, $4, $5, $6)
        ON CONFLICT (wa_message_id) DO NOTHING
-       RETURNING id_conversation, created_at
+       RETURNING id_message, id_conversation, created_at
      )
      UPDATE wa_conversations c
      SET belum_dibaca = c.belum_dibaca + 1,
          selesai = false,
          pesan_masuk_terakhir = GREATEST(c.pesan_masuk_terakhir, baru.created_at)
      FROM baru
-     WHERE c.id_conversation = baru.id_conversation`,
+     WHERE c.id_conversation = baru.id_conversation
+     RETURNING baru.id_message::text AS id`,
     [id_conversation, jenis, isi, status, waMessageId, createdAt]
-  );
-  return id_conversation;
+  ));
+  return { idConversation: id_conversation, idMessage: saved?.id ?? null };
 };
 
-export const createReply = async ({ idConversation, idUser, isi, status }) => {
+export const createReply = async ({ idConversation, idUser, isi, status, fromAi }) => {
   const { id_message } = first(await pool.query(
-    `INSERT INTO wa_messages (id_conversation, arah, isi, status, id_user)
-     VALUES ($1, 'keluar', $2, $3, $4)
+    `INSERT INTO wa_messages (id_conversation, arah, isi, status, id_user, dari_ai)
+     VALUES ($1, 'keluar', $2, $3, $4, $5)
      RETURNING id_message`,
-    [idConversation, isi, status, idUser]
+    [idConversation, isi, status, idUser, fromAi]
   ));
   return id_message;
 };
@@ -107,7 +112,7 @@ export const findMessage = async (idMessage) => first(await pool.query(
   [idMessage]
 ));
 
-// Kabar dari Meta bisa datang tidak berurutan, jadi status cuma boleh maju.
+// Kabar dari WhatsApp bisa datang tidak berurutan, jadi status cuma boleh maju.
 export const advanceStatus = async (waMessageId, status, alasanGagal) => {
   await pool.query(
     `UPDATE wa_messages
@@ -133,9 +138,48 @@ export const clearUnread = async (idConversation) => {
   return last?.wa_message_id ?? null;
 };
 
-export const updateConversation = async (id, { selesai, catatan }) => {
+export const updateConversation = async (id, { selesai, catatan, mode }) => {
   await pool.query(
-    'UPDATE wa_conversations SET selesai = $2, catatan = $3 WHERE id_conversation = $1',
-    [id, selesai, catatan]
+    'UPDATE wa_conversations SET selesai = $2, catatan = $3, mode = $4 WHERE id_conversation = $1',
+    [id, selesai, catatan, mode]
   );
+};
+
+export const setMode = async (id, mode) => {
+  await pool.query('UPDATE wa_conversations SET mode = $2 WHERE id_conversation = $1', [id, mode]);
+};
+
+// false kalau sudah tidak dipegang AI, misalnya admin keburu membalas.
+export const handOver = async (id) => {
+  const { rowCount } = await pool.query(
+    "UPDATE wa_conversations SET mode = 'menunggu' WHERE id_conversation = $1 AND mode = 'ai'",
+    [id]
+  );
+  return rowCount > 0;
+};
+
+// Yang perlu diketahui chatbot sebelum menjawab.
+export const getBotState = async (id) => first(await pool.query(
+  `SELECT c.id_conversation AS id, c.nomor AS phone, c.nama AS name, c.simulasi AS simulated, c.mode,
+          (SELECT MAX(id_message)::text FROM wa_messages
+           WHERE id_conversation = c.id_conversation AND arah = 'masuk') AS "lastIncomingId",
+          (SELECT COUNT(*)::int FROM wa_messages
+           WHERE id_conversation = c.id_conversation AND dari_ai
+             AND created_at > NOW() - INTERVAL '10 minutes') AS "recentReplies"
+   FROM wa_conversations c
+   WHERE c.id_conversation = $1`,
+  [id]
+));
+
+// Pesan terakhir untuk konteks chatbot, urut dari yang paling lama. Yang gagal terkirim tidak ikut.
+export const listRecentTexts = async (id, limit) => {
+  const { rows } = await pool.query(
+    `SELECT arah AS direction, jenis AS type, isi AS text
+     FROM wa_messages
+     WHERE id_conversation = $1 AND status <> 'failed'
+     ORDER BY id_message DESC
+     LIMIT $2`,
+    [id, limit]
+  );
+  return rows.reverse();
 };

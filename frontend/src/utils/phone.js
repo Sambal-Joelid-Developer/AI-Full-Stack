@@ -4,8 +4,12 @@ export function toInternational(phone = "") {
   return digits.startsWith("0") ? `62${digits.slice(1)}` : digits;
 }
 
+// WhatsApp kadang menyamarkan nomor pelanggan. Bentuknya 123@lid, jadi tidak bisa ditelepon atau dibuka di wa.me.
+export const isHiddenPhone = (phone) => String(phone ?? "").endsWith("@lid");
+
 // 6281234567890 menjadi +62 812-3456-7890.
 export function formatPhone(phone) {
+  if (isHiddenPhone(phone)) return "Nomor disamarkan";
   const digits = toInternational(phone);
   if (!digits.startsWith("62")) return digits;
   const local = digits.slice(2);

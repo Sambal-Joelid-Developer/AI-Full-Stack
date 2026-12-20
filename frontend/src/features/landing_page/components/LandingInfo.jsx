@@ -3,7 +3,7 @@ import { BuddySpot, SectionHeading } from "./LandingParts";
 import { storyTimeline } from "../../../data/aboutData";
 import { emitBuddy } from "../../../components/mascot/buddyEvents";
 import aboutPhotoUrl from "../../../assets/images/tentang-joelid.jpeg";
-import { formatPhone, whatsappLink } from "../../../utils/phone";
+import { whatsappLink } from "../../../utils/phone";
 
 export function AboutSection({ branchCount }) {
   return (
@@ -86,7 +86,7 @@ export function HelpSection() {
             Sampaikan di cabang terdekat <ArrowRightIcon diagonal />
           </a>
         )}
-        <span className="help-caption">{number ? formatPhone(number) : "Kasir cabang siap membantu"}</span>
+        {!number && <span className="help-caption">Kasir cabang siap membantu</span>}
       </div>
     </section>
   );
