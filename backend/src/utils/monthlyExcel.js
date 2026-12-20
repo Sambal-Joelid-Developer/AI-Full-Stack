@@ -49,7 +49,9 @@ const COLOR = {
 };
 const ADDITION_COLORS = [COLOR.steel, COLOR.orange, COLOR.yellow];
 
-const longDate = new Intl.DateTimeFormat('id-ID', { timeZone: 'Asia/Jakarta', dateStyle: 'full' });
+const longDate = new Intl.DateTimeFormat('id-ID', {
+  timeZone: 'Asia/Jakarta', weekday: 'long', day: 'numeric', month: 'long', year: 'numeric',
+});
 
 const clean = (name) => name.trim().replace(/\s+/g, ' ').toLowerCase();
 const labelOf = (name) => LABELS.get(clean(name)) ?? clean(name).toUpperCase();
@@ -215,6 +217,7 @@ const writeMoney = (sheet, top, labelColumn, closing, apps) => {
   write('QRIS', paid('QRIS'));
   write('CASH', paid('Tunai'));
   write('TRANSFER', paid('Transfer'));
+  if (paid('Tidak dicatat')) write('TIDAK DICATAT', paid('Tidak dicatat'));
   apps.forEach((name) => {
     const app = closing.deliveries.find((delivery) => delivery.name.toUpperCase() === name);
     write(name, Number(app?.sales) || 0, { note: Number(app?.orders) ? `${Number(app.orders)} pesanan, sebelum potongan` : undefined });
@@ -268,7 +271,7 @@ export const createMonthlyExcel = ({ branchName, days, menu }) => {
       return;
     }
 
-    put(sheet, 2, 3, `Petugas: ${closing.opening.staff}, buka ${closing.opening.time}`, { left: true, border: false });
+    put(sheet, 2, 3, [`Petugas: ${closing.opening.staff}`, closing.opening.time && `buka ${closing.opening.time}`].filter(Boolean).join(', '), { left: true, border: false });
     const { sold, lastRow } = writeOrders(sheet, closing.orders, menus);
     const stock = writeStocks(sheet, lastRow + 3, { ...layout, closing, sold });
     writeMoney(sheet, stock.lastRow + 2, stock.moneyColumn, closing, apps);

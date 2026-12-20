@@ -76,6 +76,7 @@ test('satu file berisi semua tanggal di bulan itu, satu tab per hari', async () 
   assert.deepEqual(book.worksheets.map(({ name }) => name), Array.from({ length: akhir }, (_, index) => String(index + 1)));
   assert.match(headers['content-disposition'], new RegExp(`laporan-pspt-${BULAN}\\.xlsx`));
   assert.match(String(book.getWorksheet(TAB).getCell('B1').value), /PSPT/);
+  assert.match(String(book.getWorksheet('1').getCell('B2').value), /^[A-Z][a-z]+, 1 [A-Z][a-z]+ \d{4}$/);
 });
 
 test('tabel customer mengikuti urutan menu di catatan lama', async () => {
@@ -114,6 +115,15 @@ test('uang di bawah tabel sama dengan halaman rekap', async () => {
   assert.deepEqual([angka.QRIS, angka.CASH, angka.TRANSFER, angka.GOFOOD], [40000, 85000, 0, 150000]);
   assert.deepEqual([angka.GAJI, angka.BELANJA], [50000, 25000]);
   assert.deepEqual([angka.PEMASUKAN, angka.PENGELUARAN, angka.BERSIH], [total.revenue, total.expenses, total.net]);
+});
+
+test('laporan salinan catatan lama yang cara bayar dan jamnya tidak dicatat tetap cocok totalnya', async () => {
+  await serahkan((isiLaporan) => { isiLaporan.orders[1].payment = 'Tidak dicatat'; });
+  await pool.query(`UPDATE daily_reports SET isi = jsonb_set(isi, '{opening,time}', '""')`);
+  const sheet = (await unduh()).book.getWorksheet(TAB);
+  const angka = uang(sheet);
+  assert.deepEqual([angka.QRIS, angka.CASH, angka['TIDAK DICATAT'], angka.PEMASUKAN], [0, 85000, 40000, 275000]);
+  assert.equal(sheet.getCell('C2').value, 'Petugas: Budi');
 });
 
 test('laporan yang belum dikirim tidak ikut angkanya', async () => {
