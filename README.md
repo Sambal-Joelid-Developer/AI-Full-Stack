@@ -120,7 +120,22 @@ cd frontend && npm test    # 187 tes di 24 berkas
 
 Hasil terakhir pada 20 Desember 2026: semua tes lulus.
 
+
+
+
+
+
 ## Keterbatasan Saat Ini
 
 - Model AI baru dilatih dengan data Cervino. Cabang lain memakai rata-rata 28 hari.
 - Laporan Cervino di website belum mencapai 28 hari berurutan untuk 30 menu. Sampai lengkap, model memakai catatan harian Mei sampai Oktober 2026 dari tim Data Science, jadi prediksinya untuk 1 November 2026.
+
+
+
+
+#AKUN TESTING ADMIN
+testingadmin@sambaljoelidcom
+testingdmin2026
+
+
+#AKUN TESTING PIC
