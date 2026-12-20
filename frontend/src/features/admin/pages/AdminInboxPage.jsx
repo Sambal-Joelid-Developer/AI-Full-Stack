@@ -18,6 +18,7 @@ import ConversationList from "../components/ConversationList";
 import CustomerPanel from "../components/CustomerPanel";
 import ReplyBox from "../components/ReplyBox";
 import SimulationModal from "../components/SimulationModal";
+import WhatsappPanel from "../components/WhatsappPanel";
 
 const REFRESH = 3000;
 const FILTERS = {
@@ -109,6 +110,8 @@ export default function AdminInboxPage() {
 
   const connected = inbox.data?.connected;
   const problem = connected ? inbox.data.problem : null;
+
+  if (inbox.data?.panelUrl) return <WhatsappPanel url={inbox.data.panelUrl} />;
 
   return (
     <>

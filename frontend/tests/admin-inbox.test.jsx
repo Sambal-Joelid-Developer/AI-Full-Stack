@@ -23,6 +23,7 @@ beforeEach(() => {
     connected: false,
     problem: null,
     bot: false,
+    panelUrl: null,
     percakapan: [
       { id: ID_RINA, phone: "6281311112222", name: "Rina", simulated: true, unread: 2, done: false, note: null, canReply: true, replyUntil: null },
       { id: ID_BUDI, phone: "6281333334444", name: "Budi", simulated: true, unread: 0, done: false, note: null, canReply: false, replyUntil: "2026-12-14T09:00:00.000Z" },
@@ -39,7 +40,7 @@ beforeEach(() => {
   };
   catatan = pasangApi(({ method, path, isi }) => {
     if (path === "/admin/whatsapp") {
-      return { connected: server.connected, missing: [], problem: server.problem, bot: server.bot, conversations: server.percakapan.map(({ id }) => percakapan(id)) };
+      return { connected: server.connected, missing: [], problem: server.problem, bot: server.bot, panelUrl: server.panelUrl, conversations: server.percakapan.map(({ id }) => percakapan(id)) };
     }
     if (path === "/admin/whatsapp/simulation") {
       const id = "cccccccc-cccc-4ccc-8ccc-cccccccccccc";
@@ -209,4 +210,16 @@ test("tanpa chatbot, pilihan mode tidak ditampilkan", async () => {
   const info = await screen.findByRole("complementary", { name: "Info pelanggan" });
   expect(within(info).queryByLabelText("Mode percakapan")).toBeNull();
   expect(within(daftar()).queryByText("AI aktif")).toBeNull();
+});
+
+test("panel WhatsApp luar tampil menggantikan inbox selama alamatnya diisi", async () => {
+  Object.assign(server, { connected: true, panelUrl: "https://panel.tes", percakapan: [] });
+  await bukaAdmin("/admin/whatsapp");
+  const panel = await screen.findByTitle("Panel WhatsApp pelanggan");
+  expect(panel.tagName).toBe("IFRAME");
+  expect(panel.getAttribute("src")).toBe("https://panel.tes");
+  // Panel milik server lain, jadi tidak boleh memindahkan halaman admin ke alamat lain.
+  expect(panel.getAttribute("sandbox")).not.toMatch(/allow-top-navigation/);
+  expect(screen.queryByRole("button", { name: "Simulasikan pesan masuk" })).toBeNull();
+  expect(screen.queryByText("Pilih percakapan")).toBeNull();
 });
