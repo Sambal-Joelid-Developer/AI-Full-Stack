@@ -10,13 +10,20 @@ const sisaStok = (laporan) => Object.fromEntries(
 export const tunggu = (ms) => new Promise((selesai) => { setTimeout(selesai, ms); });
 
 // Tiruan kecil API laporan. Aturan aslinya dites di backend/tests/reports.test.js.
-export function pasangServer(laporan = {}) {
-  const server = { laporan, perlu_revisi: [], catatan: [], jawaban: null, jeda: {} };
+// menu: daftar menu cabang. Permintaan menu bisa ditahan lewat jeda.menu.
+export function pasangServer(laporan = {}, { menu = [] } = {}) {
+  const server = { laporan, menu, perlu_revisi: [], catatan: [], jawaban: null, jeda: {} };
   const balas = (status, data, message) => ({ ok: status < 400, status, json: async () => ({ data, message }) });
 
   vi.stubGlobal("fetch", async (url, { method, body, signal }) => {
     const isi = body && JSON.parse(body);
-    const tanggal = new URL(url, "http://tes").searchParams.get("date");
+    const alamat = new URL(url, "http://tes");
+    if (alamat.pathname.endsWith("/menu")) {
+      await tunggu(server.jeda.menu ?? 5);
+      signal?.throwIfAborted();
+      return balas(200, server.menu);
+    }
+    const tanggal = alamat.searchParams.get("date");
     if (method !== "GET") server.catatan.push({ method, path: url.replace("/api/v1", ""), ...isi });
     await tunggu(server.jeda[tanggal] ?? 5);
     signal?.throwIfAborted();

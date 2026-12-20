@@ -399,7 +399,7 @@ function AddMaterial({ stocks, menuItems, menuStatus, menuError, onRetryMenu, on
 }
 
 function OpeningForm() {
-  const { draft, reportDate, yesterdayStocks = {}, updateSection } = usePicReport();
+  const { draft, reportDate, yesterdayStocks = {}, updateSection, applyDefault } = usePicReport();
   const { opening, stocks, stockDeliveries } = draft;
 
   const [menuItems, setMenuItems] = useState([]);
@@ -440,7 +440,7 @@ function OpeningForm() {
   const applyDefaultMenuStocks = useEffectEvent((items) => {
     const initialFour = pickDefaultMenuStocks(items, 4);
     if (initialFour.length > 0) {
-      updateSection("stocks", initialFour);
+      applyDefault("stocks", initialFour);
     }
   });
 

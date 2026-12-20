@@ -1,8 +1,8 @@
-import { act, fireEvent, render, screen, within } from "@testing-library/react";
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react";
 import { RouterProvider } from "react-router-dom";
 import { afterEach, beforeEach, expect, test, vi } from "vitest";
 import router from "../src/routes/Router";
-import { pasangServer } from "./helpers/server";
+import { pasangServer, tunggu } from "./helpers/server";
 import { loginAs } from "./helpers/session";
 
 const isi = (label, value) => fireEvent.change(screen.getByLabelText(label), { target: { value } });
@@ -242,4 +242,31 @@ test("pesanan tanpa nama atau tanpa total tidak disimpan dan diberi tahu alasann
   klik("Simpan pesanan");
   expect(screen.queryByRole("alert")).toBeNull();
   expect(screen.getByRole("cell", { name: "Bima" })).toBeTruthy();
+});
+
+const MENU = [
+  { id: 1, name: "Nasi Putih", category: "Nasi", price: 5000 }, { id: 3, name: "Lele", category: "Lauk", price: 15000 },
+  { id: 4, name: "Ayam", category: "Lauk", price: 20000 }, { id: 5, name: "Bandeng Presto", category: "Lauk", price: 18000 },
+];
+
+test("membuka Buka Toko saja tidak membuat laporan kosong di server", async () => {
+  const server = pasangServer({}, { menu: MENU });
+  await bukaLaporan("/pic/dashboard");
+  await screen.findByLabelText("Stok awal Nasi Putih");
+  await act(() => tunggu(1300));
+  expect(server.catatan).toEqual([]);
+
+  isi("Stok awal Lele", "50");
+  await waitFor(() => expect(server.catatan).toHaveLength(1), { timeout: 3000 });
+  expect(server.catatan[0].closing.stocks.map(({ id }) => id)).toEqual(["menu-3", "menu-4", "menu-5", "menu-1"]);
+});
+
+test("total pesanan yang sudah diketik tidak hilang saat daftar menu selesai dimuat", async () => {
+  const server = pasangServer({}, { menu: MENU });
+  server.jeda.menu = 150;
+  await bukaLaporan("/pic/closing");
+  fireEvent.click(await screen.findByRole("button", { name: /Tambah pesanan manual/ }));
+  isi("Total pembayaran", "25000");
+  await screen.findByLabelText("Jumlah Nasi Putih");
+  expect(screen.getByLabelText("Total pembayaran").value).toBe("25.000");
 });

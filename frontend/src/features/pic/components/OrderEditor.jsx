@@ -144,16 +144,8 @@ export default function OrderEditor({ editor, error, onChange, onClose, onSave }
 
     if (initialItems.length === 0) return;
 
-    if (editor.id) {
-      // Pertahankan total lama saat membuka pesanan yang dibuat sebelum fitur ini.
-      onChange({ items: initialItems });
-    } else {
-      onChange({
-        items: initialItems,
-        amount: sumSubtotals(initialItems),
-        ...deriveLegacyCounts(initialItems),
-      });
-    }
+    // Jumlahnya masih kosong, jadi total yang sudah ada atau sudah diketik PIC dibiarkan.
+    onChange({ items: initialItems });
   });
 
   useEffect(() => {
