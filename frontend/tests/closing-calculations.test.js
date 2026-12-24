@@ -28,6 +28,24 @@ describe("hitungan stok", () => {
     expect(stok(draft, "lele")).toMatchObject({ expected: 0.3, difference: 0 });
   });
 
+  test("bahan dari daftar menu dihitung dari rincian menu di pesanan", () => {
+    const draft = contohLaporan();
+    draft.stockDeliveries = [];
+    draft.stocks = [
+      { id: "menu-3", name: "Lele", unit: "ekor", initial: "50", note: "", actual: "45", reason: "" },
+      { id: "menu-9", name: "Ayam Geprek", unit: "porsi", initial: "20", note: "", actual: "17", reason: "" },
+      { id: "menu-7", name: "Kulit Ayam", unit: "porsi", initial: "20", note: "", actual: "5", reason: "" },
+    ];
+    // Pesanan pertama dari form baru, pesanan kedua dari form lama (2 lele).
+    draft.orders[0] = {
+      ...draft.orders[0], lele: 1, ayam: 5,
+      items: [{ id: "menu-3", name: "Lele", qty: 1 }, { id: "menu-9", name: "Ayam Geprek", qty: 3 }, { id: "menu-7", name: "Kulit Ayam", qty: 2 }],
+    };
+    expect(stok(draft, "menu-3")).toMatchObject({ used: 3, expected: 47, difference: -2 });
+    expect(stok(draft, "menu-9")).toMatchObject({ used: 3, difference: 0 });
+    expect(stok(draft, "menu-7")).toMatchObject({ used: null, difference: null });
+  });
+
   test("stok akhir yang belum diisi belum punya selisih", () => {
     const draft = contohLaporan();
     draft.stocks[0].actual = "";
@@ -55,6 +73,10 @@ describe("kelengkapan tiap langkah", () => {
 
   test("laporan lengkap tidak punya kekurangan", () => {
     expect(getStepProblems(contohLaporan())).toEqual({ 1: [], 2: [], 3: [] });
+  });
+
+  test("daftar bahan tidak boleh kosong", () => {
+    expect(kurang(1, (draft) => { draft.stocks = []; })).toMatch(/Daftar bahan masih kosong/);
   });
 
   test("Buka Toko butuh jam, petugas, dan stok awal", () => {

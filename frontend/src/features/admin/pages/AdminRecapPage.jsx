@@ -12,6 +12,7 @@ import { downloadRecapExcel, getRecap } from "../../../services/adminApi";
 import { checkRecapRange } from "../../../utils/adminForms";
 import { getOperationalDate, shiftDate } from "../../../utils/reportDate";
 import { formatLongDate, formatRupiah } from "../../../utils/reportFormatters";
+import MonthlyExcelCard from "../components/MonthlyExcelCard";
 import { RecapTable, StockTables } from "../components/RecapTables";
 
 const labelClass = "grid min-w-0 gap-1.5 text-[13px] font-semibold text-dash-ink";
@@ -95,6 +96,8 @@ export default function AdminRecapPage() {
           ? <p role="alert" className="text-sm font-medium text-dash-danger">{rangeError}</p>
           : <p className="text-sm text-dash-muted">{formatLongDate(range.from)} sampai {formatLongDate(range.to)}</p>}
       </Card>
+
+      <MonthlyExcelCard today={today} branches={data?.branches ?? []} />
 
       {!rangeError && (
         <DataState loading={recap.loading} error={recap.error} onRetry={recap.reload}>

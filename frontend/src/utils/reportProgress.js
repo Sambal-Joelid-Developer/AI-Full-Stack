@@ -15,6 +15,7 @@ function getOpeningProblems({ opening, stocks }, yesterdayStocks) {
 
   if (isBlank(opening.time)) problems.push("Jam toko dibuka belum diisi.");
   if (isBlank(opening.staff)) problems.push("Nama petugas yang jaga belum diisi.");
+  if (!stocks.length) problems.push("Daftar bahan masih kosong. Tambahkan minimal satu bahan di Buka Toko.");
   if (emptyStocks.length) problems.push(`Stok awal ${joinNames(emptyStocks)} belum diisi.`);
   if (unexplained.length) {
     problems.push(`Tulis catatan kenapa stok awal ${joinNames(unexplained)} beda dari sisa kemarin.`);

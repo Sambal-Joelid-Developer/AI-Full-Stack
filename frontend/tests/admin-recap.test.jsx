@@ -96,3 +96,20 @@ test("Excel diunduh dengan rentang dan cabang yang sama", async () => {
   expect(permintaan(catatan, "GET", "/admin/recap/excel")[0].query).toEqual({ from: AWAL_BULAN, to: HARI_INI, branchId: "cabang-rusun" });
   expect(klik.mock.contexts[0].download).toBe(`rekap-sambal-joelid-${AWAL_BULAN}-${HARI_INI}.xlsx`);
 });
+
+test("Excel bulanan diunduh per bulan dan per cabang", async () => {
+  await bukaAdmin("/admin/recap");
+  const kartu = (await screen.findByRole("heading", { name: "Excel bulanan" })).closest("section");
+  const bulan = within(kartu).getByLabelText("Bulan");
+  expect(bulan.value).toBe(HARI_INI.slice(0, 7));
+  expect(within(bulan).getAllByRole("option")).toHaveLength(12);
+  await waitFor(() => expect(within(kartu).getByRole("button", { name: "Unduh Excel bulanan" }).disabled).toBe(false));
+
+  const bulanLalu = shiftDate(AWAL_BULAN, -1).slice(0, 7);
+  fireEvent.change(bulan, { target: { value: bulanLalu } });
+  fireEvent.change(within(kartu).getByLabelText("Cabang yang diunduh"), { target: { value: "cabang-rusun" } });
+  fireEvent.click(within(kartu).getByRole("button", { name: "Unduh Excel bulanan" }));
+  await waitFor(() => expect(klik).toHaveBeenCalled());
+  expect(permintaan(catatan, "GET", "/admin/recap/excel/monthly")[0].query).toEqual({ month: bulanLalu, branchId: "cabang-rusun" });
+  expect(klik.mock.contexts[0].download).toBe(`laporan-rusun-${bulanLalu}.xlsx`);
+});

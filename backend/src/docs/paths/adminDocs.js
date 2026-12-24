@@ -119,6 +119,25 @@ const adminDocs = {
       },
     }),
   },
+  '/admin/recap/excel/monthly': {
+    get: recap('downloadMonthlyRecap', 'Unduh Excel bulanan satu cabang', {
+      description: 'Satu tab per tanggal, susunannya mengikuti buku catatan harian cabang: pesanan per pelanggan, stok tiap menu, lalu uang masuk dan keluar. ONLINE / LAIN adalah stok terpakai yang tidak tercatat di pesanan langsung. Laporan yang belum dikirim tidak dimasukkan.',
+      parameters: [
+        query('month', 'Wajib, contoh 2026-12.', { type: 'string', example: '2026-12' }),
+        query('branchId', 'Wajib.', { type: 'string', example: 'cabang-cervino' }),
+      ],
+      responses: {
+        200: {
+          description: 'File .xlsx.',
+          content: {
+            'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet': { schema: { type: 'string', format: 'binary' } },
+          },
+        },
+        400: invalid,
+        404: branchNotFound,
+      },
+    }),
+  },
   '/admin/recap/excel': {
     get: recap('downloadRecap', 'Unduh rekap sebagai Excel', {
       description: 'Tiga sheet: Ringkasan, Harian, dan Stok. Angkanya dari hitungan yang sama dengan /admin/recap.',
@@ -138,9 +157,20 @@ const adminDocs = {
   '/admin/forecast': {
     get: recap('showForecast', 'Prediksi kebutuhan stok 7 hari ke depan', {
       description:
-        'Rata-rata pemakaian 28 hari terakhir dari laporan yang terkirim. ready bernilai false kalau laporannya kurang dari 7 hari.',
+        'Rata-rata pemakaian 28 hari terakhir dari laporan yang terkirim. Kalau isinya kurang dari 7 laporan, dipakai 28 laporan terakhir yang pernah dikirim (usesOldReports: true) dan date adalah sehari setelah laporan terakhir itu. ready bernilai false kalau semuanya kurang dari 7 laporan.',
       parameters: [query('branchId', 'Bawaannya cabang pertama.', { type: 'string', example: 'cabang-cervino' })],
       responses: { 200: success('Prediksi per bahan.', { type: 'object' }), 404: branchNotFound },
+    }),
+  },
+  '/admin/forecast/model': {
+    get: recap('showModelForecast', 'Perkiraan stok per menu beserta ringkasan AI', {
+      description:
+        'Semua panggilan AI lewat Express, browser tidak pernah memanggilnya langsung. Ringkasannya memakai AI_API_KEY, dan null kalau AI sedang tidak bisa dipakai. Angka per menu dari rata-rata laporan cabang itu, sama untuk semua cabang. Khusus Cervino bisa memakai model tim AI kalau AI_SERVICE_API_KEY diisi (usesModel: true). source bernilai reports untuk laporan website dan records untuk catatan harian dari tim Data Science. items kosong kalau laporannya belum cukup.',
+      parameters: [query('branchId', 'Bawaannya cabang pertama.', { type: 'string', example: 'cabang-cervino' })],
+      responses: {
+        200: success('Prediksi per menu.', { type: 'object' }),
+        404: branchNotFound,
+      },
     }),
   },
   '/admin/branches': {

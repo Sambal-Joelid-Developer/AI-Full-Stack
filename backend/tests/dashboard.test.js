@@ -189,7 +189,9 @@ test('prediksi memakai rata-rata pemakaian 28 hari dan menghitung saran kirim', 
   assert.equal(data.ready, true);
   assert.equal(data.lastReportDate, hari(1));
 
-  const [lele, ayam, beras] = data.materials;
+  // Yang paling banyak terpakai ditaruh di depan.
+  assert.deepEqual(data.materials.map(({ name }) => name), ['Lele', 'Beras', 'Ayam']);
+  const [lele, beras, ayam] = data.materials;
   assert.equal(lele.average, 6);
   assert.equal(lele.history.length, 14);
   assert.deepEqual(lele.history.at(-1), { date: HARI_INI, used: null });
@@ -200,6 +202,36 @@ test('prediksi memakai rata-rata pemakaian 28 hari dan menghitung saran kirim', 
   assert.equal(ayam.average, 2);
   // 2,5 kg dikurangi sisa 0,5 kg.
   assert.equal(beras.suggestion, 2);
+  // Siapkan: rata-rata 6 ditambah cadangan 0,84 kali simpangan baku 2,65, dibulatkan ke atas.
+  assert.deepEqual([lele.prepare, lele.oftenOut], [9, false]);
+  assert.deepEqual([data.usesOldReports, data.date, data.from], [false, hari(-1), hari(7)]);
+});
+
+test('lonjakan yang sudah lewat 14 hari tidak ikut menaikkan cadangan', async () => {
+  for (let mundur = 20; mundur >= 8; mundur -= 1) {
+    const isi = contohLaporan();
+    Object.assign(isi.stocks[0], { initial: '10', actual: mundur === 15 ? '0' : '25' });
+    if (mundur !== 10) await pool.query("INSERT INTO daily_reports (id_store, tanggal, isi, status, submitted_at) VALUES ('cabang-cervino', $1, $2, 'submitted', NOW())", [hari(mundur), isi]);
+  }
+  const lele = (await ambil('/admin/forecast?branchId=cabang-cervino')).materials.find(({ name }) => name === 'Lele');
+  // 11 hari terpakai 5, sehari 30. Cadangannya nol karena 14 hari terakhir pemakaiannya rata.
+  assert.deepEqual([lele.average, lele.prepare], [7.1, 8]);
+});
+
+test('cabang yang lama tidak mengirim laporan memakai 28 laporan terakhirnya', async () => {
+  // Laporan lebih dari 30 hari ke belakang tidak bisa dibuat lewat form, jadi dimasukkan langsung.
+  for (let mundur = 60; mundur >= 53; mundur -= 1) {
+    await pool.query(
+      "INSERT INTO daily_reports (id_store, tanggal, isi, status, submitted_at) VALUES ('cabang-cervino', $1, $2, 'submitted', NOW())",
+      [hari(mundur), contohLaporan()],
+    );
+  }
+  const data = await ambil('/admin/forecast?branchId=cabang-cervino');
+  assert.deepEqual([data.ready, data.usesOldReports, data.availableDays], [true, true, 0]);
+  assert.deepEqual([data.from, data.lastReportDate, data.date], [hari(60), hari(53), hari(52)]);
+  const [lele] = data.materials;
+  assert.equal(lele.history.at(-1).date, hari(53));
+  assert.equal(lele.forecast[0].date, hari(52));
 });
 
 test('prediksi cabang yang tidak ada ditolak', async () => {

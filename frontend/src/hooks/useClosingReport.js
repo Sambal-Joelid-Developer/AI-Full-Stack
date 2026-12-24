@@ -62,6 +62,17 @@ export default function useClosingReport(user) {
     }));
   }
 
+  // Untuk isian bawaan yang dipasang halaman, bukan diketik PIC. Kalau belum ada isian lain, bawaan ini tidak dianggap
+  // perubahan, jadi membuka halaman saja tidak membuat laporan kosong di server.
+  function applyDefault(section, value) {
+    if (locked) return;
+
+    updateCurrent((previous) => {
+      const next = { ...previous.draft, [section]: value };
+      return previous.draft === previous.savedDraft ? { draft: next, savedDraft: next } : { draft: next };
+    });
+  }
+
   // Mengembalikan true kalau isian terakhir sudah aman tersimpan.
   async function saveDraft() {
     if (!isDirty || locked) return true;
@@ -159,6 +170,7 @@ export default function useClosingReport(user) {
     locked,
     stepProblems: draft && getStepProblems(draft, current.yesterdayStocks),
     updateSection,
+    applyDefault,
     saveDraft,
     submitReport,
     changeDate,

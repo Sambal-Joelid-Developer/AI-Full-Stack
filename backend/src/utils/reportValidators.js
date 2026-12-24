@@ -43,8 +43,18 @@ const closing = Joi.object({
     ayam: quantity('Jumlah Ayam').required(),
     bandeng: quantity('Jumlah Bandeng').required(),
     nasi: quantity('Jumlah Nasi').required(),
-    payment: Joi.valid('Tunai', 'QRIS', 'Transfer').required().label('Metode pembayaran'),
+    // 'Tidak dicatat' untuk laporan yang disalin dari buku catatan lama. Pilihan ini tidak ada di form PIC.
+    payment: Joi.valid('Tunai', 'QRIS', 'Transfer', 'Tidak dicatat').required().label('Metode pembayaran'),
     amount: money('Total pembayaran').required(),
+    // Rincian menu dari form pesanan baru. Pesanan lama tidak punya.
+    items: Joi.array().max(100).items(Joi.object({
+      id,
+      menuItemId: Joi.string().max(80).allow(null),
+      name: text('Nama menu', 100).required(),
+      unitPrice: Joi.number().min(0).max(1_000_000_000).label('Harga menu'),
+      qty: quantity('Jumlah menu').required(),
+      subtotal: Joi.number().min(0).max(1_000_000_000).label('Total harga menu'),
+    })),
   }),
   deliveries: rows(10, {
     name: text('Nama aplikasi ojol', 40).required(),
