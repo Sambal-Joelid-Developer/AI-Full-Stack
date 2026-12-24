@@ -1,9 +1,11 @@
-import { useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { Plus, Upload } from "lucide-react";
 import { NumberInput, ReportFields } from "../components/ClosingFields";
+import KirimanMaterialPicker, { buildMaterialOptions } from "../components/KirimanMaterialPicker";
 import ReportStep from "../components/ReportStep";
-import { DELIVERY_SOURCES } from "../../../data/closingData";
+import { createStock, DELIVERY_SOURCES } from "../../../data/closingData";
 import usePicReport from "../../../hooks/usePicReport";
+import { getStoreMenuItems } from "../../../services/closingService";
 import { calculateIncoming, formatNumber, toNumber } from "../../../utils/closingCalculations";
 import { formatTime } from "../../../utils/reportDate";
 
@@ -14,9 +16,9 @@ const createDelivery = () => ({
   source: DELIVERY_SOURCES[0],
 });
 
-function getFormError({ time, materialId, quantity }) {
+function getFormError({ time, quantity }, materialName) {
   if (!time) return "Jam datang belum diisi.";
-  if (!materialId) return "Pilih bahannya dulu.";
+  if (!materialName) return "Pilih atau ketik bahannya dulu.";
   if (toNumber(quantity) <= 0) return "Jumlah kiriman harus lebih dari 0.";
   return "";
 }
@@ -24,29 +26,157 @@ function getFormError({ time, materialId, quantity }) {
 function KirimanForm() {
   const { draft, updateSection } = usePicReport();
   const { stocks, stockDeliveries, noDeliveryToday } = draft;
+
   const [form, setForm] = useState(createDelivery);
   const [formError, setFormError] = useState("");
 
+  const [menuItems, setMenuItems] = useState([]);
+  const [menuStatus, setMenuStatus] = useState("loading");
+  const [menuError, setMenuError] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
+
+  const [materialQuery, setMaterialQuery] = useState("");
+  const [selectedMaterial, setSelectedMaterial] = useState(null);
+  const [materialUnit, setMaterialUnit] = useState("porsi");
+
+  useEffect(() => {
+    const controller = new AbortController();
+
+    getStoreMenuItems({ signal: controller.signal })
+      .then((items) => {
+        setMenuItems(items);
+        setMenuError("");
+        setMenuStatus("ready");
+      })
+      .catch((err) => {
+        if (controller.signal.aborted) return;
+        setMenuError(err.message || "Gagal memuat menu cabang.");
+        setMenuStatus("error");
+      });
+
+    return () => controller.abort();
+  }, [reloadKey]);
+
+  const materialOptions = useMemo(
+    () => buildMaterialOptions(stocks, menuItems),
+    [stocks, menuItems],
+  );
+
+  function retryMenu() {
+    setMenuStatus("loading");
+    setMenuError("");
+    setReloadKey((key) => key + 1);
+  }
+
   function updateForm(field, value) {
+    setFormError("");
     setForm((previous) => ({ ...previous, [field]: value }));
   }
 
   function resetForm() {
     setForm(createDelivery());
+    setSelectedMaterial(null);
+    setMaterialQuery("");
+    setMaterialUnit("porsi");
+    setFormError("");
+  }
+
+  function startEdit(item) {
+    const matched = materialOptions.find((opt) => opt.id === item.materialId);
+    const fallbackStock = matched ? null : stocks.find((s) => s.id === item.materialId);
+
+    setForm({
+      id: item.id,
+      time: item.time,
+      materialId: item.materialId,
+      quantity: item.quantity,
+      source: item.source,
+    });
+
+    if (matched) {
+      setSelectedMaterial(matched);
+      setMaterialQuery(matched.name);
+      setMaterialUnit(matched.unit);
+    } else if (fallbackStock) {
+      const option = {
+        key: `stock-${fallbackStock.id}`,
+        id: fallbackStock.id,
+        menuItemId: fallbackStock.menuItemId ? String(fallbackStock.menuItemId) : null,
+        name: fallbackStock.name,
+        category: fallbackStock.category || "",
+        unit: fallbackStock.unit || "porsi",
+        available: true,
+        inStocks: true,
+        isCustom: Boolean(fallbackStock.isCustom),
+      };
+      setSelectedMaterial(option);
+      setMaterialQuery(option.name);
+      setMaterialUnit(option.unit);
+    } else {
+      setSelectedMaterial(null);
+      setMaterialQuery("");
+      setMaterialUnit("porsi");
+    }
+
     setFormError("");
   }
 
   function saveDelivery(event) {
     event.preventDefault();
-    const error = getFormError(form);
+    const trimmedName = materialQuery.trim();
+    const error = getFormError(form, trimmedName);
     if (error) {
       setFormError(error);
       return;
     }
 
-    const delivery = { ...form, quantity: toNumber(form.quantity) };
+    const normalizedName = trimmedName.toLowerCase();
+
+    // Tautkan ke bahan yang sudah ada jika user mengetik nama persis tanpa mengklik saran.
+    let target = selectedMaterial || materialOptions.find(
+      (opt) => opt.name.toLowerCase() === normalizedName,
+    );
+
+    if (!target) {
+      const slug = normalizedName.replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+      if (!slug) {
+        setFormError("Nama bahan tidak valid.");
+        return;
+      }
+
+      target = {
+        id: `tambahan-${slug}`,
+        menuItemId: null,
+        name: trimmedName,
+        category: "",
+        unit: materialUnit || "porsi",
+        inStocks: false,
+        isCustom: true,
+      };
+    }
+
+    // Bahan baru dari menu_items / tambahan otomatis masuk ke draft.stocks agar ikut terhitung di Closing.
+    if (!target.inStocks && !stocks.some((s) => s.id === target.id)) {
+      const newStockRow = {
+        ...createStock({ id: target.id, name: target.name, unit: target.unit }),
+        initial: "",
+        note: "",
+        menuItemId: target.menuItemId,
+        category: target.category,
+        isCustom: target.isCustom,
+      };
+      updateSection("stocks", [...stocks, newStockRow]);
+    }
+
+    const delivery = {
+      time: form.time,
+      materialId: target.id,
+      quantity: toNumber(form.quantity),
+      source: form.source,
+    };
+
     updateSection("stockDeliveries", form.id
-      ? stockDeliveries.map((item) => (item.id === form.id ? delivery : item))
+      ? stockDeliveries.map((item) => (item.id === form.id ? { ...delivery, id: form.id } : item))
       : [...stockDeliveries, { ...delivery, id: crypto.randomUUID() }]);
     updateSection("noDeliveryToday", false);
     resetForm();
@@ -75,17 +205,37 @@ function KirimanForm() {
 
           <div className="kiriman-field">
             <label htmlFor="kiriman-material">Bahan</label>
-            <select
-              id="kiriman-material"
-              value={form.materialId}
-              onChange={(event) => updateForm("materialId", event.target.value)}
-              className="kiriman-input"
-            >
-              <option value="">Pilih bahan</option>
-              {stocks.map(({ id, name, unit }) => (
-                <option key={id} value={id}>{name} ({unit})</option>
-              ))}
-            </select>
+            <KirimanMaterialPicker
+              options={materialOptions}
+              query={materialQuery}
+              selected={selectedMaterial}
+              unit={materialUnit}
+              menuStatus={menuStatus}
+              menuError={menuError}
+              onRetryMenu={retryMenu}
+              onQueryChange={(nextQuery) => {
+                setFormError("");
+                setMaterialQuery(nextQuery);
+                setSelectedMaterial((prev) => (prev && nextQuery === prev.name ? prev : null));
+                setForm((prev) => ({
+                  ...prev,
+                  materialId: selectedMaterial && nextQuery === selectedMaterial.name
+                    ? selectedMaterial.id
+                    : "",
+                }));
+              }}
+              onSelect={(opt) => {
+                setFormError("");
+                setSelectedMaterial(opt);
+                setMaterialQuery(opt.name);
+                setMaterialUnit(opt.unit);
+                setForm((prev) => ({ ...prev, materialId: opt.id }));
+              }}
+              onUnitChange={(nextUnit) => {
+                setFormError("");
+                setMaterialUnit(nextUnit);
+              }}
+            />
           </div>
 
           <div className="kiriman-field">
@@ -144,18 +294,20 @@ function KirimanForm() {
           <ul className="kiriman-items">
             {stockDeliveries.map((item) => {
               const material = stocks.find(({ id }) => id === item.materialId);
+              const materialName = material?.name || item.materialId;
+              const unitText = material?.unit ? ` ${material.unit}` : "";
 
               return (
                 <li key={item.id} className="kiriman-item-row">
                   <span className="kiriman-time-badge">{item.time.replace(":", ".")}</span>
 
                   <div className="kiriman-item-info">
-                    <strong>{material.name} · +{formatNumber(item.quantity)} {material.unit}</strong>
+                    <strong>{materialName} · +{formatNumber(item.quantity)}{unitText}</strong>
                     <span>Dari {item.source}</span>
                   </div>
 
                   <div className="kiriman-item-actions">
-                    <button type="button" className="kiriman-btn-outline" onClick={() => setForm(item)}>
+                    <button type="button" className="kiriman-btn-outline" onClick={() => startEdit(item)}>
                       Ubah
                     </button>
                     <button
